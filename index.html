@@ -3964,7 +3964,7 @@ updaters.push((t,dt)=>{if(DIZZY<=T){if(igPlane.rotation.z){igPlane.rotation.z=0}
 /* --- Carla the first time: he waits near Igor's house and calls; tap him and he leads the way --- */
 {const H0=new V3(2.3,0,-3.4),bo=new THREE.Group();bo.position.copy(H0);world.add(bo);const pl=barMesh(1.7);bo.add(pl);blob(bo,.3);bo.visible=false;
  const CALL=[["Psst! I’m Carla: I opened a bar on the Caribbean island!","Psst! Sono Carla: ho aperto un bar sull’isola caraibica!"],["The Whale Tempered Harpsichord is open: the first smoothie is waiting!","Il Whale Tempered Harpsichord è aperto: il primo frullato ti aspetta!"],["Tap me: I’ll show you the way!","Toccami: ti faccio strada!"]];
- let ci=0,cnext=0;const LS={name:BARN,bo,pl,place:'bar'};const L=label(CALL[0],[BARN+' · barista',BARN+' · barista'],H0.clone().add(new V3(0,IGH2*1.7+.4,0)),()=>barGo(),0);L.hidden=true;
+ let ci=0,cnext=0;const LS={name:BARN,bo,pl,place:'bar',look:-1};const L=label(CALL[0],[BARN+' · barista',BARN+' · barista'],H0.clone().add(new V3(0,IGH2*1.7+.4,0)),()=>barGo(),0);L.hidden=true;
  const want=()=>!VISIT&&S.farm&&ISL2.on&&!barF().met;
  function barGo(){if(!want()||LS.lead||LS.done)return;leadGo(LS)}
  IgorReplay.add('carla',['Level 3: the Caribbean island rises and Carla takes you to The Whale Tempered Harpsichord','Livello 3: sorge l’isola caraibica e Carla ti porta al The Whale Tempered Harpsichord'],()=>{const w=replayCheck();if(w)return w;
@@ -6423,14 +6423,19 @@ const LEADL=[['This way!','Di qua!'],['Almost there!','Ci siamo quasi!'],['Stay 
 function goToQ(k){const s0=say;say=()=>{};try{goTo(k)}finally{say=s0}}
 function leadGo(S){bubbleQ.length=0;bubbleT=0;S.lead=true;S.done=false;S.t0=T;S.tk=T+6;LEADPL[S.name]=S.pl;goToQ(S.place);S.arr=IG.arrive;
  say(tt(`${S.name}: “Follow me!”`,`${S.name}: “Seguimi!”`),2.2)}
-function leadEnd(S){S.lead=false;S.done=true;S.bo.visible=false;LEADPL[S.name]=null}
+function leadEnd(S){S.lead=false;S.done=true;S.bo.visible=false;LEADPL[S.name]=null;S.face=0;S.pl.scale.x=Math.abs(S.pl.scale.x);S.bo.position.y=0}
 // Igor walks to the place on his own path (as before, but silent); the character walks ahead of him on the way, a little faster
 // than Igor, and waits when it is 3 steps ahead; it disappears into its island when it gets there (Igor arrives just after).
 function leadStep(S,t,dt){const{bo,pl}=S;if(S.done){bo.visible=false;return}
  if(IG.arrive!==S.arr){if(IG.arrive||IG.target){S.lead=false;LEADPL[S.name]=null;return}} // the player sent Igor somewhere else
  LEADPL[S.name]=pl;const B=S.B,tg=isleVia(B,bo.position),v=tg.clone().sub(bo.position);v.y=0;const d=v.length(),dd=Math.hypot(bo.position.x-B.x,bo.position.z-B.z);
  const gap=Math.hypot(bo.position.x-igor.position.x,bo.position.z-igor.position.z),ig=Math.hypot(igor.position.x-B.x,igor.position.z-B.z),ahead=dd<ig;
- const go=!ahead||gap<3;if(d>.05&&go)bo.position.addScaledVector(v.normalize(),Math.min(d,dt*(ahead?4.6:6)));pl.position.y=go?Math.abs(Math.sin(t*9))*.06:Math.abs(Math.sin(t*3))*.04;
+ const go=!ahead||gap<3;if(d>.05&&go){v.normalize();bo.position.addScaledVector(v,Math.min(d,dt*(ahead?4.6:6)));
+  /* 1 Dec 2026 (Fabio: Carla walked under the bridge and never turned round): the character follows the ground like Igor and the
+     vehicles (up and over the bridges, the dunes, the hills) and turns to face where it walks, as Igor does. S.look = -1 for a
+     picture that looks left (Carla); Igor-based pictures look right. */
+  const cr=new V3().setFromMatrixColumn(camera.matrixWorld,0),dd2=v.x*cr.x+v.z*cr.z;if(Math.abs(dd2)>.25)S.face=(dd2>0?1:-1)*(S.look||1)}
+ bo.position.y=rideGY(bo.position.x,bo.position.z);if(S.face)pl.scale.x=Math.abs(pl.scale.x)*S.face;pl.position.y=go?Math.abs(Math.sin(t*9))*.06:Math.abs(Math.sin(t*3))*.04;
  if(dd<.8||T-S.t0>120||!IG.target&&!IG.arrive){leadEnd(S);return}
  if(T>S.tk&&bubbleT<=0){S.tk=T+5+Math.random()*3;say(`${S.name}: “${N(pick(LEADL))}”`,2)}}
 {const _bs=bubSpeaker;bubSpeaker=function(){const o=_bs();if(o)return o;if(where!=='out')return null;const m=/^([^:“\n]{1,30}): “/.exec(bubble.textContent||'');if(!m)return null;
@@ -8486,7 +8491,7 @@ addEventListener('pageshow',e=>{if(e.persisted){leaving=false;diving=0;igor.posi
 window.__evOK=1;try{simTo(Date.now(),false);saveLocal()}catch(e){console.error(e)}
 syncZones();requestAnimationFrame(frame);
 /* a newer version online? reload when nothing is going on (checked every 2 minutes and when the page comes back) */
-const IGVER='20261201-1200';window.IGVER=IGVER;window.__igVer=()=>{verAt=0;verCheck()};updaters.push(()=>{if(S&&S.farm&&S.igv!==IGVER){S.igv=IGVER;try{save()}catch(e){}}});let verNew=false,verAt=0;
+const IGVER='20261201-1230';window.IGVER=IGVER;window.__igVer=()=>{verAt=0;verCheck()};updaters.push(()=>{if(S&&S.farm&&S.igv!==IGVER){S.igv=IGVER;try{save()}catch(e){}}});let verNew=false,verAt=0;
 async function verCheck(){if(verNew||Date.now()-verAt<60000)return;verAt=Date.now();try{const r=await fetch('/ver.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();/* 14 Nov 2026: reload only for a NEWER version, and only once per version per tab: an old or half-published build can never make the island reload in a loop */if(v&&v>IGVER){let k='igv_rl_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}verNew=true}}catch(e){}}
 setInterval(verCheck,120000);addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setTimeout(verCheck,2500);
 updaters.push(()=>{if(!verNew||CUT||where==='ufo'||!sheet.hidden||diving)return;if(['adm','igc','igNote'].some(id=>{const e=$(id);return e&&!e.hidden}))return;verNew=false;try{save()}catch(e){}bubbleQ.length=0;bubbleT=0;say(tt('A new version of the island is here: one moment…','È arrivata una nuova versione dell’isola: un attimo…'),3);setTimeout(()=>location.reload(),1800)});
