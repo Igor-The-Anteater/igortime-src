@@ -3751,7 +3751,18 @@ function isleSand2(I,G){const W=lam('#9d7a50'),Wd=lam('#7a5a36'),straw=lam('#d9b
   // 1 Dec 2026: the bar is called The Whale Tempered Harpsichord
   const sc=document.createElement('canvas');sc.width=512;sc.height=160;{const q=sc.getContext('2d');q.fillStyle='#2a1a10';q.fillRect(0,0,512,160);q.fillStyle='#ffd27a';q.textAlign='center';q.textBaseline='middle';
    q.font='700 44px Fredoka, sans-serif';q.fillText('THE WHALE TEMPERED',256,50);q.font='700 56px Fredoka, sans-serif';q.fillText('HARPSICHORD',256,112);q.strokeStyle='#ffd27a';q.lineWidth=3;q.strokeRect(8,8,496,144)}
-  const sign=new THREE.Mesh(new THREE.BoxGeometry(1.6,.5,.08),[Wd,Wd,Wd,Wd,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),toneMapped:false}),Wd]);sign.position.set(.85,2.0,1.32);g.add(sign);
+  const sign=new THREE.Mesh(new THREE.BoxGeometry(1.6,.5,.08),[Wd,Wd,Wd,Wd,curve(new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),toneMapped:false})),Wd]);sign.position.set(.85,2.0,1.32);g.add(sign);
+  /* 1 Dec 2026 (Fabio): a big standing sign with the bar's name outside, beside the path, readable from both sides, with lights */
+  {const SG=new THREE.Group(),lx=-2.75,lz=2.9;SG.position.set(lx,0,lz);SG.rotation.y=.25;g.add(SG);
+   const bc2=document.createElement('canvas');bc2.width=1024;bc2.height=360;{const q=bc2.getContext('2d');const gr=q.createLinearGradient(0,0,0,360);gr.addColorStop(0,'#1f4f6e');gr.addColorStop(1,'#123247');q.fillStyle=gr;q.fillRect(0,0,1024,360);
+    q.strokeStyle='#ffd27a';q.lineWidth=10;q.strokeRect(14,14,996,332);q.fillStyle='#ffd27a';q.textAlign='center';q.textBaseline='middle';
+    q.font='600 34px Fredoka, sans-serif';q.fillText('🐋  BAR · SMOOTHIES · MUSIC  🎹',512,62);q.font='700 92px Fredoka, sans-serif';q.fillText('The Whale Tempered',512,160);q.font='700 104px Fredoka, sans-serif';q.fillText('Harpsichord',512,270)}
+   const tex=new THREE.CanvasTexture(bc2),fm=curve(new THREE.MeshBasicMaterial({map:tex,toneMapped:false,side:THREE.FrontSide}));
+   const bw=2.7,bh=.95,by=1.55;const board=new THREE.Mesh(new THREE.BoxGeometry(bw+.12,bh+.12,.1),Wd);board.position.y=by;SG.add(board);
+   const f1=new THREE.Mesh(new THREE.PlaneGeometry(bw,bh),fm);f1.position.set(0,by,.056);SG.add(f1);const f2=new THREE.Mesh(new THREE.PlaneGeometry(bw,bh),fm);f2.position.set(0,by,-.056);f2.rotation.y=Math.PI;SG.add(f2);
+   for(const x of[-1.2,1.2]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,by+bh/2+.1,8),Wd);p.position.set(x,(by+bh/2+.1)/2,0);SG.add(p)}
+   for(let k=0;k<9;k++){const d=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),glowM(['#e0563c','#f2c230','#4fb7a0','#f25c78','#5cc2f2'][k%5],.6));d.position.set(-1.28+k*.32,by+bh/2+.12,0);SG.add(d)}
+   const th=-.8,c=Math.cos(th),sn=Math.sin(th);block(34.92+lx*c+lz*sn,-24.4-lx*sn+lz*c,.6)}
   for(const[x,c]of[[.35,'#e0563c'],[.6,'#f2c230'],[.85,'#4fb7a0'],[1.1,'#f25c78'],[1.35,'#5cc2f2']]){const d=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),glowM(c,.5));d.position.set(x,2.27,1.36);g.add(d)}
   for(const[x,z]of[[-1.85,1.95],[2.0,1.75]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,1.5,6),Wd);t.position.set(x,.75,z);g.add(t);const cp=new THREE.Mesh(new THREE.CylinderGeometry(.1,.07,.22,8),straw2);cp.position.set(x,1.55,z);g.add(cp);
    const fl=new THREE.Mesh(new THREE.ConeGeometry(.09,.3,8),glowM('#ffb347',1.2));fl.position.set(x,1.78,z);g.add(fl);const h=halo('#ffb347',1.6,0);h.position.set(x,1.8,z);g.add(h);(I.torch=I.torch||[]).push({fl,h})}
@@ -8493,7 +8504,7 @@ addEventListener('pageshow',e=>{if(e.persisted){leaving=false;diving=0;igor.posi
 window.__evOK=1;try{simTo(Date.now(),false);saveLocal()}catch(e){console.error(e)}
 syncZones();requestAnimationFrame(frame);
 /* a newer version online? reload when nothing is going on (checked every 2 minutes and when the page comes back) */
-const IGVER='20261201-1330';window.IGVER=IGVER;window.__igVer=()=>{verAt=0;verCheck()};updaters.push(()=>{if(S&&S.farm&&S.igv!==IGVER){S.igv=IGVER;try{save()}catch(e){}}});let verNew=false,verAt=0;
+const IGVER='20261201-1400';window.IGVER=IGVER;window.__igVer=()=>{verAt=0;verCheck()};updaters.push(()=>{if(S&&S.farm&&S.igv!==IGVER){S.igv=IGVER;try{save()}catch(e){}}});let verNew=false,verAt=0;
 async function verCheck(){if(verNew||Date.now()-verAt<60000)return;verAt=Date.now();try{const r=await fetch('/ver.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();/* 14 Nov 2026: reload only for a NEWER version, and only once per version per tab: an old or half-published build can never make the island reload in a loop */if(v&&v>IGVER){let k='igv_rl_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}verNew=true}}catch(e){}}
 setInterval(verCheck,120000);addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setTimeout(verCheck,2500);
 updaters.push(()=>{if(!verNew||CUT||where==='ufo'||!sheet.hidden||diving)return;if(['adm','igc','igNote'].some(id=>{const e=$(id);return e&&!e.hidden}))return;verNew=false;try{save()}catch(e){}bubbleQ.length=0;bubbleT=0;say(tt('A new version of the island is here: one moment…','È arrivata una nuova versione dell’isola: un attimo…'),3);setTimeout(()=>location.reload(),1800)});
