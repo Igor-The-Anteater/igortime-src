@@ -641,19 +641,25 @@ function anim(node,cls){if(!node)return;node.classList.remove(cls);void node.off
 /* ---------- staff (treble / bass clef, drawn with Nadia's curves) ---------- */
 function drawStaff(cv,o){cv._o=o;const dpr=Math.min(devicePixelRatio||1,2),r=cv.getBoundingClientRect();if(!r.width)return;cv.width=r.width*dpr;cv.height=r.height*dpr;
  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);const W=r.width,H=r.height,INK='#1d1636';
- const s=Math.min(H*.12,W*.065,24),y0=H/2+2*s+(o.clef==='b'?-s*.3:s*.3),x0=W*.06,x1=W*.94;
+ const ns=o.notes||[],lab=ns.some(n=>n.lab),bottom=o.clef==='b'?-10:2,top=bottom+8;
+ /* lay everything out relative to the bottom line, then fit it in the box: labels always sit below every note, stems and ledger lines */
+ const lay=s=>{const fs=Math.round(s*.95),rel=d=>-(d-bottom)*s/2;let mn=-4*s-(o.clef==='b'?s*.6:s*1.6),mx=o.clef==='b'?s*.4:s*1.7;
+  const ds=ns.map(n=>dia(n.m)),up=ds.map(d=>lab||d<bottom+4);
+  ds.forEach((d,i)=>{const y=rel(d);mn=Math.min(mn,y-(up[i]?s*3.5:s*.7));mx=Math.max(mx,y+(up[i]?s*.7:s*3.5))});
+  let labY=null;if(lab){labY=mx+s*.55+fs*.85;mx=labY+fs*.25}return{s,fs,rel,ds,up,mn,mx,labY}};
+ let L=lay(Math.min(H*.12,W*.065,24));const fit=H*.9/(L.mx-L.mn);if(fit<1)L=lay(L.s*fit);
+ const s=L.s,y0=(H-(L.mx-L.mn))/2-L.mn,x0=W*.06,x1=W*.94,yOf=d=>y0+L.rel(d);
  g.strokeStyle=INK;g.lineWidth=Math.max(1.3,s*.08);for(let i=0;i<5;i++){g.beginPath();g.moveTo(x0,y0-i*s);g.lineTo(x1,y0-i*s);g.stroke()}
  if(o.clef==='b')IgorNadia.bass(g,x0+s*.2,y0,s,INK);else IgorNadia.treble(g,x0+s*.1,y0,s,INK);
- const yOf=d=>o.clef==='b'?y0-(d+10)*s/2:y0-(d-2)*s/2,bottom=o.clef==='b'?-10:2,top=bottom+8;
- const ns=o.notes||[],xs=x0+s*4.2,span=x1-s*1.6-xs;
- ns.forEach((n,i)=>{const d=dia(n.m),x=ns.length===1?(xs+x1)/2-s*.5:xs+span*(i+.5)/ns.length,y=yOf(d),col=n.col||INK;
+ const xs=x0+s*4.2,span=x1-s*1.6-xs;
+ ns.forEach((n,i)=>{const d=L.ds[i],x=ns.length===1?(xs+x1)/2-s*.5:xs+span*(i+.5)/ns.length,y=yOf(d),col=n.col||INK;
   g.strokeStyle=INK;g.lineWidth=Math.max(1.3,s*.08);
   for(let e=bottom-2;e>=d;e-=2){g.beginPath();g.moveTo(x-s*.95,yOf(e));g.lineTo(x+s*.95,yOf(e));g.stroke()}
   for(let e=top+2;e<=d;e+=2){g.beginPath();g.moveTo(x-s*.95,yOf(e));g.lineTo(x+s*.95,yOf(e));g.stroke()}
   g.fillStyle=col;g.beginPath();g.ellipse(x,y,s*.62,s*.46,-.35,0,TAU);g.fill();
-  const up=d<bottom+4;g.strokeStyle=col;g.lineWidth=Math.max(1.6,s*.1);g.beginPath();
-  if(up){g.moveTo(x+s*.55,y-s*.12);g.lineTo(x+s*.55,y-s*3.4)}else{g.moveTo(x-s*.55,y+s*.12);g.lineTo(x-s*.55,y+s*3.4)}g.stroke();
-  if(n.lab){g.fillStyle=col;g.font=`600 ${Math.round(s*.95)}px Fredoka,system-ui`;g.textAlign='center';g.fillText(n.lab,x,Math.min(H-6,Math.max(yOf(bottom-4),y+s*2.2)))}})}
+  g.strokeStyle=col;g.lineWidth=Math.max(1.6,s*.1);g.beginPath();
+  if(L.up[i]){g.moveTo(x+s*.55,y-s*.12);g.lineTo(x+s*.55,y-s*3.4)}else{g.moveTo(x-s*.55,y+s*.12);g.lineTo(x-s*.55,y+s*3.4)}g.stroke();
+  if(n.lab){g.fillStyle=col;g.font=`600 ${L.fs}px Fredoka,system-ui`;g.textAlign='center';g.fillText(n.lab,x,y0+L.labY)}})}
 
 /* ---------- piano keyboard ---------- */
 function keyboard(o){const lo=o.lo||60,hi=o.hi||72,wrap=el('div','kb'),whites=nats(lo,hi),keys={};const ww=100/whites.length;
@@ -972,33 +978,41 @@ function singUI(it){const ex=it.ex,st=$('stage'),ft=$('lfoot');LES.locked=0;
 function skipSing(it,manual){if(manual)S.noSing=Date.now()+15*60*1000,save();stopSing();
  LES.items=LES.items.map((x,j)=>j>=LES.i&&x.type==='ex'&&SING.has(x.sk)?swapItem(x):x);if(manual)toast(tt('Ok! Niente canto per 15 minuti.','OK! No singing for 15 minutes.'));next()}
 function stopSing(){SG=null}
+/* like Kodigor's course on the island: the attack (the little glide into the note) is never shown nor judged,
+   the line is smoothed, and a note counts only after being held steady for a good while */
+const HIDE1=1.8,HIDEN=1.2,HOLD=1.6,TIMEOUT=18000;
 function singTick(now){const g=SG;if(!g||g.done)return;requestAnimationFrame(singTick);const dt=Math.min(.05,(now-g.last)/1000);g.last=now;
  const cv=g.cv,r=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);if(cv.width!==Math.round(r.width*dpr)){cv.width=r.width*dpr;cv.height=r.height*dpr}
  const c=cv.getContext('2d'),W=r.width,H=r.height;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
  const target=g.ex.seq[g.i],ppS=H/8,cy=H*.46;
- const listening=AC&&AC.currentTime>PLAYEND+.25&&now>g.t0;let err=null;
- if(listening){const d=detect();if(d.m!=null){let e=d.m-target;e-=12*Math.round(e/12);err=e}}
+ const listening=AC&&AC.currentTime>PLAYEND+.25&&now>g.t0;let raw=null;
+ if(listening){const d=detect();if(d.m!=null){let e=d.m-target;e-=12*Math.round(e/12);raw=e}}
+ // how long has the voice been going without a break?
+ if(raw!=null){g.gap=0;if(g.vStart==null)g.vStart=now}else{g.gap=(g.gap||0)+dt;if(g.gap>.3){g.vStart=null;g.win=[]}}
+ g.win=g.win||[];if(raw!=null){g.win.push(raw);if(g.win.length>7)g.win.shift()}
+ const med=g.win.length?g.win.slice().sort((x,y)=>x-y)[g.win.length>>1]:null;
+ const hideFor=(g.i?HIDEN:HIDE1)*1000,warm=g.vStart!=null&&now-g.vStart<hideFor,err=raw!=null&&!warm?med:null;
  g.trail.push({t:now,e:err});while(g.trail.length&&now-g.trail[0].t>3200)g.trail.shift();
  // the target band
- const tolPx=g.tol*ppS;c.fillStyle='rgba(155,211,28,.3)';c.fillRect(0,cy-tolPx,W,tolPx*2);c.strokeStyle='rgba(155,211,28,.85)';c.lineWidth=3;c.setLineDash([10,8]);c.beginPath();c.moveTo(0,cy);c.lineTo(W,cy);c.stroke();c.setLineDash([]);
- c.fillStyle='rgba(255,255,255,.35)';c.font='600 13px Fredoka,system-ui';c.textAlign='left';
- for(const k of[-3,-2,-1,1,2,3]){c.fillRect(0,cy-k*ppS,8,1.5)}
- c.fillStyle='#9bd31c';c.font='700 18px Fredoka,system-ui';c.fillText(g.ex.staff||g.ex.hint!=null?'♪':nm(target),12,cy-tolPx-8);
- // the voice trail
+ const tolPx=g.tol*ppS;c.fillStyle='rgba(155,211,28,.42)';c.fillRect(0,cy-tolPx,W,tolPx*2);c.strokeStyle='rgba(155,211,28,.85)';c.lineWidth=3;c.setLineDash([10,8]);c.beginPath();c.moveTo(0,cy);c.lineTo(W,cy);c.stroke();c.setLineDash([]);
+ c.fillStyle='rgba(255,255,255,.35)';for(const k of[-3,-2,-1,1,2,3])c.fillRect(0,cy-k*ppS,8,1.5);
+ c.fillStyle='#9bd31c';c.font='700 18px Fredoka,system-ui';c.textAlign='left';c.fillText(g.ex.staff||g.ex.hint!=null?'♪':nm(target),12,cy-tolPx-8);
+ // the voice line (only after the attack)
  const X=t=>W*.78-(now-t)/3200*W*.78;c.lineWidth=5;c.lineCap='round';c.lineJoin='round';let started=false;c.beginPath();
  for(const p of g.trail){if(p.e==null){started=false;continue}const y=cy-clamp(p.e,-3.8,3.8)*ppS;if(!started){c.moveTo(X(p.t),y);started=true}else c.lineTo(X(p.t),y)}
  c.strokeStyle='rgba(57,211,240,.85)';c.stroke();
- let msg;if(!listening)msg=tt('Ascolta…','Listen…');else if(err==null)msg=tt('Canta!','Sing!');
- if(err!=null){const y=cy-clamp(err,-3.8,3.8)*ppS,inTol=Math.abs(err)<g.tol;g.best=Math.min(g.best,Math.abs(err));
+ let msg;if(!listening)msg=tt('Ascolta…','Listen…');else if(raw==null)msg=tt('Canta!','Sing!');
+ if(warm){const k=(now-g.vStart)/hideFor;c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=4;c.beginPath();c.arc(W*.78,cy,16+4*Math.sin(now/120),0,TAU*k);c.stroke();msg=tt('Ti sento… tieni la nota','I hear you… hold the note');g.hold=0}
+ if(err!=null){const y=cy-clamp(err,-3.8,3.8)*ppS,inTol=Math.abs(err)<g.tol;
   c.fillStyle=inTol?'#9bd31c':'#39d3f0';c.beginPath();c.arc(W*.78,y,13,0,TAU);c.fill();
-  if(inTol){g.hold+=dt;g.out=0}else{g.out+=dt;if(g.out>.18)g.hold=Math.max(0,g.hold-dt*2)}
-  c.strokeStyle='#ffcb2f';c.lineWidth=5;c.beginPath();c.arc(W*.78,y,22,-Math.PI/2,-Math.PI/2+TAU*clamp(g.hold/.55,0,1));c.stroke();
+  if(inTol){g.hold+=dt;g.out=0}else{g.out+=dt;if(g.out>.25)g.hold=Math.max(0,g.hold-dt*1.5)}
+  c.strokeStyle='#ffcb2f';c.lineWidth=5;c.beginPath();c.arc(W*.78,y,22,-Math.PI/2,-Math.PI/2+TAU*clamp(g.hold/HOLD,0,1));c.stroke();
   msg=inTol?tt('Così! Tieni…','Yes! Hold it…'):err>0?tt('Un po’ più giù','A bit lower')+' ↓':tt('Un po’ più su','A bit higher')+' ↑'}
- else g.hold=Math.max(0,g.hold-dt);
+ else if(!warm&&raw==null)g.hold=Math.max(0,g.hold-dt);
  g.info.textContent=msg;
- if(g.hold>=.55){g.hold=0;const d=g.dots.children[g.i];if(d){d.className='ok';d.textContent='✓'}SFX.coin();g.i++;g.trail=[];
+ if(g.hold>=HOLD){g.hold=0;const d=g.dots.children[g.i];if(d){d.className='ok';d.textContent='✓'}SFX.coin();g.i++;g.trail=[];g.vStart=null;g.win=[];
   if(g.i>=g.ex.seq.length){g.done=true;answer(true,'');return}const nd=g.dots.children[g.i];if(nd)nd.className='now';g.t0=now+250}
- if(listening&&now-g.t0>14000){g.done=true;g.ex.again=()=>{g.ex.pre()};answer(false,tt('Riascolta e riprova più avanti','Listen again, we’ll retry later'))}}
+ if(listening&&now-g.t0>TIMEOUT){g.done=true;g.ex.again=()=>{g.ex.pre()};answer(false,tt('Riascolta e riprova più avanti','Listen again, we’ll retry later'))}}
 
 /* ---------- answer, sheet, combo ---------- */
 function answer(ok,right,praise){const it=LES.cur,ex=it.ex,sk=it.sk;
