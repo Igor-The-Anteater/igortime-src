@@ -2030,16 +2030,17 @@ PLACES.wc={pos:PLACES.house.pos.clone(),open:()=>enterRoom('wc'),name:'Igor’s 
  const teacherTex=paintFn=>{const c=document.createElement('canvas');c.width=IGC;c.height=IGCH;const tx=new THREE.CanvasTexture(c);tx.c2=c.getContext('2d');tx.paint=a=>{if(!igorOK)return;const c2=tx.c2;c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,IGC,IGCH);c2.setTransform(SCI,0,0,SCI,0,IGPAD*SCI);c2.drawImage(igorImg,0,0,663,730);paintFn(c2,a);tx.needsUpdate=true};return tx};
  const teacherCall=(x,z,y,lines,name,go,met)=>{BUILD='school';const L=label(lines[0],name,new V3(x,y,z),go,0);BUILD='out';L.hidden=true;let ci=0,nt=0;
   updaters.push(()=>{if(where!=='school'){L.hidden=true;return}const m=met();L.hidden=m;if(!m&&T>nt){ci=(ci+1)%lines.length;L.text=lines[ci];L.el.innerHTML=N(L.text)+`<small>${N(L.sub)}</small>`;nt=T+3.4}})};
+ /* 1 Dec 2026 (Fabio): the amp hid Dingo Star's face (his snout is on the left of the picture): the amp goes behind him, on his right */
  // Dingo Star, the drum teacher (until 1 Dec 2026 Dingo Star): a dingo with sunglasses and an earring (/chars/dingo.webp), and two drumsticks
  {const RX=2.3,RZ=-3.4,o=new THREE.Group(),MS=1.65;
   const tx=(()=>{const c=document.createElement('canvas');c.width=IGC*2;c.height=IGCH*2;const t2=new THREE.CanvasTexture(c),c2=c.getContext('2d');
    t2.paint=a=>{if(!IgorChars.ready('dingo'))return;c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,c.width,c.height);IgorChars.draw(c2,'dingo',c.width,c.height,{fit:.96});
     if(window.IgorRigor){const k=c.width/663;c2.setTransform(k,0,0,k,0,c.height-730*k);c2.translate(60,90);IgorRigor.sticks(c2,a,-a)}t2.needsUpdate=true};return t2})();
-  const pl=new THREE.Mesh(new THREE.PlaneGeometry(IGW*MS,IGH2*MS).translate(0,IGH2*MS/2,0),new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.15,side:THREE.DoubleSide,color:new THREE.Color(.95,.96,.98)}));o.add(pl);
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(IGW*MS,IGH2*MS).translate(0,IGH2*MS/2,0),new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.15,side:THREE.DoubleSide,color:new THREE.Color(.95,.96,.98)}));pl.position.z=.12;o.add(pl);
   const go=()=>launch('/drumschool/',tt('Let’s rock!','Si suona!'),['school',RX-.35,RZ+1.55]);
-  {const amp=new THREE.Mesh(new THREE.RoundedBoxGeometry(.5,.55,.35,2,.03),lam('#1f1b1a'));amp.position.set(-.55,.28,-.15);o.add(amp);
-   const gr=new THREE.Mesh(new THREE.BoxGeometry(.42,.38,.02),lam('#3a3433'));gr.position.set(-.55,.27,.03);o.add(gr);
-   const tp=new THREE.Mesh(new THREE.BoxGeometry(.5,.06,.36),lam('#d9a868'));tp.position.set(-.55,.58,-.15);o.add(tp);
+  {const amp=new THREE.Mesh(new THREE.RoundedBoxGeometry(.5,.55,.35,2,.03),lam('#1f1b1a'));amp.position.set(.85,.28,-.45);o.add(amp);
+   const gr=new THREE.Mesh(new THREE.BoxGeometry(.42,.38,.02),lam('#3a3433'));gr.position.set(.85,.27,-.27);o.add(gr);
+   const tp=new THREE.Mesh(new THREE.BoxGeometry(.5,.06,.36),lam('#d9a868'));tp.position.set(.85,.58,-.45);o.add(tp);
    const rc=document.createElement('canvas');rc.width=rc.height=128;{const q=rc.getContext('2d');q.fillStyle='#6a3b4f';q.beginPath();q.arc(64,64,62,0,TAU);q.fill();q.strokeStyle='#e8c27a';q.lineWidth=5;q.beginPath();q.arc(64,64,48,0,TAU);q.stroke();q.fillStyle='#d6322b';q.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?10:24;q.lineTo(64+r*Math.cos(a),64+r*Math.sin(a))}q.fill()}
    const rug=new THREE.Mesh(new THREE.CircleGeometry(.6,32).rotateX(-Math.PI/2),texM(new THREE.CanvasTexture(rc)));rug.position.set(0,.013,.1);o.add(rug)}
   station(Rm,'school',{name:['Dingo Star','Dingo Star'],sub:['drum school: walk to him','scuola di batteria: vai da lui'],pos:new V3(RX,0,RZ),stand:new V3(RX-.35,0,RZ+1.45),obj:o,act:go,r:.75,y:.8,zr:1.2});
@@ -8491,7 +8492,7 @@ addEventListener('pageshow',e=>{if(e.persisted){leaving=false;diving=0;igor.posi
 window.__evOK=1;try{simTo(Date.now(),false);saveLocal()}catch(e){console.error(e)}
 syncZones();requestAnimationFrame(frame);
 /* a newer version online? reload when nothing is going on (checked every 2 minutes and when the page comes back) */
-const IGVER='20261201-1230';window.IGVER=IGVER;window.__igVer=()=>{verAt=0;verCheck()};updaters.push(()=>{if(S&&S.farm&&S.igv!==IGVER){S.igv=IGVER;try{save()}catch(e){}}});let verNew=false,verAt=0;
+const IGVER='20261201-1300';window.IGVER=IGVER;window.__igVer=()=>{verAt=0;verCheck()};updaters.push(()=>{if(S&&S.farm&&S.igv!==IGVER){S.igv=IGVER;try{save()}catch(e){}}});let verNew=false,verAt=0;
 async function verCheck(){if(verNew||Date.now()-verAt<60000)return;verAt=Date.now();try{const r=await fetch('/ver.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();/* 14 Nov 2026: reload only for a NEWER version, and only once per version per tab: an old or half-published build can never make the island reload in a loop */if(v&&v>IGVER){let k='igv_rl_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}verNew=true}}catch(e){}}
 setInterval(verCheck,120000);addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setTimeout(verCheck,2500);
 updaters.push(()=>{if(!verNew||CUT||where==='ufo'||!sheet.hidden||diving)return;if(['adm','igc','igNote'].some(id=>{const e=$(id);return e&&!e.hidden}))return;verNew=false;try{save()}catch(e){}bubbleQ.length=0;bubbleT=0;say(tt('A new version of the island is here: one moment…','È arrivata una nuova versione dell’isola: un attimo…'),3);setTimeout(()=>location.reload(),1800)});
