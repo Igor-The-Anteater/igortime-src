@@ -890,7 +890,15 @@ function next(){stopSing();liveStop();LES&&(LES.nudge=null);$('sheet').className
  const it=LES.items[LES.i];LES.cur=it;
  if(it.type==='intro')return showIntro(it);
  if(SING.has(it.sk)&&!canSing()){LES.items.splice(LES.i,1,swapItem(it));return next()}
- if(!it.ex)it.ex=SK[it.sk].gen(it.lv,it.ctx);it.ex.sk=it.sk;showEx(it)}
+ if(!it.ex)it.ex=fairGen(it);it.ex.sk=it.sk;showEx(it)}
+/* chance with a guiding hand: never more than three equal answers in a row,
+   never more than five of the same in eight */
+const ANS={};
+function fairGen(it){const h=ANS[it.sk]=ANS[it.sk]||[];let ex,key;
+ for(let i=0;i<25;i++){ex=SK[it.sk].gen(it.lv,it.ctx);key=JSON.stringify(ex.ans);if(ex.ans===undefined)break;
+  const two=h.length>=3&&h.slice(-3).every(x=>x===key),last8=h.slice(-7),many=last8.filter(x=>x===key).length>=5;
+  if(!two&&!many)break}
+ h.push(key);if(h.length>12)h.shift();return ex}
 function swapItem(it){const ks=[...it.ctx.has].filter(k=>!SING.has(k));const k=pick(ks.length?ks:['hl1']);return{type:'ex',sk:k,lv:Math.max(0,it.ctx.L-INTRO_AT[k]),ctx:it.ctx}}
 
 function askRow(it,sayTxt,sub,isNew){const row=el('div','ask');const cv=el('canvas');row.appendChild(cv);igorCanvas(cv,ME);
