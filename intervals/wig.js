@@ -25,7 +25,7 @@ function baton(c,a){a=a||0;c.save();c.translate(560,655);c.rotate(-.9+a);c.lineC
  c.strokeStyle='#fbfaf4';c.lineWidth=6;c.beginPath();c.moveTo(0,-6);c.lineTo(0,-206);c.stroke();
  c.fillStyle='#7a4a2a';c.strokeStyle=INK;c.lineWidth=5;c.beginPath();c.ellipse(0,-4,13,26,0,0,TAU);c.fill();c.stroke();c.restore()}
 
-// Sofia Gubaigorina (a Shigor): a dark bob with a fringe, and a warm patterned shawl under the chin
+// Sofia Gubaigorina (a Shigor; since 1 Dec 2026 the teacher is Sofia Gubaidolfina, a dolphin: /chars.js): a dark bob with a fringe, and a warm patterned shawl under the chin
 function sofia(c){c.save();c.lineJoin='round';c.lineCap='round';c.strokeStyle=INK;c.lineWidth=6;
  c.fillStyle='#2e2420';
  c.beginPath();c.moveTo(40,150);c.bezierCurveTo(40,70,170,20,300,26);c.bezierCurveTo(390,30,450,80,468,150);

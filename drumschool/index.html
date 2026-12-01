@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Drum school · Igor time</title>
-<meta name="description" content="Learn to play the drums from zero in Igor's music school: Rigor Star teaches you to keep the time, off-beats, bass drum and snare, your first rock groove, fills and styles.">
+<meta name="description" content="Learn to play the drums from zero in Igor's music school: Dingo Star teaches you to keep the time, off-beats, bass drum and snare, your first rock groove, fills and styles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Fredoka:wght@500;600;700&display=swap">
 <style>
@@ -64,14 +64,14 @@ button.ex.on{background:#ffe08a}
 @media (max-height:640px){.pad{min-height:64px}}
 </style>
 </head><body>
-<canvas id="c" aria-label="Igor's music school: Rigor Star, a rock drummer with long hair, a bandana and sunglasses, stands next to a blackboard with the rhythm to play"></canvas>
+<canvas id="c" aria-label="Igor's music school: Dingo Star, a rock dingo with sunglasses and an earring, stands next to a blackboard with the rhythm to play"></canvas>
 <header><a class="igback" href="/">← Island</a><h1><a href="/"><em>Igor</em> time</a><span class="gm" id="gm"></span></h1><div id="stat"><span id="st1"></span><div id="dots"></div></div></header>
 <div id="bubble"></div>
 <div id="bar"></div>
 <div class="ov" id="start"><div class="card" id="startCard"></div></div>
 <div class="ov" id="end" hidden><div class="card" id="endCard"></div></div>
 <script src="/house/kit.js?v=4"></script>
-<script src="/drumschool/rigor.js?v=1"></script>
+<script src="/drumschool/rigor.js?v=1"></script><script src="/chars.js?v=1"></script>
 <script>
 (()=>{
 const H=IgorHouse,{TAU,clamp,lerp,ease,rr,drawAnt,paintAvatar,ME,AVN}=H,PAD=H.PAD||.24;
@@ -80,7 +80,7 @@ const OPEN=!!window.DS_OPEN; // previews: every exercise can be tried
 const tt=(en,it)=>IT?it:en,T2=a=>a?(IT?a[1]:a[0]):'';
 const $=id=>document.getElementById(id);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const TEACHER='Rigor Star';
+const TEACHER='Dingo Star';
 try{const h=localStorage.getItem('igortime_home');if(h)document.querySelectorAll('a[href="/"]').forEach(a=>a.href=h)}catch(e){}
 if(IT)document.documentElement.lang='it';
 $('gm').textContent=' · '+tt('Drum school','Scuola di batteria');
@@ -98,7 +98,7 @@ const E=(bpm,G,L,bars,metro,say)=>({bpm,G,L,bars,metro,say});
 const ROCK8={hh:'x.x.x.x.',bd:'x...x...',sn:'..x...x.'},ROCKE={hh:'xxxxxxxx',bd:'x...x...',sn:'..x...x.'};
 const ST=[
  {ic:'⏱️',n:['Keep the time','Tenere il tempo'],ex:[
-  E(70,8,{hh:'x.x.x.x.'},2,'all',['Yo! I’m <b>Rigor Star</b>. First rule of rock: <b>keep the time</b>. Hit the hi-hat together with the click: zi, zi, zi, zi.','Ehi! Sono <b>Rigor Star</b>. Prima regola del rock: <b>tenere il tempo</b>. Colpisci il charleston insieme al clic: zi, zi, zi, zi.']),
+  E(70,8,{hh:'x.x.x.x.'},2,'all',['Yo! I’m <b>Dingo Star</b>. First rule of rock: <b>keep the time</b>. Hit the hi-hat together with the click: zi, zi, zi, zi.','Ehi! Sono <b>Dingo Star</b>. Prima regola del rock: <b>tenere il tempo</b>. Colpisci il charleston insieme al clic: zi, zi, zi, zi.']),
   E(80,8,{hh:'x.x.x.x.'},4,'all',['Same thing, a little longer. Breathe, and stay with the click.','La stessa cosa, un po’ più lunga. Respira e resta col clic.']),
   E(92,8,{hh:'x.x.x.x.'},4,'all',['A bit faster. Don’t run: the click is your friend.','Un po’ più veloce. Non correre: il clic è tuo amico.']),
   E(80,8,{hh:'x...x...'},4,'all',['Now only on <b>1</b> and <b>3</b>. On 2 and 4 you wait… and count in your head.','Ora solo sull’<b>1</b> e sul <b>3</b>. Sul 2 e sul 4 aspetti… e conti nella testa.']),
@@ -229,8 +229,9 @@ const cv=$('c'),g=cv.getContext('2d');let W=0,Hh=0,DPR=1,T=0;
 const SW=420,SH=462,rspr=document.createElement('canvas'),rx=rspr.getContext('2d');rspr.width=SW;rspr.height=Math.round(SH*(1+PAD));
 let igOK=false;H.loadIgor(()=>{igOK=true});
 const BL={next:1.5,start:-9};function blinkK(t){if(t>BL.next){BL.start=t;BL.next=t+(Math.random()<.2?.45:2.4+Math.random()*3.8)}const u=t-BL.start;return u<0||u>.26?0:u<.07?u/.07:u<.12?1:1-(u-.12)/.14}
-function paintRigor(t){const k=blinkK(t);paintAvatar(rx,IgorRigor.LOOK,k,k,SW,rspr.height);const sc=Math.min(SW/663,rspr.height/(730*(1+PAD)));rx.setTransform(sc,0,0,sc,(SW-663*sc)/2,PAD*730*sc);
- IgorRigor.hair(rx);let a=Math.sin(t*1.3)*.05,b=null;
+/* 1 Dec 2026: the teacher is Dingo Star, a dingo with sunglasses (his own drawing, /chars/dingo.webp); the drumsticks stay */
+function paintRigor(t){rx.setTransform(1,0,0,1,0,0);rx.clearRect(0,0,SW,rspr.height);IgorChars.draw(rx,'dingo',SW,rspr.height,{fit:.9});const sc=SW/663;rx.setTransform(sc,0,0,sc,0,rspr.height-730*sc);rx.translate(60,90);
+ let a=Math.sin(t*1.3)*.05,b=null;
  if(AC&&SES&&SES.end&&AC.currentTime<SES.end+.2){const ph=((AC.currentTime-SES.t0)/SES.bt)%1;if(AC.currentTime>SES.t0-4*SES.bt){a=-.35+Math.pow(1-((ph+1)%1),3)*.55;b=-.35+Math.pow(1-((ph+.5)%1),3)*.55}}
  IgorRigor.sticks(rx,a,b);rx.setTransform(1,0,0,1,0,0)}
 let L={};
@@ -313,10 +314,10 @@ function boardContent(B){const cx=B.x+B.w/2,s=Math.min(B.w/14,B.h/7);
 function pickShow(list){if(!list.length)return null;return list[list.length-1]}
 function drawRigor(){const F=L.m,w=F.h*SW/SH;let bob=0;if(AC&&SES&&SES.end&&AC.currentTime<SES.end&&AC.currentTime>SES.t0-4*SES.bt){const ph=((AC.currentTime-SES.t0)/SES.bt)%1;bob=Math.pow(1-((ph+1)%1),4)*F.h*.025}
  const hop=bubTxt&&!bob?Math.abs(Math.sin(T*4))*F.h*.015:0,by=F.y+bob-hop+Math.sin(T*1.6)*F.h*.01;g.save();g.translate(F.x,by);g.fillStyle='rgba(40,20,8,.25)';g.beginPath();g.ellipse(0,F.h*.5-bob,w*.34,F.h*.05,0,0,TAU);g.fill();
- if(igOK)g.drawImage(rspr,-w/2,-F.h/2-F.h*PAD,w,F.h*(1+PAD));g.restore()}
+ if(IgorChars.ready('dingo'))g.drawImage(rspr,-w/2,-F.h/2-F.h*PAD,w,F.h*(1+PAD));g.restore()}
 let ANT=null;
 function frame(ts){const t=ts/1000,dt=Math.min(.05,t-(frame.l||t));frame.l=t;T+=dt;g.setTransform(DPR,0,0,DPR,0,0);room();decor();board();
- if(igOK)paintRigor(T);drawRigor();lightPads();
+ if(IgorChars.ready('dingo'))paintRigor(T);drawRigor();lightPads();
  if(ANT){ANT.t+=dt;const F=L.m,u=clamp(ANT.t/.6,0,1),x=lerp(ANT.x,F.x+F.h*.32,u),y=lerp(ANT.y,F.y+F.h*.42,u)-Math.sin(u*Math.PI)*80;if(u<1)drawAnt(g,x,y,Math.max(.5,F.h/260),-.5+u,T,{});if(ANT.t>1)ANT=null}
  if(SES&&SES.phase==='calib')calibTick();
  requestAnimationFrame(frame)}

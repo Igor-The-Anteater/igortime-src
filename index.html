@@ -8,6 +8,7 @@ try{if((JSON.parse(localStorage.getItem('igortime_v1'))||{}).seen>=1&&!/[?&]choo
 <script src="/sound.js?v=18"></script><script src="/stats.js?v=1"></script>
 <script src="/intervals/wig.js?v=2"></script>
 <script src="/drumschool/rigor.js?v=1"></script>
+<script src="/chars.js?v=1"></script>
 <script src="/notes/nadia.js?v=1"></script>
 <script src="/harmony/schoen.js?v=1"></script>
 <meta name="description" content="Igor's island: his house with the games, the tofu ant farm with the Igorlets, the old music school.">
@@ -1439,8 +1440,9 @@ updaters.push((t,dt)=>{const F=FM();
 
 /* --- 10 Nov 2026: Maestro Wolfgang Amadigor waits OUTSIDE the music school until the first lesson, calling everyone in; after that he waits inside at his blackboard --- */
 let maestroIn=null,maestraIn=null;
-/* Sofia Gubaigorina (a Shigor, with a dark bob and a red shawl) teaches with Amadigor: the same texture is used outside and inside */
-function sofiaTex(){const c=document.createElement('canvas');c.width=IGC;c.height=IGCH;const tx=new THREE.CanvasTexture(c);tx.paint=()=>{if(!igorOK||tx.ok)return;tx.ok=true;const c2=c.getContext('2d');c2.setTransform(SCI,0,0,SCI,0,IGPAD*SCI);c2.drawImage(igorImg,0,0,663,730);lashes(c2,EYES[0],0,2);lashes(c2,EYES[1],0,2);if(window.IgorWig&&IgorWig.sofia)IgorWig.sofia(c2);tx.needsUpdate=true};return tx}
+/* Sofia Gubaidolfina (a pink dolphin; until 1 Dec 2026 Sofia Gubaidolfina, a Shigor) teaches with Amadigor: the same texture is used outside and inside */
+/* 1 Dec 2026: the teacher is now Sofia Gubaidolfina, a pink dolphin (her own drawing, /chars/sofia.webp); she blinks */
+function sofiaTex(){const c=document.createElement('canvas');c.width=IGC*2;c.height=IGCH*2;const tx=new THREE.CanvasTexture(c),bk=IgorChars.blinker();let lb=-1;tx.paint=()=>{const b=Math.round(bk(T)*6)/6;if(b===lb||!IgorChars.ready('sofia'))return;lb=b;const c2=c.getContext('2d');c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,c.width,c.height);IgorChars.draw(c2,'sofia',c.width,c.height,{blink:b});tx.needsUpdate=true};return tx}
 const ivMet=()=>{try{const p=JSON.parse(localStorage.getItem('igortime_intervals'))||{};if(p.met||p.done||Object.keys(p.plays||{}).length)return true}catch(e){}return!!(S.scores&&S.scores.intervals)};
 const lsMet=(k,g)=>{try{const p=JSON.parse(localStorage.getItem(k))||{};if(p.met||p.done||Object.keys(p.plays||{}).length)return true}catch(e){}return!!(S.scores&&S.scores[g])};
 const dsMet=()=>lsMet('igortime_drumschool','drumschool'),ntMet=()=>lsMet('igortime_notes','notes'),hmMet=()=>lsMet('igortime_harmony','harmony');
@@ -1451,7 +1453,7 @@ const dsMet=()=>lsMet('igortime_drumschool','drumschool'),ntMet=()=>lsMet('igort
 /* 11 Nov 2026: the first time after the update, Igor points out what is new (once): the two teachers at school, the bathtub at home */
 {let hi=0;try{hi=+localStorage.getItem('igortime_new1111')||0}catch(e){}
  if(!(hi&1))updaters.push(()=>{if((hi&1)||!started||where!=='school'||leaving)return;hi|=1;try{localStorage.setItem('igortime_new1111',String(hi))}catch(e){}
-  setTimeout(()=>say(tt('Two new teachers! Rigor Star, next to the drums, teaches you to play them; Nadia Boulangigor, at the big staff, teaches you to read music.','Due maestri nuovi! Rigor Star, accanto alla batteria, ti insegna a suonarla; Nadia Boulangigor, al pentagramma, ti insegna a leggere le note.'),6.5),1200)});
+  setTimeout(()=>say(tt('Two new teachers! Dingo Star, next to the drums, teaches you to play them; Nadia Boulangigor, at the big staff, teaches you to read music.','Due maestri nuovi! Dingo Star, accanto alla batteria, ti insegna a suonarla; Nadia Boulangigor, al pentagramma, ti insegna a leggere le note.'),6.5),1200)});
  if(!(hi&2))updaters.push(()=>{if((hi&2)||!started||where!=='house'||leaving)return;hi|=2;try{localStorage.setItem('igortime_new1111',String(hi))}catch(e){}
   setTimeout(()=>say(tt('Look: now I have a bathroom too, behind the glowing WC door! In the tub the bubbles sing… how many?','Guarda: adesso ho anche il bagno, dietro la porta luminosa WC! Nella vasca le bolle cantano… quante?'),5.5),1200)})}
 const MOUT={x:-9.55,z:-3.55};
@@ -1460,12 +1462,12 @@ const maestroOut=(()=>{const grp=new THREE.Group();grp.position.set(MOUT.x,0,MOU
  const paint=a=>{if(!igorOK)return;const c2=mc.getContext('2d');c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,IGC,IGCH);c2.setTransform(SCI,0,0,SCI,0,IGPAD*SCI);c2.drawImage(igorImg,0,0,663,730);if(window.IgorWig){IgorWig.wig(c2);IgorWig.baton(c2,a)}tx.needsUpdate=true;ok=true};
  const m=curve(new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.15,side:THREE.DoubleSide,color:new THREE.Color(.95,.96,.98)}));
  const MS=1.75,pl=new THREE.Mesh(new THREE.PlaneGeometry(IGW*MS,IGH2*MS).translate(0,IGH2*MS/2,0),m);grp.add(pl);blob(grp,.4);scene.add(grp);
- const stx=sofiaTex(),spl=new THREE.Mesh(new THREE.PlaneGeometry(IGW*MS*.95,IGH2*MS*.95).translate(0,IGH2*MS*.95/2,0),curve(new THREE.MeshBasicMaterial({map:stx,transparent:true,alphaTest:.15,side:THREE.DoubleSide,color:new THREE.Color(.95,.96,.98)})));const sg=new THREE.Group();sg.position.set(1.15,0,.45);sg.add(spl);grp.add(sg);blob(sg,.38);
+ const stx=sofiaTex(),spl=new THREE.Mesh(new THREE.PlaneGeometry(IGW*MS*1.15,IGH2*MS*1.15).translate(0,IGH2*MS*1.15/2,0),curve(new THREE.MeshBasicMaterial({map:stx,transparent:true,alphaTest:.15,side:THREE.DoubleSide,color:new THREE.Color(.95,.96,.98)})));const sg=new THREE.Group();sg.position.set(1.15,0,.45);sg.add(spl);grp.add(sg);blob(sg,.38);
  const go=()=>{if(VISIT){say(tt('Lessons at our own island!','Le lezioni a casa nostra!'),2.4);return}walkIn(new V3(MOUT.x+.9,0,MOUT.z+.6),()=>launch('/intervals/',tt('To the lesson!','A lezione!'),['out',MOUT.x+.9,MOUT.z+.6]))};
  hit(grp,.7,go,'maestro',.7);hit(sg,.7,go,'maestra',.7);
- // they take turns: a = Amadigor, s = Sofia Gubaigorina
+ // they take turns: a = Amadigor, s = Sofia Gubaidolfina
  const CALLS=[['To the lesson! To the lesson!','A lezione! A lezione!','a'],['Come in, the lesson is starting!','Entrate, la lezione comincia!','s'],['Come to the music lesson!','Venite a lezione di musica!','a'],['Ears open, everyone!','Orecchie aperte, tutti quanti!','s'],['Ears ready? We begin!','Orecchie pronte? Si comincia!','a'],['Listen to the sounds around you: then come and listen to ours.','Ascolta i suoni intorno a te: poi vieni ad ascoltare i nostri.','s'],['Wunderbar! Your turn!','Wunderbar! Tocca a te!','a'],['Easy, one little step at a time!','Facile, un passetto alla volta!','s']];
- const SUB={a:['Maestro Wolfgang Amadigor · tap me','Maestro Wolfgang Amadigor · toccami'],s:['Maestra Sofia Gubaigorina · tap me','Maestra Sofia Gubaigorina · toccami']};
+ const SUB={a:['Maestro Wolfgang Amadigor · tap me','Maestro Wolfgang Amadigor · toccami'],s:['Maestra Sofia Gubaidolfina · tap me','Maestra Sofia Gubaidolfina · toccami']};
  const L=label(CALLS[0].slice(0,2),SUB.a,new V3(MOUT.x,IGH2*MS+.5,MOUT.z),go,16);L.far=1;setTimeout(()=>{L.near=16},50);
  let ci=0,nextC=0,met=ivMet();
  updaters.push(t=>{if(!met&&ivMet())met=true;const vis=!met;grp.visible=vis;L.hidden=!vis;if(maestroIn)maestroIn.visible=met;if(maestraIn)maestraIn.visible=met;if(!vis)return;stx.paint();
@@ -1476,7 +1478,7 @@ const maestroOut=(()=>{const grp=new THREE.Group();grp.position.set(MOUT.x,0,MOU
  let hi=0;try{hi=+localStorage.getItem('igortime_maestro_hi')||0}catch(e){}
  // only for players who already knew the island: new players get the farm tutorial first, and meet him on their own
  if(!hi&&!met&&(S.seen|0)>=1)updaters.push(()=>{if(hi||!started||where!=='out'||leaving)return;hi=1;try{localStorage.setItem('igortime_maestro_hi','1')}catch(e){}
-  setTimeout(()=>say(tt('Look! In front of the music school there are two new teachers, Wolfgang Amadigor and Sofia Gubaigorina: they are waiting for you for a lesson!','Guarda! Davanti alla scuola di musica ci sono due maestri nuovi, Wolfgang Amadigor e Sofia Gubaigorina: ti aspettano per una lezione!'),6),6500)});
+  setTimeout(()=>say(tt('Look! In front of the music school there are two new teachers, Wolfgang Amadigor and Sofia Gubaidolfina: they are waiting for you for a lesson!','Guarda! Davanti alla scuola di musica ci sono due maestri nuovi, Wolfgang Amadigor e Sofia Gubaidolfina: ti aspettano per una lezione!'),6),6500)});
  return{grp,L}})();
 
 /* --- the deep pool: dive into the abyss ---
@@ -1825,7 +1827,7 @@ function station(Rm,key,{name,sub,pos,stand,obj,act,r=1.3,y=1,zr}){BUILD=key;obj
 function walkIn(P,then){closeSheet();$('index').hidden=true;IG.target=P.clone();IG.arrive=then;IG.manual=true;mark.position.set(P.x,.04,P.z);mark.material.opacity=.8;poke();if(igor.position.distanceTo(P)<.3){IG.target=null;IG.arrive=null;then&&then()}}
 function syncZones(){for(const Z of zones)Z.in=Math.hypot(igor.position.x-Z.x,igor.position.z-Z.z)<Z.r}
 function enterRoom(k,at){const Rm=ROOMS[k];if(!Rm||where===k)return;snd('door');closeSheet();if(where!=='out'&&ROOMS[where])ROOMS[where].g.visible=false;where=k;world.visible=false;Rm.g.visible=true;igor.position.copy(at||Rm.entry);IG.target=null;IG.arrive=null;CURV.value=0;
- scene.background=BG_IN;scene.fog=null;hemi.intensity=.55;moonL.intensity=.25;moonL.color.set('#dfe6ff');skyRoom();camSnap=true;syncZones();if(at)return;say(k==='wc'?tt('Igor’s bathroom! The tub is glowing: walk to it and the bubbles sing.','Il bagno di Igor! La vasca si illumina: vai lì e le bolle cantano.'):k==='house'?pick(tt(['Welcome to my house!','Make yourself at home.'],['Benvenuto a casa mia!','Fai come se fossi a casa tua.'])):k==='prizes'?tt('The prize shop! Walk to a vehicle to look at it.','Il negozietto dei premi! Avvicinati a un mezzo per guardarlo.'):k==='toys'?tt('The Toy Store! Walk to a toy to look at it.','Il negozio dei giocattoli! Avvicinati a un oggetto per guardarlo.'):k==='bar'?tt('Barigor’s bar!','Il bar di Barigor!'):k==='cave'?tt('The cave! It’s damp in here… and there it is: the Bassotuba I!','La grotta! Che umido… ed eccolo lì: il Bassotuba I!'):tt('Shh… walk to the piano.','Shh… vai al pianoforte.'),3)}
+ scene.background=BG_IN;scene.fog=null;hemi.intensity=.55;moonL.intensity=.25;moonL.color.set('#dfe6ff');skyRoom();camSnap=true;syncZones();if(at)return;say(k==='wc'?tt('Igor’s bathroom! The tub is glowing: walk to it and the bubbles sing.','Il bagno di Igor! La vasca si illumina: vai lì e le bolle cantano.'):k==='house'?pick(tt(['Welcome to my house!','Make yourself at home.'],['Benvenuto a casa mia!','Fai come se fossi a casa tua.'])):k==='prizes'?tt('The prize shop! Walk to a vehicle to look at it.','Il negozietto dei premi! Avvicinati a un mezzo per guardarlo.'):k==='toys'?tt('The Toy Store! Walk to a toy to look at it.','Il negozio dei giocattoli! Avvicinati a un oggetto per guardarlo.'):k==='bar'?tt('The Whale Tempered Harpsichord, Carla’s bar!','The Whale Tempered Harpsichord, il bar di Carla!'):k==='cave'?tt('The cave! It’s damp in here… and there it is: the Bassotuba I!','La grotta! Che umido… ed eccolo lì: il Bassotuba I!'):tt('Shh… walk to the piano.','Shh… vai al pianoforte.'),3)}
 function exitRoom(quiet){const k=where;if(k==='out')return;const kb=ROOMS[k].back||k;snd('door');ROOMS[k].g.visible=false;world.visible=true;where='out';CURV.value=K;hemi.intensity=.9;moonL.intensity=.8;scene.background=BG_OUT;scene.fog=new THREE.Fog(NIGHT,32,80);
  const P=PLACES[kb];igor.position.copy(P.pos).add(kb==='school'?new V3(.85,0,.4):k==='bar'||k==='cave'?new V3(0,0,0):new V3(0,0,.95));IG.target=null;IG.arrive=null;camSnap=true;syncZones();if(!quiet)say(pick(tt(['Fresh air!','Back outside.'],['Aria fresca!','Di nuovo fuori.'])),1.8)}
 let camSnap=false;
@@ -2018,19 +2020,21 @@ PLACES.wc={pos:PLACES.house.pos.clone(),open:()=>enterRoom('wc'),name:'Igor’s 
   const paintM=()=>{if(!igorOK||mOK)return;mOK=true;const c2=mc.getContext('2d');c2.setTransform(SCI,0,0,SCI,0,IGPAD*SCI);c2.drawImage(igorImg,0,0,663,730);if(window.IgorWig){IgorWig.wig(c2);IgorWig.baton(c2,.15)}mtx.needsUpdate=true};
   const mm=new THREE.MeshBasicMaterial({map:mtx,transparent:true,alphaTest:.15,side:THREE.DoubleSide,color:new THREE.Color(.95,.96,.98)});
   const MS=1.75,mp=new THREE.Mesh(new THREE.PlaneGeometry(IGW*MS,IGH2*MS).translate(0,IGH2*MS/2,0),mm);mp.position.set(.5,0,-.8);o.add(mp);maestroIn=mp;
-  const ftx=sofiaTex(),fp=new THREE.Mesh(new THREE.PlaneGeometry(IGW*MS*.95,IGH2*MS*.95).translate(0,IGH2*MS*.95/2,0),new THREE.MeshBasicMaterial({map:ftx,transparent:true,alphaTest:.15,side:THREE.DoubleSide,color:new THREE.Color(.95,.96,.98)}));fp.position.set(.55,0,.55);o.add(fp);maestraIn=fp;
+  const ftx=sofiaTex(),fp=new THREE.Mesh(new THREE.PlaneGeometry(IGW*MS*1.15,IGH2*MS*1.15).translate(0,IGH2*MS*1.15/2,0),new THREE.MeshBasicMaterial({map:ftx,transparent:true,alphaTest:.15,side:THREE.DoubleSide,color:new THREE.Color(.95,.96,.98)}));fp.position.set(.55,0,.55);o.add(fp);maestraIn=fp;
   const nc=document.createElement('canvas');nc.width=nc.height=64;{const q2=nc.getContext('2d');q2.fillStyle='#f7ecd4';q2.font='48px serif';q2.textAlign='center';q2.textBaseline='middle';q2.fillText('♪',32,34)}
   const nt=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(nc),transparent:true,opacity:0,depthWrite:false}));nt.scale.set(.3,.3,1);o.add(nt);
   updaters.push(t=>{if(!o.parent||!o.parent.visible)return;nt.visible=mp.visible;paintM();ftx.paint();fp.quaternion.copy(camera.quaternion);fp.position.y=Math.abs(Math.sin(t*1.5+1))*.035;mp.quaternion.copy(camera.quaternion);mp.position.y=Math.abs(Math.sin(t*1.7))*.04;mp.rotation.z=Math.sin(t*.9)*.04;const u=(t*.35)%1;nt.position.set(.7+Math.sin(t)*.12,1.5+u*.9,-.8);nt.material.opacity=Math.sin(u*Math.PI)*.85});
-  station(Rm,'school',{name:['Amadigor & Gubaigorina','Amadigor e Gubaigorina'],sub:['interval lessons: walk to the blackboard','lezioni di intervalli: vai alla lavagna'],pos:new V3(-5.05,0,1.6),stand:new V3(-3.9,0,1.6),obj:o,act:()=>launch('/intervals/',tt('To the lesson!','A lezione!'),['school',-3.7,1.6]),r:1.1,zr:1.5})}
+  station(Rm,'school',{name:['Amadigor & Gubaidolfina','Amadigor e Gubaidolfina'],sub:['interval lessons: walk to the blackboard','lezioni di intervalli: vai alla lavagna'],pos:new V3(-5.05,0,1.6),stand:new V3(-3.9,0,1.6),obj:o,act:()=>launch('/intervals/',tt('To the lesson!','A lezione!'),['school',-3.7,1.6]),r:1.1,zr:1.5})}
 
  // 11 Nov 2026: two new teachers. They call you until your first lesson (dsMet / ntMet), then they just wait.
  const teacherTex=paintFn=>{const c=document.createElement('canvas');c.width=IGC;c.height=IGCH;const tx=new THREE.CanvasTexture(c);tx.c2=c.getContext('2d');tx.paint=a=>{if(!igorOK)return;const c2=tx.c2;c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,IGC,IGCH);c2.setTransform(SCI,0,0,SCI,0,IGPAD*SCI);c2.drawImage(igorImg,0,0,663,730);paintFn(c2,a);tx.needsUpdate=true};return tx};
  const teacherCall=(x,z,y,lines,name,go,met)=>{BUILD='school';const L=label(lines[0],name,new V3(x,y,z),go,0);BUILD='out';L.hidden=true;let ci=0,nt=0;
   updaters.push(()=>{if(where!=='school'){L.hidden=true;return}const m=met();L.hidden=m;if(!m&&T>nt){ci=(ci+1)%lines.length;L.text=lines[ci];L.el.innerHTML=N(L.text)+`<small>${N(L.sub)}</small>`;nt=T+3.4}})};
- // Rigor Star, the drum teacher: long hair, a bandana with a star, sunglasses, earrings, two drumsticks
+ // Dingo Star, the drum teacher (until 1 Dec 2026 Dingo Star): a dingo with sunglasses and an earring (/chars/dingo.webp), and two drumsticks
  {const RX=2.3,RZ=-3.4,o=new THREE.Group(),MS=1.65;
-  const tx=teacherTex((c2,a)=>{if(window.IgorRigor){igorAcc(c2,EYES,IgorRigor.LOOK);IgorRigor.hair(c2);IgorRigor.sticks(c2,a,-a)}});
+  const tx=(()=>{const c=document.createElement('canvas');c.width=IGC*2;c.height=IGCH*2;const t2=new THREE.CanvasTexture(c),c2=c.getContext('2d');
+   t2.paint=a=>{if(!IgorChars.ready('dingo'))return;c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,c.width,c.height);IgorChars.draw(c2,'dingo',c.width,c.height,{fit:.96});
+    if(window.IgorRigor){const k=c.width/663;c2.setTransform(k,0,0,k,0,c.height-730*k);c2.translate(60,90);IgorRigor.sticks(c2,a,-a)}t2.needsUpdate=true};return t2})();
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(IGW*MS,IGH2*MS).translate(0,IGH2*MS/2,0),new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.15,side:THREE.DoubleSide,color:new THREE.Color(.95,.96,.98)}));o.add(pl);
   const go=()=>launch('/drumschool/',tt('Let’s rock!','Si suona!'),['school',RX-.35,RZ+1.55]);
   {const amp=new THREE.Mesh(new THREE.RoundedBoxGeometry(.5,.55,.35,2,.03),lam('#1f1b1a'));amp.position.set(-.55,.28,-.15);o.add(amp);
@@ -2038,8 +2042,8 @@ PLACES.wc={pos:PLACES.house.pos.clone(),open:()=>enterRoom('wc'),name:'Igor’s 
    const tp=new THREE.Mesh(new THREE.BoxGeometry(.5,.06,.36),lam('#d9a868'));tp.position.set(-.55,.58,-.15);o.add(tp);
    const rc=document.createElement('canvas');rc.width=rc.height=128;{const q=rc.getContext('2d');q.fillStyle='#6a3b4f';q.beginPath();q.arc(64,64,62,0,TAU);q.fill();q.strokeStyle='#e8c27a';q.lineWidth=5;q.beginPath();q.arc(64,64,48,0,TAU);q.stroke();q.fillStyle='#d6322b';q.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?10:24;q.lineTo(64+r*Math.cos(a),64+r*Math.sin(a))}q.fill()}
    const rug=new THREE.Mesh(new THREE.CircleGeometry(.6,32).rotateX(-Math.PI/2),texM(new THREE.CanvasTexture(rc)));rug.position.set(0,.013,.1);o.add(rug)}
-  station(Rm,'school',{name:['Rigor Star','Rigor Star'],sub:['drum school: walk to him','scuola di batteria: vai da lui'],pos:new V3(RX,0,RZ),stand:new V3(RX-.35,0,RZ+1.45),obj:o,act:go,r:.75,y:.8,zr:1.2});
-  teacherCall(RX,RZ,IGH2*MS+1.15,[["Hey! Tap me: I'll teach you the drums!","Ehi! Clicca su di me: ti insegno a suonare la batteria!"],["The rock school is open! Come on!","La scuola di rock è aperta! Vieni!"],["One, two, three, four… want to learn?","Uno, due, tre, quattro… vuoi imparare?"]],['Rigor Star · drum school','Rigor Star · scuola di batteria'],()=>walkIn(new V3(RX-.35,0,RZ+1.45),go),()=>dsMet());
+  station(Rm,'school',{name:['Dingo Star','Dingo Star'],sub:['drum school: walk to him','scuola di batteria: vai da lui'],pos:new V3(RX,0,RZ),stand:new V3(RX-.35,0,RZ+1.45),obj:o,act:go,r:.75,y:.8,zr:1.2});
+  teacherCall(RX,RZ,IGH2*MS+1.15,[["Hey! Tap me: I'll teach you the drums!","Ehi! Clicca su di me: ti insegno a suonare la batteria!"],["The rock school is open! Come on!","La scuola di rock è aperta! Vieni!"],["One, two, three, four… want to learn?","Uno, due, tre, quattro… vuoi imparare?"]],['Dingo Star · drum school','Dingo Star · scuola di batteria'],()=>walkIn(new V3(RX-.35,0,RZ+1.45),go),()=>dsMet());
   let lastP=-1;updaters.push(t=>{if(where!=='school')return;const k=Math.floor(t*10);if(k!==lastP){lastP=k;tx.paint(Math.sin(t*7)*.35)}pl.quaternion.copy(camera.quaternion);pl.position.y=Math.max(0,Math.sin(t*7))**4*.04})}
  // Nadia Boulangigor, the teacher of reading music: grey hair in a bun, round glasses, a lace collar; a big staff on the wall
  {const NX=-4.6,NZ=-4.15,o=new THREE.Group(),MS=1.6;
@@ -2439,7 +2443,7 @@ function renderLv(){const F=FM(),l=lvlOf(),a=LVX[l-1]||0,b=LVX[l],tot=F.total|0,
 lvB.onclick=()=>{const l=lvlOf(),b=LVX[l];say(b?tt(`Level ${l}. At ${b} tofu ants earned: level ${l+1}!`,`Livello ${l}. A ${b} formiche guadagnate: livello ${l+1}!`)+(LVNEW[l+1]?' '+N(LVNEW[l+1]):''):tt('Top level: the island is complete!','Livello massimo: l’isola è completa!'),4)};
 updaters.push(renderLv);
 /* coming back from a game: a little party for the seeds */
-const GNAME={harmony:['from the harmony lesson','dalla lezione di armonia'],kitchen:['from the kitchen','dalla cucina'],window:['from the window','dalla finestra'],bedroom:['from the bedroom','dalla camera'],stairs:['from Pitch Stairs','da Pitch Stairs'],pitch:['from Pitch Stairs','da Pitch Stairs'],cadences:['from Cadences','da Cadenze'],cad:['from Cadences','da Cadenze'],drums:['from the drums','dalla batteria'],intervals:['from the maestro’s lesson','dalla lezione del maestro'],pitchduo:['from Pitch Stairs','da Pitch Stairs'],drumschool:['from Rigor Star’s drum school','dalla scuola di batteria di Rigor Star'],notes:['from Nadia Boulangigor’s lesson','dalla lezione di Nadia Boulangigor'],bath:['from the bathtub','dalla vasca'],abyss:['from the abyss','dall’abisso']};
+const GNAME={harmony:['from the harmony lesson','dalla lezione di armonia'],kitchen:['from the kitchen','dalla cucina'],window:['from the window','dalla finestra'],bedroom:['from the bedroom','dalla camera'],stairs:['from Pitch Stairs','da Pitch Stairs'],pitch:['from Pitch Stairs','da Pitch Stairs'],cadences:['from Cadences','da Cadenze'],cad:['from Cadences','da Cadenze'],drums:['from the drums','dalla batteria'],intervals:['from the maestro’s lesson','dalla lezione del maestro'],pitchduo:['from Pitch Stairs','da Pitch Stairs'],drumschool:['from Dingo Star’s drum school','dalla scuola di batteria di Dingo Star'],notes:['from Nadia Boulangigor’s lesson','dalla lezione di Nadia Boulangigor'],bath:['from the bathtub','dalla vasca'],abyss:['from the abyss','dall’abisso']};
 function seedParty(n){snd('seeds',n);const _k=Math.min(14,n+3),_lag0=window._seedLag||0;window._seedLag=_lag0;const g=GNAME[window._fromGame||''],from=g?' '+N(g):'';toast(tt(`+${n} seeds${from}!`,`+${n} semi${from}!`));bubbleQ.length=0;bubbleT=0;say(tt(`Hooray! +${n} seeds. Let’s sow them!`,`Evviva! +${n} semi. Seminiamoli!`),4);
  const to=$('seeds').getBoundingClientRect(),k=Math.min(14,n+3);for(let j=0;j<k;j++){const el=document.createElement('div');el.className='seedFly';el.textContent='🌱';const x0=innerWidth/2+(Math.random()-.5)*160,y0=innerHeight*.55+(Math.random()-.5)*80;el.style.transform=`translate(${x0}px,${y0}px) scale(1.4)`;document.body.appendChild(el);
   setTimeout(()=>{el.style.transform=`translate(${to.left+to.width/2-10}px,${to.top+to.height/2-10}px) scale(.6)`;el.style.opacity='.2'},60+j*70);setTimeout(()=>{el.remove();if(_lag0)window._seedLag=Math.max(0,_lag0*(1-(j+1)/_k));hudFarm();const sb=$('seeds');sb.classList.remove('pop');void sb.offsetWidth;sb.classList.add('pop')},1100+j*70)}}
@@ -2450,8 +2454,8 @@ const HG={stairs:{stand:new V3(-3,0,.4),url:'/pitch-stairs/',go:['Up the stairs!
  b:{stand:new V3(2.7,0,1.4),url:'/bedroom/',go:['To the bedroom!','In camera!'],ask:['A game of sounds in the bedroom?','Un gioco di suoni in camera?']},
  cad:{room:'school',stand:new V3(4.25,0,1.6),url:'/cadences/',go:['To the piano in the harmony room!','Al pianoforte dell’aula di armonia!'],ask:['Shall we write some cadences at the piano in the harmony room?','Scriviamo qualche cadenza al pianoforte dell’aula di armonia?']},
  drums:{room:'school',stand:new V3(3.1,0,-1.6),url:'/drums/',go:['To the drums!','Alla batteria!'],ask:['Shall we play the drums at the music school?','Suoniamo la batteria alla scuola di musica?']},
- iv:{room:'school',stand:new V3(-3.9,0,1.6),url:'/intervals/',go:['To the lesson!','A lezione!'],ask:['A lesson with Amadigor and Gubaigorina? They train your ears!','Una lezione con Amadigor e Gubaigorina? Ti allenano le orecchie!']},
- ds:{room:'school',stand:new V3(1.95,0,-1.95),url:'/drumschool/',go:['Let’s rock!','Si suona!'],ask:['A drum lesson with Rigor Star? Rock and roll!','Una lezione di batteria con Rigor Star? Rock and roll!']},
+ iv:{room:'school',stand:new V3(-3.9,0,1.6),url:'/intervals/',go:['To the lesson!','A lezione!'],ask:['A lesson with Amadigor and Gubaidolfina? They train your ears!','Una lezione con Amadigor e Gubaidolfina? Ti allenano le orecchie!']},
+ ds:{room:'school',stand:new V3(1.95,0,-1.95),url:'/drumschool/',go:['Let’s rock!','Si suona!'],ask:['A drum lesson with Dingo Star? Rock and roll!','Una lezione di batteria con Dingo Star? Rock and roll!']},
  hm:{room:'school',stand:new V3(4.25,0,1.6),url:'/harmony/',go:['To the harmony room!','All’aula di armonia!'],ask:['A harmony lesson with Arnold Schönbigor?','Una lezione di armonia con Arnold Schönbigor?']},
  nt:{room:'school',stand:new V3(-4.0,0,-2.5),url:'/notes/',go:['To the staff!','Al pentagramma!'],ask:['Shall we learn to read music with Nadia Boulangigor?','Impariamo a leggere le note con Nadia Boulangigor?']},
  bath:{room:'wc',stand:new V3(-1.3,0,-.35),url:'/bath/',go:['Bath time!','Tutti in vasca!'],ask:['Bath time! How many bubbles are singing?','È l’ora del bagnetto! Quante bolle cantano?']}};
@@ -2820,7 +2824,7 @@ function beachSpot(){for(let k=0;k<40;k++){const a=Math.random()*TAU,r=R-1.05-Ma
 function beachAdd(){const B=FUN().beach;if(B.length>=4)return;const p=beachSpot();if(!p)return;const r=Math.random();
  const it=r<.25?{k:'bottle',v:btlRoll(),...p}:{k:'shell',v:shellRoll(),...p};B.push(it);fmDirty=true;beachSync()}
 function beachTake(j){if(VISIT){visitNo();return}const B=FUN().beach,it=B[j];if(!it)return;B.splice(j,1);fmDirty=true;beachSync();const U=FUN();poke();bubbleQ.length=0;bubbleT=0;
- if(it.k==='bottle'){btlPocket();U.bottles++;const bi=it.v!=null?it.v:btlRoll(),P=btlPocket();P[bi]=(P[bi]|0)+1;snd('bottle');btlPlay(bi,0);const m=bottleMsg(it.m);say(tt(`A ${bi>=12?'rare ':''}bottle with a message! It’s a ${btlName(bi)}.`,`Una bottiglia${bi>=12?' rara':''} con un messaggio! È un ${btlName(bi)}.`),2.4);bottleSay(m);if(barF().met)setTimeout(()=>say(tt('The empty bottle goes in my pocket: Barigor wants it for his shelf!','La bottiglia vuota la tengo in tasca: Barigor la vuole per il suo scaffale!'),3),400);return}
+ if(it.k==='bottle'){btlPocket();U.bottles++;const bi=it.v!=null?it.v:btlRoll(),P=btlPocket();P[bi]=(P[bi]|0)+1;snd('bottle');btlPlay(bi,0);const m=bottleMsg(it.m);say(tt(`A ${bi>=12?'rare ':''}bottle with a message! It’s a ${btlName(bi)}.`,`Una bottiglia${bi>=12?' rara':''} con un messaggio! È un ${btlName(bi)}.`),2.4);bottleSay(m);if(barF().met)setTimeout(()=>say(tt('The empty bottle goes in my pocket: Carla wants it for his shelf!','La bottiglia vuota la tengo in tasca: Carla la vuole per il suo scaffale!'),3),400);return}
  gotShell(it.v)}
 function gotShell(v,gift){const U=FUN(),it={v};const S0=SHELL[it.v];if(!S0)return;const had=U.col[it.v]|0;U.col[it.v]=had+1;if(!had){U.colT=U.colT||{};U.colT[it.v]=Date.now()}snd(S0.ti===4?'sing':'shell',S0.ti);caseDirty=true;const n=shellN(),T0=TIERS[S0.ti],stars='★'.repeat(T0.st);
  if(!had){toast(`${stars} ${N(S0.N)} · ${n}/${SHELLS.length}`);
@@ -3743,8 +3747,10 @@ function isleSand2(I,G){const W=lam('#9d7a50'),Wd=lam('#7a5a36'),straw=lam('#d9b
   const ct=new THREE.Mesh(new THREE.BoxGeometry(1.6,.08,.5),Wd);ct.position.set(-.75,.95,1.45);g.add(ct);
   for(const[x,c]of[[-1.2,'#6b4a2e'],[-.75,'#6b4a2e'],[-.3,'#8a5a3a']]){const cup=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6,0,TAU,0,Math.PI*.6),lam(c));cup.rotation.x=Math.PI;cup.position.set(x,1.07,1.48);g.add(cup);const st=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.22,4),lam(x>-.7?'#f25c78':'#5cc2f2'));st.position.set(x+.03,1.17,1.48);st.rotation.z=.3;g.add(st)}
   // the BAR sign over the door, with coloured lights
-  const sc=document.createElement('canvas');sc.width=256;sc.height=96;{const q=sc.getContext('2d');q.fillStyle='#2a1a10';q.fillRect(0,0,256,96);q.fillStyle='#ffd27a';q.font='700 62px Fredoka, sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('BAR',128,52)}
-  const sign=new THREE.Mesh(new THREE.BoxGeometry(1.15,.42,.08),[Wd,Wd,Wd,Wd,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),toneMapped:false}),Wd]);sign.position.set(.85,2.0,1.32);g.add(sign);
+  // 1 Dec 2026: the bar is called The Whale Tempered Harpsichord
+  const sc=document.createElement('canvas');sc.width=512;sc.height=160;{const q=sc.getContext('2d');q.fillStyle='#2a1a10';q.fillRect(0,0,512,160);q.fillStyle='#ffd27a';q.textAlign='center';q.textBaseline='middle';
+   q.font='700 44px Fredoka, sans-serif';q.fillText('THE WHALE TEMPERED',256,50);q.font='700 56px Fredoka, sans-serif';q.fillText('HARPSICHORD',256,112);q.strokeStyle='#ffd27a';q.lineWidth=3;q.strokeRect(8,8,496,144)}
+  const sign=new THREE.Mesh(new THREE.BoxGeometry(1.6,.5,.08),[Wd,Wd,Wd,Wd,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),toneMapped:false}),Wd]);sign.position.set(.85,2.0,1.32);g.add(sign);
   for(const[x,c]of[[.35,'#e0563c'],[.6,'#f2c230'],[.85,'#4fb7a0'],[1.1,'#f25c78'],[1.35,'#5cc2f2']]){const d=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),glowM(c,.5));d.position.set(x,2.27,1.36);g.add(d)}
   for(const[x,z]of[[-1.85,1.95],[2.0,1.75]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,1.5,6),Wd);t.position.set(x,.75,z);g.add(t);const cp=new THREE.Mesh(new THREE.CylinderGeometry(.1,.07,.22,8),straw2);cp.position.set(x,1.55,z);g.add(cp);
    const fl=new THREE.Mesh(new THREE.ConeGeometry(.09,.3,8),glowM('#ffb347',1.2));fl.position.set(x,1.78,z);g.add(fl);const h=halo('#ffb347',1.6,0);h.position.set(x,1.8,z);g.add(h);(I.torch=I.torch||[]).push({fl,h})}
@@ -3870,7 +3876,7 @@ function frogTick(I,dt){for(const f of I.frogs){const g=f.g;
 // the islands rise at their level (once, with Igor watching if he is there), then stay
 updaters.push((t,dt)=>{if(!S.farm)return;const F=FM(),lv=lvlOf();F.isles=F.isles||{};if(F.isle2&&!F.isles[4])F.isles[4]=F.isle2;
  ISLES.forEach((I,i)=>{if(ISL_OFF.has(I.kind)||lv<I.lv&&!isleGift(I)){I.G.visible=false;I.on=false;I.k=0;I.shown=false;return}
-  if(!I.shown){I.shown=true;I.G.visible=true;const fresh=!F.isles[I.sk||I.lv];if(fresh&&!VISIT){F.isles[I.sk||I.lv]=Date.now();if(i===0)F.isle2=F.isles[4];fmDirty=true}
+  if(!I.shown){I.shown=true;I.G.visible=true;const fresh=!F.isles[I.sk||I.lv]||I.replay;I.replay=false;if(fresh&&!VISIT&&!F.isles[I.sk||I.lv]){F.isles[I.sk||I.lv]=Date.now();if(i===0)F.isle2=F.isles[4];fmDirty=true}
    if(fresh&&!VISIT&&started){I.risingT=T;setTimeout(()=>{bubbleQ.length=0;bubbleT=0;say(i===4?tt('Look! A stage is rising from the sea: that’s where you’ll build your song… Igorbaudo is waiting!','Guarda! Dal mare sta emergendo un palco: lì costruirai il tuo brano… Igorbaudo ti aspetta!'):i===2?tt('Look! A forest of giant mushrooms is rising from the sea… full of fireflies!','Guarda! Dal mare emerge un bosco di funghi giganti… pieno di lucciole!'):i===3?tt('Brrr! An island of ice is coming up, with an igloo and penguins!','Brrr! Sta emergendo un’isola di ghiaccio, con un igloo e i pinguini!'):i===0?tt('Look over there! A sandy island is rising from the sea… and someone is waiting on it!','Guarda laggiù! Dal mare sta emergendo un’isola di sabbia… e qualcuno ci aspetta!'):tt('Look! Another island is coming up, with a little lake you can walk across… and frogs!','Guarda! Sta emergendo un’altra isola, con un laghetto basso basso da attraversare a piedi… e le ranocchie!'),5);snd('wish')},600)}
    else I.k=1}
   if(I.risingT>=0){const u=Math.min(1,(T-I.risingT)/7);I.k=u<1?1-Math.pow(1-u,3):1;if(u>=1)I.risingT=-1;if(Math.random()<.03&&u<1)snd('water')}
@@ -3880,23 +3886,29 @@ updaters.push((t,dt)=>{if(!S.farm)return;const F=FM(),lv=lvlOf();F.isles=F.isles
  if(!adopted&&ISL2.G.visible){orphO.pl.quaternion.copy(camera.quaternion);orphO.pl.position.y=Math.abs(Math.sin(T*1.6))*.03;if(!orphO.ok&&igorOK){orphO.ok=true;orphO.m.map=igTex(orphG,'');orphO.m.needsUpdate=true}
   if(ISL2.on&&started&&T-orphSaid>40&&Math.hypot(igor.position.x-ORPH.x,igor.position.z-ORPH.z)<3.2){orphSaid=T;orphTap()}}});
 /* ================= 11 Nov 2026: the bar on the Caribbean island (step 2 of the bar plan) =================
-   The sand island now rises at level 3. The first time, Barigor (the barista Igorlet: red bow tie, a hibiscus flower) waits near
-   Igor's house and calls; tap him and he leads the way to the bar. The bar is a room you walk into: counter with stools, Barigor
+   The sand island now rises at level 3. The first time, Carla (the barista Igorlet: red bow tie, a hibiscus flower) waits near
+   Igor's house and calls; tap him and he leads the way to the bar. The bar is a room you walk into: counter with stools, Carla
    behind it, the bottle shelf (empty for now: the bottles come in step 3), a TV (off: step 7), lights and plants.
-   Barigor serves smoothies: tofu & mango (Igor is happy) and the fizzy one (Igor walks crooked and hiccups for a while).
+   Carla serves smoothies: tofu & mango (Igor is happy) and the fizzy one (Igor walks crooked and hiccups for a while).
    Saved in S.farm.bar = {met: time of the first visit}. */
-const BARN='Barigor';
+const BARN='Carla',BARNAME='The Whale Tempered Harpsichord';
+/* 1 Dec 2026: scenes an admin can replay on their own island (staff.js shows them in the "Events" tab).
+   run() returns '' when it started, or a short reason why it cannot start. */
+window.IgorReplay={list:[],add(k,n,run){this.list=this.list.filter(x=>x.k!==k);this.list.push({k,n,run})},run(k){const x=this.list.find(y=>y.k===k);if(!x)return'?';try{return x.run()||''}catch(e){console.warn('replay',k,e);return String(e&&e.message||e)}}};
+// an islet rises again from the sea (with Igor's line), keeping the day it was first unlocked
+function replayIsle(I){if(!I.on&&!I.G.visible)return false;I.replay=true;I.shown=false;I.k=0;I.on=false;I.G.position.y=-1.7;return true}
+const replayCheck=()=>VISIT||!S.farm?tt('Only on your own island.','Solo sulla tua isola.'):'';
 // where the bar door is in the world (the hut is rotated)
 const BARDOOR=(()=>{const th=-.8,c=Math.cos(th),s=Math.sin(th),lx=.85,lz=2.35;return new V3(34.92+lx*c+lz*s,0,-24.4-lx*s+lz*c)})();
-PLACES.bar={pos:BARDOOR,open:()=>{if(ISL2.on)enterRoom('bar')},name:'Bar'};
+PLACES.bar={pos:BARDOOR,open:()=>{if(ISL2.on)enterRoom('bar')},name:BARNAME};
 zone('out',BARDOOR.x,BARDOOR.z,.55,()=>{if(ISL2.on&&where==='out'&&!leaving)enterRoom('bar')},'bar door');
-// Barigor's picture: Igor's face, a hibiscus flower on the head, a red bow tie
-const barC=document.createElement('canvas');barC.width=IGC;barC.height=IGCH;const barT=new THREE.CanvasTexture(barC);let barOK=false;
-function barPaint(){if(!igorOK||barOK)return;barOK=true;const c2=barC.getContext('2d');c2.setTransform(SCI,0,0,SCI,0,IGPAD*SCI);c2.filter=canFilter?'hue-rotate(10deg)':'none';c2.drawImage(igorImg,0,0,663,730);c2.filter='none';
- try{igorAcc(c2,EYES,{head:'flower',hcol:'#f25c78'})}catch(e){}
- c2.save();c2.translate(318,452);c2.rotate(.35);c2.fillStyle='#e0463c';c2.strokeStyle='#7a1a12';c2.lineWidth=4;c2.lineJoin='round';
- c2.beginPath();c2.moveTo(0,0);c2.lineTo(-46,-24);c2.lineTo(-46,24);c2.closePath();c2.fill();c2.stroke();c2.beginPath();c2.moveTo(0,0);c2.lineTo(46,-24);c2.lineTo(46,24);c2.closePath();c2.fill();c2.stroke();c2.beginPath();c2.arc(0,0,11,0,TAU);c2.fill();c2.restore();
- barT.needsUpdate=true}
+/* 1 Dec 2026: the barista is Carla, the blue whale (a drawing of her own, /chars/carla.webp, not Igor's prototype).
+   She blinks, sways gently from side to side and bobs, as if she were floating. One texture for inside and outside. */
+const barC=document.createElement('canvas');barC.width=IGC*2;barC.height=IGCH*2;const barT=new THREE.CanvasTexture(barC);let barB=-1;const carlaBlink=IgorChars.blinker();
+function barPaint(){const b=Math.round(carlaBlink(T)*6)/6;if(b===barB||!IgorChars.ready('carla'))return;barB=b;const c2=barC.getContext('2d');c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,barC.width,barC.height);
+ IgorChars.draw(c2,'carla',barC.width,barC.height,{blink:b,fit:.97});barT.needsUpdate=true}
+// Carla's way of moving: a slow sway from the tail (the picture stands on its bottom edge) and a little squash on every bob
+function carlaMove(pl,t,k){pl.rotateZ(Math.sin(t*1.6+k)*.07);const q=Math.sin(t*3.2+k);pl.scale.set(1+q*.025,1-q*.025,1)}
 const barMesh=s=>new THREE.Mesh(new THREE.PlaneGeometry(IGW*s,IGH2*s).translate(0,IGH2*s/2,0),curve(new THREE.MeshBasicMaterial({map:barT,transparent:true,alphaTest:.15,side:THREE.DoubleSide,color:new THREE.Color(.95,.96,.98)})));
 const barF=()=>{const F=FM();F.bar=F.bar||{};return F.bar};
 /* --- the bar, inside --- */
@@ -3922,16 +3934,16 @@ const barF=()=>{const F=FM();F.bar=F.bar||{};return F.bar};
  const BL=[];for(let k=0;k<14;k++){const u=k/13,b=new THREE.Mesh(new THREE.SphereGeometry(.06,6,5),glowM(['#f25c78','#f2c230','#4fb7a0','#5cc2f2'][k%4],1));b.position.set(-4.6+u*9.2,3.0-Math.sin(u*Math.PI)*.35,-3.3);g.add(b);BL.push(b)}
  {const mk=document.createElement('canvas');mk.width=128;mk.height=192;const q=mk.getContext('2d');q.fillStyle='#8a5a3a';q.beginPath();q.roundRect(14,8,100,176,30);q.fill();q.fillStyle='#2a1a10';q.fillRect(34,50,22,14);q.fillRect(72,50,22,14);q.fillRect(40,110,48,20);q.fillStyle='#f2c230';for(let k=0;k<5;k++)q.fillRect(44+k*9,112,5,16);q.strokeStyle='#2a1a10';q.lineWidth=4;q.beginPath();q.moveTo(64,66);q.lineTo(56,96);q.lineTo(70,96);q.stroke();
   const m=new THREE.Mesh(new THREE.PlaneGeometry(.6,.9),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(mk),transparent:true}));m.position.set(-4.83,2.1,-.6);m.rotation.y=Math.PI/2;g.add(m)}
- // Barigor behind the counter
- const bpl=barMesh(1.35);bpl.position.set(-.4,.5,-2.15);g.add(bpl);{const stp=new THREE.Mesh(new THREE.BoxGeometry(1.4,.5,.9),Wd);stp.position.set(-.4,.25,-2.2);g.add(stp)}Rm.blocks.push({x:-.4,z:-2.2,r:.4});
- const BS=[["Welcome to the bar! What can I get you?","Benvenuto al bar! Cosa ti preparo?"],["A smoothie? The fizzy one is… lively!","Un frullato? Quello frizzante è… vivace!"],["Bring me the empty bottles from the beach: every colour is a note!","Portami le bottiglie vuote della spiaggia: ogni colore è una nota!"],["Mango, tofu, a little umbrella. Perfect.","Mango, tofu, un ombrellino. Perfetto."]];
- let bi=0,bnear=false,bnext=0;const BL1=label(BS[0],[BARN+' · barista',BARN+' · barista'],new V3(-.4,IGH2*1.35+1.05,-2.2),()=>barMenu(),0);BL1.hidden=true;
- hit(bpl,.6,()=>{walkIn(new V3(-.4,0,-.55),()=>barMenu())},'barigor',.6);
+ // Carla behind the counter
+ const bpl=barMesh(2.1);bpl.position.set(-.4,.5,-2.15);g.add(bpl);{const stp=new THREE.Mesh(new THREE.BoxGeometry(1.4,.5,.9),Wd);stp.position.set(-.4,.25,-2.2);g.add(stp)}Rm.blocks.push({x:-.4,z:-2.2,r:.4});
+ const BS=[["Welcome to The Whale Tempered Harpsichord! What can I get you?","Benvenuto al The Whale Tempered Harpsichord! Cosa ti preparo?"],["A smoothie? The fizzy one is… lively!","Un frullato? Quello frizzante è… vivace!"],["Bring me the empty bottles from the beach: every colour is a note!","Portami le bottiglie vuote della spiaggia: ogni colore è una nota!"],["Mango, tofu, a little umbrella. Perfect.","Mango, tofu, un ombrellino. Perfetto."]];
+ let bi=0,bnear=false,bnext=0;const BL1=label(BS[0],[BARN+' · barista',BARN+' · barista'],new V3(-.4,IGH2*2.1+.9,-2.2),()=>barMenu(),0);BL1.hidden=true;
+ hit(bpl,.6,()=>{walkIn(new V3(-.4,0,-.55),()=>barMenu())},'carla',.6);
  BUILD='bar';label(['Smoothies','Frullati'],BARN,new V3(1.7,1.9,-1.35),()=>walkIn(new V3(-.4,0,-.55),()=>barMenu()));
  /* 12 Nov 2026: the TV says it can be switched on (players didn't know they could tap it) */
  label(['📺 Igor TV','📺 Igor TV'],['tap to switch it on · weather, ads, firefighters','tocca per accenderla · meteo, pubblicità, pompieri'],new V3(4.7,2.75,.4),()=>walkIn(new V3(3.2,0,.4),()=>tvOn()),4);
  BUILD='out';
- updaters.push(t=>{if(where!=='bar')return;barPaint();bpl.quaternion.copy(camera.quaternion);bpl.position.y=.5+Math.abs(Math.sin(t*2.4))*.04;
+ updaters.push(t=>{if(where!=='bar')return;barPaint();bpl.quaternion.copy(camera.quaternion);carlaMove(bpl,t,0);bpl.position.y=.5+Math.abs(Math.sin(t*2.4))*.04;
   BL.forEach((b,i)=>{b.visible=Math.sin(t*2+i*1.3)>-.6});
   const d=Math.hypot(igor.position.x+.4,igor.position.z+1.2),n=d<2.6;if(n&&(!bnear||T>bnext)){bi=(bi+1)%BS.length;BL1.text=BS[bi];BL1.el.innerHTML=N(BL1.text)+`<small>${N(BL1.sub)}</small>`;bnext=T+7}bnear=n;BL1.hidden=!n})}
 function barMenu(){const P=new V3(-.4,2.0,-1.0);
@@ -3949,29 +3961,32 @@ function barDrink(k){if(!pay({t:k==='fizz'?3:2})){say(tt('Not enough tofu ants f
  else{DIZZY=T+12;hicT=T+1.4;say(tt('Wow… it’s fizzy! Everything is spinning… hic!','Uau… è frizzante! Gira tutto… hic!'),2.6)}}
 updaters.push((t,dt)=>{if(DIZZY<=T){if(igPlane.rotation.z){igPlane.rotation.z=0}return}const k=Math.min(1,(DIZZY-T)/3);igPlane.rotation.z=Math.sin(t*3.1)*.2*k;
  if(T>hicT){hicT=T+1.3+Math.random()*1.2;if(IG.jy===0){IG.jv=2.6;IG.jy=.001}snd('pop');if(Math.random()<.5)say(pick(['hic!','hic… hic!','*hic*']),1)}});
-/* --- Barigor the first time: he waits near Igor's house and calls; tap him and he leads the way --- */
-{const H0=new V3(2.3,0,-3.4),bo=new THREE.Group();bo.position.copy(H0);world.add(bo);const pl=barMesh(1);bo.add(pl);blob(bo,.3);bo.visible=false;
- const CALL=[["Psst! I opened a bar on the Caribbean island!","Psst! Ho aperto un bar sull’isola caraibica!"],["Come! The first smoothie is waiting!","Vieni! Il primo frullato ti aspetta!"],["Tap me: I’ll show you the way!","Toccami: ti faccio strada!"]];
- let ci=0,cnext=0;const LS={name:BARN,bo,pl,place:'bar'};const L=label(CALL[0],[BARN+' · barista',BARN+' · barista'],H0.clone().add(new V3(0,IGH2+.55,0)),()=>barGo(),0);L.hidden=true;
+/* --- Carla the first time: he waits near Igor's house and calls; tap him and he leads the way --- */
+{const H0=new V3(2.3,0,-3.4),bo=new THREE.Group();bo.position.copy(H0);world.add(bo);const pl=barMesh(1.7);bo.add(pl);blob(bo,.3);bo.visible=false;
+ const CALL=[["Psst! I’m Carla: I opened a bar on the Caribbean island!","Psst! Sono Carla: ho aperto un bar sull’isola caraibica!"],["The Whale Tempered Harpsichord is open: the first smoothie is waiting!","Il Whale Tempered Harpsichord è aperto: il primo frullato ti aspetta!"],["Tap me: I’ll show you the way!","Toccami: ti faccio strada!"]];
+ let ci=0,cnext=0;const LS={name:BARN,bo,pl,place:'bar'};const L=label(CALL[0],[BARN+' · barista',BARN+' · barista'],H0.clone().add(new V3(0,IGH2*1.7+.4,0)),()=>barGo(),0);L.hidden=true;
  const want=()=>!VISIT&&S.farm&&ISL2.on&&!barF().met;
  function barGo(){if(!want()||LS.lead||LS.done)return;leadGo(LS)}
- hit(bo,.5,()=>barGo(),'barigor out',.4);
- updaters.push((t,dt)=>{const on=want()&&where==='out';bo.visible=on;if(!on){L.hidden=true;LEADPL[BARN]=null;return}barPaint();pl.quaternion.copy(camera.quaternion);
+ IgorReplay.add('carla',['Level 3: the Caribbean island rises and Carla takes you to The Whale Tempered Harpsichord','Livello 3: sorge l’isola caraibica e Carla ti porta al The Whale Tempered Harpsichord'],()=>{const w=replayCheck();if(w)return w;
+  if(!replayIsle(ISL2))return tt('The Caribbean island is not open on this account yet (level 3).','Su questo account l’isola caraibica non è ancora aperta (livello 3).');
+  barF().met=0;LS.lead=false;LS.done=false;bo.position.copy(H0);LEADPL[BARN]=null;fmDirty=true;save();if(where!=='out')exitRoom(true);return''});
+ hit(bo,.5,()=>barGo(),'carla out',.4);
+ updaters.push((t,dt)=>{const on=want()&&where==='out';bo.visible=on;if(!on){L.hidden=true;LEADPL[BARN]=null;return}barPaint();pl.quaternion.copy(camera.quaternion);carlaMove(pl,t,1);
 
   if(LS.lead||LS.done){LS.B=BARDOOR;leadStep(LS,t,dt)}
   else{pl.position.y=Math.abs(Math.sin(t*3))*.08;if(T>cnext&&igor.position.distanceTo(bo.position)<14){ci=(ci+1)%CALL.length;L.text=CALL[ci];L.el.innerHTML=N(L.text)+`<small>${N(L.sub)}</small>`;cnext=T+3.5}}
-  L.pos.copy(bo.position).add(new V3(0,IGH2+.55,0));L.hidden=LS.lead||LS.done||igor.position.distanceTo(bo.position)>14})}
-/* the first time inside: Barigor says hello */
-{const _er=enterRoom;enterRoom=function(k,at){_er(k,at);if(k!=='bar'||VISIT)return;const B=barF();if(!B.met){B.met=Date.now();save();setTimeout(()=>{bubbleQ.length=0;bubbleT=0;say(tt(`${BARN}: “Here we are! This is my bar. Sit down: the first smoothie is on me!”`,`${BARN}: “Eccoci! Questo è il mio bar. Siediti: il primo frullato lo offro io!”`),4);FM().ants.t+=3;try{hudFarm()}catch(e){}},700)}
+  L.pos.copy(bo.position).add(new V3(0,IGH2*1.7+.4,0));L.hidden=LS.lead||LS.done||igor.position.distanceTo(bo.position)>14})}
+/* the first time inside: Carla says hello */
+{const _er=enterRoom;enterRoom=function(k,at){_er(k,at);if(k!=='bar'||VISIT)return;const B=barF();if(!B.met){B.met=Date.now();save();setTimeout(()=>{bubbleQ.length=0;bubbleT=0;say(tt(`${BARN}: “Here we are! Welcome to The Whale Tempered Harpsichord, my bar. Sit down: the first smoothie is on me!”`,`${BARN}: “Eccoci! Benvenuto al The Whale Tempered Harpsichord, il mio bar. Siediti: il primo frullato lo offro io!”`),4);FM().ants.t+=3;try{hudFarm()}catch(e){}},700)}
  }}
 window.IgorBar={go:()=>goTo('bar')};
-/* ================= 11 Nov 2026: coloured bottles and Barigor's shelf (step 3 of the bar plan) =================
+/* ================= 11 Nov 2026: coloured bottles and Carla's shelf (step 3 of the bar plan) =================
    Every bottle the sea brings has a colour, and the colour is a note: 24 notes, two chromatic octaves (C5…B6).
    The first octave is common, the second (lighter colours, a little star) is rarer. The message stays in the pocket as before;
-   the empty bottle goes into the pocket too (U.btl = {note: how many}) until you bring it to Barigor.
-   At the bar Barigor puts them on the shelf (S.farm.bar.sh = {note: {n, off, sl}}): a new bottle is always a little out of tune;
+   the empty bottle goes into the pocket too (U.btl = {note: how many}) until you bring it to Carla.
+   At the bar Carla puts them on the shelf (S.farm.bar.sh = {note: {n, off, sl}}): a new bottle is always a little out of tune;
    with more or less water you tune it (more water = lower). In tune within ±INSTOL cents: +1 seed. Doubles stay on the shelf (×2):
-   they will become glass in step 5. Bottles found before today: Barigor finds them "in the cellar" (one per old bottle, up to 8). */
+   they will become glass in step 5. Bottles found before today: Carla finds them "in the cellar" (one per old bottle, up to 8). */
 const BTL_BASE=72,BTL_N=24;
 const btlName=i=>NNAME[(BTL_BASE+i)%12][LANG==='it'?1:0]+(i>=12?'²':'');
 const btlCol=i=>{const h=Math.round((i%12)*30),hi=i>=12;return`hsl(${h},${hi?78:62}%,${hi?72:52}%)`};
@@ -3994,7 +4009,7 @@ function btlSync(){const Rm=ROOMS.bar;if(!Rm||!Rm.shelf)return;const sh=btlShelf
  for(let i=0;i<BTL_N;i++){const has=!!sh[i];if(has&&!btlObjs[i]){const m=btlMesh(i);m.scale.setScalar(1.45);m.position.set(-2.42+(i%12)*.44,i<12?1.59:2.19,0);Rm.shelf.add(m);btlObjs[i]=m}
   if(!has&&btlObjs[i]){Rm.shelf.remove(btlObjs[i]);delete btlObjs[i]}
   if(btlObjs[i])btlObjs[i].userData.water.scale.y=.3*btlLevel(i)}}
-/* Barigor takes the bottles from the pocket */
+/* Carla takes the bottles from the pocket */
 function btlDeliver(){const P=btlPocket(),sh=btlShelf(),B=barF();let n=0,nw=0;
  {const U=FUN(),old=Math.min(8,U.btlOld|0);U.btlOld=0;for(let k=0;k<old;k++){const i=Math.floor(Math.random()*12);P[i]=(P[i]|0)+1}}
  for(const[k,v]of Object.entries(P)){const i=+k;if(!(v>0))continue;n+=v;if(!sh[i]){sh[i]={n:v,off:(Math.random()<.5?-1:1)*(40+Math.random()*50),sl:0};nw++}else sh[i].n+=v}
@@ -4011,8 +4026,8 @@ function shelfSheet(){const sh=btlShelf(),n=Object.keys(sh).length,out=Object.va
  const ctl=s&&Math.abs(s.off)>0?`<div class="mctl"><p>${tt('Bottle','Bottiglia')} <b>${btlName(k)}</b>: ${tt('more water makes it lower, less water higher. Listen to the right note, then tune it.','più acqua la fa più bassa, meno acqua più alta. Ascolta la nota giusta, poi intonala.')}</p>
  <div class="msl"><span>💧 ${tt('more water · lower','più acqua · più bassa')}</span><input type="range" min="-100" max="100" step="1" value="${s.sl}" data-bsl="${k}" aria-label="${tt('Water','Acqua')}"><span>${tt('less water · higher','meno acqua · più alta')}</span></div>
  <div class="mbt"><button type="button" data-bp="one">▶ ${tt('The bottle','La bottiglia')}</button><button type="button" data-bp="ref">🎵 ${tt('The right note','La nota giusta')}</button><button type="button" data-bp="ok" class="m">✓ ${tt('In tune!','Intonata!')}</button></div></div>`
- :`<div class="mctl"><p>${!n?tt('The shelf is empty: bring Barigor the bottles you find on the beach.','Lo scaffale è vuoto: porta a Barigor le bottiglie che trovi sulla spiaggia.'):out?tt('Tap a bottle with “~” to tune it.','Tocca una bottiglia con “~” per intonarla.'):tt('Every bottle is in tune. Tap them to play!','Tutte le bottiglie sono intonate. Toccale per suonare!')}</p></div>`;
- openSheet('shelf',`<h2>🍾 ${tt('Barigor’s shelf','Lo scaffale di Barigor')}</h2><p class="shn">${n}/${BTL_N} ${tt('notes','note')}${out?` · ${out} ${tt('to tune','da intonare')}`:''}${btlPocketN()?` · 🎒 ${btlPocketN()} ${tt('in your pocket','in tasca')}`:''}</p>
+ :`<div class="mctl"><p>${!n?tt('The shelf is empty: bring Carla the bottles you find on the beach.','Lo scaffale è vuoto: porta a Carla le bottiglie che trovi sulla spiaggia.'):out?tt('Tap a bottle with “~” to tune it.','Tocca una bottiglia con “~” per intonarla.'):tt('Every bottle is in tune. Tap them to play!','Tutte le bottiglie sono intonate. Toccale per suonare!')}</p></div>`;
+ openSheet('shelf',`<h2>🍾 ${tt('Carla’s shelf','Lo scaffale di Carla')}</h2><p class="shn">${n}/${BTL_N} ${tt('notes','note')}${out?` · ${out} ${tt('to tune','da intonare')}`:''}${btlPocketN()?` · 🎒 ${btlPocketN()} ${tt('in your pocket','in tasca')}`:''}</p>
  <div class="btls">${[0,1].map(r=>`<div class="btr">${Array.from({length:12},(_,j)=>cell(r*12+j)).join('')}</div>`).join('')}</div>${ctl}`)}
 let shTry=0;
 sb.addEventListener('click',e=>{if(sheetKind!=='shelf')return;const b=e.target.closest('button[data-bt],button[data-bp]');if(!b)return;e.stopPropagation();const sh=btlShelf();
@@ -4039,11 +4054,11 @@ sb.addEventListener('change',e=>{if(sheetKind==='shelf'&&e.target.closest('input
 {const Rm=ROOMS.bar;if(Rm&&Rm.shelf){BUILD='bar';hit(Rm.shelf,1.2,()=>walkIn(new V3(-.4,0,-.55),()=>{btlSync();shelfSheet()}),'bar shelf',2.15);
   label(['Bottle shelf','Scaffale delle bottiglie'],'',new V3(-.4,3.1,-3.4),()=>walkIn(new V3(-.4,0,-.55),()=>{btlSync();shelfSheet()}));BUILD='out'}}
 updaters.push(()=>{if(where==='bar'&&S.farm)btlSync()});
-/* ================= 11 Nov 2026: Barigor's counter, a 16-step piano roll (step 4 of the bar plan) =================
+/* ================= 11 Nov 2026: Carla's counter, a 16-step piano roll (step 4 of the bar plan) =================
    The counter opens full screen: one row for every bottle on the shelf (high notes at the top), 16 steps.
    You put coloured tokens (colour = note, with its number: white notes 1…7, 8…14 in the high octave, black notes with ♯, e.g. 1♯) on the counter; the tofu ant walks along the steps
-   and Barigor plays the shelf bottles where it finds tokens, as they are tuned on the shelf (out of tune if they are out of tune).
-   Tokens: S.farm.bar.tk = {note: how many}. The first handful is Barigor's gift: 4 tokens for every note on the shelf
+   and Carla plays the shelf bottles where it finds tokens, as they are tuned on the shelf (out of tune if they are out of tune).
+   Tokens: S.farm.bar.tk = {note: how many}. The first handful is Carla's gift: 4 tokens for every note on the shelf
    (and 4 more whenever a new note arrives; B.tkg remembers which notes were given). Step 5 will make more out of glass.
    The piece on the counter is kept (B.pr = 16 lists of notes, B.bpm); up to 8 pieces saved (B.pz = [{n, s, b}]). */
 const PR_N=16,PR_MAX=8;
@@ -4072,8 +4087,8 @@ function counterSheet(){const sh=btlShelf(),notes=Object.keys(sh).map(Number).so
  const head=i=>`<div class="h" style="--c:${btlCol(i)}"><i>${prNum(i)}</i><b>${btlName(i)}</b><small data-f="${i}">×${prFree(i)}</small></div>`;
  const cell=(i,c)=>{const on=B.pr[c].includes(i);return`<button type="button" class="c${c%4?'':' q'}${on?' t':''}" data-r="${i}" data-c="${c}" style="--c:${btlCol(i)}" aria-label="${btlName(i)} ${c+1}">${on?prNum(i):''}</button>`};
  const out=notes.filter(i=>Math.abs(sh[i].off+sh[i].sl)>INSTOL).length;
- openSheet('counter',`<h2>🎹 ${tt('Barigor’s counter','Il bancone di Barigor')}</h2>
- <p class="shn">${tt('Every row is a bottle on the shelf (high notes at the top). Tap a square to put a token, tap it again to take it back. Then ▶: the tofu ant walks along the counter and Barigor plays the bottles where it finds a token.','Ogni riga è una bottiglia dello scaffale (in alto le note acute). Tocca una casella per mettere una pedina, toccala ancora per riprenderla. Poi ▶: la formica di tofu cammina sul bancone e Barigor suona le bottiglie dove trova una pedina.')}${out?` <b>${tt(`${out} bottle${out>1?'s are':' is'} out of tune: tune ${out>1?'them':'it'} on the shelf, or the piece will sound out of tune!`,`${out} bottigli${out>1?'e sono stonate':'a è stonata'}: intonal${out>1?'e':'a'} sullo scaffale, se no il pezzo suona stonato!`)}</b>`:''}</p>
+ openSheet('counter',`<h2>🎹 ${tt('Carla’s counter','Il bancone di Carla')}</h2>
+ <p class="shn">${tt('Every row is a bottle on the shelf (high notes at the top). Tap a square to put a token, tap it again to take it back. Then ▶: the tofu ant walks along the counter and Carla plays the bottles where it finds a token.','Ogni riga è una bottiglia dello scaffale (in alto le note acute). Tocca una casella per mettere una pedina, toccala ancora per riprenderla. Poi ▶: la formica di tofu cammina sul bancone e Carla suona le bottiglie dove trova una pedina.')}${out?` <b>${tt(`${out} bottle${out>1?'s are':' is'} out of tune: tune ${out>1?'them':'it'} on the shelf, or the piece will sound out of tune!`,`${out} bottigli${out>1?'e sono stonate':'a è stonata'}: intonal${out>1?'e':'a'} sullo scaffale, se no il pezzo suona stonato!`)}</b>`:''}</p>
  <div class="prant"><span>🐜</span></div>
  <div class="pr" style="--n:${notes.length}">${notes.map(i=>head(i)+Array.from({length:PR_N},(_,c)=>cell(i,c)).join('')).join('')}</div>
  <div class="prnum">${Array.from({length:PR_N},(_,c)=>`<span${c%4?'':' class="q"'}>${c+1}</span>`).join('')}</div>
@@ -4116,12 +4131,12 @@ sb.addEventListener('change',e=>{if(sheetKind==='counter'&&e.target.closest('inp
 .prnum{display:grid;grid-template-columns:repeat(16,minmax(14px,1fr));gap:2px;margin-left:70px;font-size:9px;text-align:center;opacity:.55}.prnum .q{opacity:1;font-weight:700}
 .prctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.prsp{display:flex;align-items:center;gap:6px;font-size:14px}.prsp input{width:120px}.prsp span{font-size:11px;min-width:26px}
 .prpz{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:11px}.prpz .pz{display:inline-flex;border:1px solid rgba(219,231,234,.2);border-radius:14px;overflow:hidden}.prpz .pz.on{border-color:#fff3b0}.prpz .pz button{border:0;padding:4px 8px;font-size:11px;text-transform:none;letter-spacing:0}.prpz .pz button+button{padding:4px 7px;opacity:.6}`;document.head.appendChild(st)}
-/* the counter in the bar can be tapped; the shelf bottles hop when Barigor plays them */
+/* the counter in the bar can be tapped; the shelf bottles hop when Carla plays them */
 {const Rm=ROOMS.bar;if(Rm){BUILD='bar';const C=new THREE.Group();C.position.set(-2.3,0,-1.25);Rm.g.add(C);const go=()=>walkIn(new V3(-2.3,0,-.4),()=>{btlSync();counterSheet()});
   hit(C,.75,go,'bar counter',1.1);label(['🎹 The counter','🎹 Il bancone'],tt('piano roll','piano roll'),new V3(-2.3,1.75,-1.25),go);BUILD='out'}}
 updaters.push(()=>{if(where!=='bar')return;const now=performance.now();for(const k in btlObjs){const o=btlObjs[k],h=o.userData.hop;if(!h)continue;const u=(now-h)/260;o.position.y=(+k<12?1.59:2.19)+(u<1?Math.sin(u*Math.PI)*.09:0);if(u>=1)o.userData.hop=0}});
 /* ================= 11 Nov 2026: glass, step 5 of the bar plan =================
-   In the bar, on the left, Barigor's glass furnace. Every double bottle on the shelf (n > 1) can be recycled:
+   In the bar, on the left, Carla's glass furnace. Every double bottle on the shelf (n > 1) can be recycled:
    it becomes 3 tokens of its own colour (for the counter) and 1 piece of glass (S.farm.bar.gl).
    With the pieces of glass you build glass statues (S.farm.bar.st = {key: 1}) that stand on the pedestals along the right wall:
    Igor, Mozart, Beethoven, Bach and Maestro Igor Stravigor. Tap a statue: Igor tells something about it. */
@@ -4168,7 +4183,7 @@ const statObjs={};
 function glassSync(){const Rm=ROOMS.bar;if(!Rm||!Rm.peds)return;const B=glB();STATS.forEach((S0,k)=>{if(B.st[S0.k]&&!statObjs[S0.k]){const s=statueMesh(S0.k);s.rotation.y=-Math.PI/2+.35;s.scale.setScalar(1.35);s.position.y=-.23;Rm.peds[k].add(s);statObjs[S0.k]=s}})}
 /* the glass panel */
 function glassSheet(){glassSync();const B=glB(),d=glDoubles(),nd=d.reduce((a,[,n])=>a+n,0);
- openSheet('glass',`<h2>♻️ ${tt('Barigor’s glass','Il vetro di Barigor')}</h2>
+ openSheet('glass',`<h2>♻️ ${tt('Carla’s glass','Il vetro di Carla')}</h2>
  <p class="shn">🧊 ${B.gl} ${tt(B.gl===1?'piece of glass':'pieces of glass',B.gl===1?'pezzo di vetro':'pezzi di vetro')}</p>
  <p>${tt(`Every double bottle on the shelf goes into the furnace and becomes ${GL_TK} tokens of its colour (for the counter) and 1 piece of glass. With the glass you build statues for the bar.`,`Ogni bottiglia doppia dello scaffale va nella fornace e diventa ${GL_TK} pedine del suo colore (per il bancone) e 1 pezzo di vetro. Con il vetro costruisci le statue del bar.`)}</p>
  ${nd?`<div class="glr">${d.map(([i,n])=>`<button type="button" class="glb" data-gr="${i}" style="--c:${btlCol(i)}"><i>${prNum(i)}</i>♻️ ${btlName(i)} <small>×${n}</small></button>`).join('')}${nd>1?`<button type="button" class="m" data-gr="all">♻️ ${tt(`All the doubles (${nd})`,`Tutti i doppioni (${nd})`)}</button>`:''}</div>`
@@ -4323,7 +4338,7 @@ sb.addEventListener('click',e=>{const b=e.target.closest('button[data-pa="score"
 {const st=document.createElement('style');st.textContent=`.scb{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.scb button small{opacity:.7;margin-left:4px;text-transform:none;letter-spacing:0}.scb button{text-transform:none;letter-spacing:0}
 .scs{display:flex;gap:12px;align-items:flex-start;padding:12px;margin:8px 0 12px;border:1px solid rgba(219,231,234,.18);border-radius:12px}.scs>span{font-size:30px}.scs p{margin:4px 0 10px}.scs button{text-transform:none;letter-spacing:0}`;document.head.appendChild(st)}
 /* ================= 11 Nov 2026: the TV in the bar, step 7 of the bar plan =================
-   "Igor TV": tap the TV (or "📺 The TV" at Barigor's) and it turns on. The programme goes round:
+   "Igor TV": tap the TV (or "📺 The TV" at Carla's) and it turns on. The programme goes round:
    the Igor TV logo, two funny made-up ads (they can be skipped after 3 s), "and now… the weather!", then Meteogor
    with the same forecast as the cinema in the sea (drawBoard into its canvas, copied here). The 3D screen shows the same picture
    while you stay in the bar; it turns off when you leave. Real ads and "no ads if you paid" will come later. */
@@ -4332,7 +4347,7 @@ const TVADS=[
  {bg:['#ffe08a','#ff9f43'],ic:'🐜',t:['Tofu Croc','Tofu Croc'],s:['The crunchiest tofu ants on the island!','Le formiche di tofu più croccanti dell’isola!'],f:['Now with 30% more crunch.','Ora con il 30% di croc in più.'],j:[72,76,79,84]},
  {bg:['#a8e6ff','#4f8fd9'],ic:'🎵',t:['Tuner 3000','Accordator 3000'],s:['It tunes your marimba while you sleep!','Accorda la tua marimba mentre dormi!'],f:['*Does not work while you sleep.','*Non funziona mentre dormi.'],j:[67,72,71,72]},
  {bg:['#ffd1e8','#d96aa6'],ic:'🧴',t:['Bushy Tail','Coda Folta'],s:['The shampoo for a dreamy anteater tail.','Lo shampoo per una coda da formichiere da sogno.'],f:['Tested on Igor. Igor approves.','Testato su Igor. Igor approva.'],j:[76,79,83,88]},
- {bg:['#c9f7c4','#3fae6a'],ic:'🫧',t:['Barigor’s Fizz','Frizz di Barigor'],s:['The smoothie that makes your head spin. Really.','Il frullato che fa girare la testa. Davvero.'],f:['One at a time, please: hic!','Uno alla volta, mi raccomando: hic!'],j:[79,78,79,74]},
+ {bg:['#c9f7c4','#3fae6a'],ic:'🫧',t:['Carla’s Fizz','Frizz di Carla'],s:['The smoothie that makes your head spin. Really.','Il frullato che fa girare la testa. Davvero.'],f:['One at a time, please: hic!','Uno alla volta, mi raccomando: hic!'],j:[79,78,79,74]},
  {bg:['#d9d4ff','#7a6ad9'],ic:'☂️',t:['Meteogor Umbrellas','Ombrelli Meteogor'],s:['Rain puts instruments out of tune. Not you.','La pioggia stona gli strumenti. Tu no.'],f:['Umbrella not included in the forecast.','Ombrello non incluso nella previsione.'],j:[74,72,69,72]},
  {bg:['#bff3ef','#2fa59a'],ic:'🍾',t:['Sea Bottles Ltd','Bottiglie del Mare Srl'],s:['Every bottle a note. Collect them all!','Ogni bottiglia una nota. Raccoglile tutte!'],f:['Free delivery by the sea, whenever it likes.','Il mare consegna gratis, ma quando vuole lui.'],j:[72,74,76,77]},
  {bg:['#ffe3c2','#c9763a'],ic:'🎩',t:['Stravigor Conducting School','Scuola di Direzione Stravigor'],s:['Learn to conduct: a baton and lots of confidence.','Impara a dirigere: una bacchetta e tanta fiducia.'],f:['Lesson 1: no baton near the cake.','Lezione 1: niente bacchetta vicino alla torta.'],j:[67,71,74,79]}];
@@ -6028,6 +6043,9 @@ updaters.push((t,dt)=>{const on=LKI.on&&LKI.G.visible;if(!on){gnLbl.hidden=true;
  let ci=0,cnext=0;const LS={name:GONDN,bo,pl,place:'gond'};const L=label(CALL[0],[GONDN+' · gondolier',GONDN+' · gondoliere'],H0.clone().add(new V3(0,IGH2+.55,0)),()=>go(),0);L.hidden=true;
  const want=()=>!VISIT&&S.farm&&LKI.on&&!lkF().met&&!(typeof barF==='function'&&ISL2.on&&!barF().met);
  function go(){if(!want()||LS.lead||LS.done)return;leadGo(LS)}
+ IgorReplay.add('gond',['Level 6: the lake island rises and Gondoligor takes you there','Livello 6: sorge l’isola del lago e Gondoligor ti ci porta'],()=>{const w=replayCheck();if(w)return w;
+  if(!replayIsle(LKI))return tt('The lake island is not open on this account yet (level 6).','Su questo account l’isola del lago non è ancora aperta (livello 6).');
+  lkF().met=0;LS.lead=false;LS.done=false;bo.position.copy(H0);LEADPL[GONDN]=null;fmDirty=true;save();if(where!=='out')exitRoom(true);return''});
  BUILD='out';hit(bo,.5,()=>go(),'gondoligor out',.4);
  updaters.push((t,dt)=>{const on=want()&&where==='out';bo.visible=on;if(!on){L.hidden=true;LEADPL[GONDN]=null;return}gnPaint();pl.quaternion.copy(camera.quaternion);const B=gondBoard();
 
@@ -6399,7 +6417,7 @@ const SPKR={};
    faster, ran ahead on his own). Now the character really leads: it walks ahead on the way to its island, Igor follows one step
    behind, the character waits if Igor stays back, now and then it says "This way!" (its own balloon), and only at the end Igor walks
    the last metres to the place (without saying anything). Tapping somewhere else stops the walk: tap the character again.
-   Used by Barigor, Gondoligor, John Cagigor and Antonio Vivaldigor. ---------- */
+   Used by Carla, Gondoligor, John Cagigor and Antonio Vivaldigor. ---------- */
 var LEADPL={};
 const LEADL=[['This way!','Di qua!'],['Almost there!','Ci siamo quasi!'],['Stay close!','Stammi vicino!'],['Just a little more!','Ancora un pochino!']];
 function goToQ(k){const s0=say;say=()=>{};try{goTo(k)}finally{say=s0}}
@@ -6620,6 +6638,9 @@ updaters.push((t,dt)=>{const on=FOI.on&&FOI.G.visible;if(!on){FO.lbl.hidden=true
  const want=()=>!VISIT&&S.farm&&FOI.on&&!foF().met&&!(typeof barF==='function'&&ISL2.on&&!barF().met)&&!(LKI.on&&!lkF().met);
  SPKR[CAGEN]=()=>bo.visible?pl:FO.cgPl;
  function go(){if(!want()||LS.lead||LS.done)return;leadGo(LS)}
+ IgorReplay.add('cage',['Level 9: the mushroom forest rises and John Cagigor takes you there','Livello 9: sorge il bosco dei funghi e John Cagigor ti ci porta'],()=>{const w=replayCheck();if(w)return w;
+  if(!replayIsle(FOI))return tt('The mushroom forest is not open on this account yet (level 9).','Su questo account il bosco dei funghi non è ancora aperto (livello 9).');
+  foF().met=0;LS.lead=false;LS.done=false;bo.position.copy(H0);LEADPL[CAGEN]=null;fmDirty=true;save();if(where!=='out')exitRoom(true);return''});
  BUILD='out';hit(bo,.5,()=>go(),'cagigor out',.4);
  updaters.push((t,dt)=>{const on=want()&&where==='out';bo.visible=on;if(!on){L.hidden=true;LEADPL[CAGEN]=null;return}cgPaint();pl.quaternion.copy(camera.quaternion);const B=CG_B;
 
@@ -8443,7 +8464,7 @@ function frameBody(){const dt=Math.min(clock.getDelta(),.05);T+=dt;const t=T;
   for(const tr of trees){const tx=tr.t.position.x-igor.position.x,tz=tr.t.position.z-igor.position.z,al=(tx*cx+tz*cz)/cl,pp=Math.abs(tx*cz-tz*cx)/cl;const want=(al>.6&&al<cl&&pp<2.7)?.22:1;
    if(Math.abs(tr.o-want)>.01){tr.o+=(want-tr.o)*Math.min(1,dt*6);for(const m of tr.ms){m.opacity=tr.o;m.depthWrite=tr.o>.9}}}}
  // walk into doors, the mat, patches and games
- if(started&&!diving&&!rideAirOrSea())for(const Z of zones){if(Z.room!==where){continue}const inside=Math.hypot(igor.position.x-Z.x,igor.position.z-Z.z)<Z.r;/* 11 Nov 2026: walking THROUGH a zone on the way somewhere else (a tap far away, Barigor leading) does not open it */const passing=IG.target&&Math.hypot(IG.target.x-Z.x,IG.target.z-Z.z)>Z.r+1.6;if(inside&&!Z.in&&IG.manual&&!passing){Z.in=true;Z.act();break}Z.in=inside}
+ if(started&&!diving&&!rideAirOrSea())for(const Z of zones){if(Z.room!==where){continue}const inside=Math.hypot(igor.position.x-Z.x,igor.position.z-Z.z)<Z.r;/* 11 Nov 2026: walking THROUGH a zone on the way somewhere else (a tap far away, Carla leading) does not open it */const passing=IG.target&&Math.hypot(IG.target.x-Z.x,IG.target.z-Z.z)>Z.r+1.6;if(inside&&!Z.in&&IG.manual&&!passing){Z.in=true;Z.act();break}Z.in=inside}
  joy.classList.toggle('off',!sheet.hidden||!started);
  for(const u of updaters){try{u(t,dt)}catch(e){if(!u._e){u._e=1;window.__igErr&&__igErr(e,'updater')}}}skyTick(dt);
  sky.rotation.y+=dt*.006;if(sky.userData.big)sky.userData.big.opacity=(.62+.18*Math.sin(t*1.3))*(SKY.P?SKY.P.stars:1);
@@ -8465,7 +8486,7 @@ addEventListener('pageshow',e=>{if(e.persisted){leaving=false;diving=0;igor.posi
 window.__evOK=1;try{simTo(Date.now(),false);saveLocal()}catch(e){console.error(e)}
 syncZones();requestAnimationFrame(frame);
 /* a newer version online? reload when nothing is going on (checked every 2 minutes and when the page comes back) */
-const IGVER='20261127-0005';window.IGVER=IGVER;window.__igVer=()=>{verAt=0;verCheck()};updaters.push(()=>{if(S&&S.farm&&S.igv!==IGVER){S.igv=IGVER;try{save()}catch(e){}}});let verNew=false,verAt=0;
+const IGVER='20261201-1200';window.IGVER=IGVER;window.__igVer=()=>{verAt=0;verCheck()};updaters.push(()=>{if(S&&S.farm&&S.igv!==IGVER){S.igv=IGVER;try{save()}catch(e){}}});let verNew=false,verAt=0;
 async function verCheck(){if(verNew||Date.now()-verAt<60000)return;verAt=Date.now();try{const r=await fetch('/ver.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();/* 14 Nov 2026: reload only for a NEWER version, and only once per version per tab: an old or half-published build can never make the island reload in a loop */if(v&&v>IGVER){let k='igv_rl_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}verNew=true}}catch(e){}}
 setInterval(verCheck,120000);addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setTimeout(verCheck,2500);
 updaters.push(()=>{if(!verNew||CUT||where==='ufo'||!sheet.hidden||diving)return;if(['adm','igc','igNote'].some(id=>{const e=$(id);return e&&!e.hidden}))return;verNew=false;try{save()}catch(e){}bubbleQ.length=0;bubbleT=0;say(tt('A new version of the island is here: one moment…','È arrivata una nuova versione dell’isola: un attimo…'),3);setTimeout(()=>location.reload(),1800)});
@@ -8602,10 +8623,11 @@ if(!VISIT&&S.farm){if(!S.tour){const F=FM();S.tour=(Date.now()-(F.created||0)<2*
 const TOURP=[['iv',['Today I’ll take you to the music school: the maestros teach you the intervals!','Oggi ti porto alla scuola di musica: i maestri ti insegnano gli intervalli!']],
  ['k',['Today: my kitchen! Cooking is a matter of timing…','Oggi: la mia cucina! Cucinare è questione di tempo…']],['nt',['Today Nadia Boulangigor teaches you to read the notes!','Oggi Nadia Boulangigor ti insegna a leggere le note!']],
  ['w',['Today: the window. How loud is it out there?','Oggi: la finestra. Quanto è forte il suono là fuori?']],['b',['Today: my bedroom, with the remote for the colours of sound.','Oggi: la mia camera, col telecomando dei colori del suono.']],
- ['ds',['Today Rigor Star is waiting for you at the drums!','Oggi Rigor Star ti aspetta alla batteria!']],['bath',['Today: bath time! How many bubbles are singing?','Oggi: si va in vasca! Quante bolle cantano?']],
+ ['ds',['Today Dingo Star is waiting for you at the drums!','Oggi Dingo Star ti aspetta alla batteria!']],['bath',['Today: bath time! How many bubbles are singing?','Oggi: si va in vasca! Quante bolle cantano?']],
  ['abyss',['Today we dive into the abyss! Hold your breath…','Oggi ci tuffiamo nell’abisso! Trattieni il fiato…']],['cad',['Today: the piano of the cadences, for the brave.','Oggi: il pianoforte delle cadenze, per i coraggiosi.']]];
 const orbGo=k=>{const D=ORB.find(o=>o.k===k);if(D){hideChips();D.go()}};
 let tourShown=false,dailyAsked=false,tStart=0;
+IgorReplay.add('tour',['The welcome tour for new players (from day 1)','Il giro di benvenuto dei nuovi giocatori (dal primo giorno)'],()=>{const w=replayCheck();if(w)return w;S.tour={s:0};tourShown=false;dailyAsked=false;tStart=T-10;fmDirty=true;save();if(where!=='out')exitRoom(true);return''});
 updaters.push(()=>{if(VISIT||!started||!S.farm)return;if(!tStart)tStart=T;if(T-tStart<3.5||PL||where!=='out'||leaving)return;
  const U=S.tour||{done:1},from=window._fromGame||'';
  if(!U.done&&!tourShown){
@@ -8700,7 +8722,7 @@ function follow(uid){if(unSave)unSave(),unSave=null;if(!uid)return;
 window.IgorCloud=C;
 /* events forced by the admins for everyone (gev/<id>): every island listens to the last ones */
 try{onSnapshot(query(collection(db,'gev'),orderBy('at','desc'),limit(10)),q=>{if(window.IgorForce)window.IgorForce.global(q.docs.map(d=>{const x=d.data();return{id:d.id,k:x.k,lead:x.lead|0,st:x.st,at:x.at&&x.at.toMillis?x.at.toMillis():0}}))},e=>console.warn('gev',e&&e.code||e))}catch(e){console.warn('gev',e)}
-{const s=document.createElement('script');s.src='/chat.js?v=22';document.head.appendChild(s)}
+{const s=document.createElement('script');s.src='/chat.js?v=23';document.head.appendChild(s)}
 onAuthStateChanged(auth,async u=>{
  C.ready=false;
  if(u){const google=u.providerData.some(p=>p.providerId==='google.com');C.user={uid:u.uid,nick:pendingNick||(!google&&u.displayName)||'',email:u.email||''};ready=false;

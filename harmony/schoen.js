@@ -1,6 +1,6 @@
 /* Arnold Schönbigor, the harmony teacher: an Igorlet after Arnold Schönberg — a shiny bald dome, dark hair only at the back,
    thick serious eyebrows, a dark jacket with a white collar and a bow tie, and a stick of chalk.
-   Drawn in the 663×730 coordinates of Igor's picture (as Nadia and Rigor Star). */
+   Drawn in the 663×730 coordinates of Igor's picture (as Nadia and Dingo Star). */
 (function(){
 const INK='#141414',TAU=Math.PI*2;
 function head(c){c.save();c.lineJoin='round';c.lineCap='round';

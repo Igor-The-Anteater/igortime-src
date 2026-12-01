@@ -21,8 +21,13 @@ const evForm=id=>`<div class="gift"><select id="${id}K">${EVOPT.map(([k,i,n])=>`
 const evGift=(k,lead)=>({k:'veh',n:lead+1,v:'ev:'+k,msg:'',by:ME.uid,byNick:ME.nick||'',at:serverTimestamp(),st:'new',tk:0});
 let GEV=null;
 async function loadGev(){try{const s=await getDocs(query(collection(db,'gev'),orderBy('at','desc'),limit(10)));GEV=s.docs.map(d=>({id:d.id,...d.data(),at:ms(d.data().at)}))}catch(e){console.warn('gev',e);GEV=false}}
+/* 1 Dec 2026: replay a one-time scene on your own island (the list comes from window.IgorReplay, index.html) */
+function replayV(){const R=window.IgorReplay;if(!R||!R.list.length||window.__igInspect)return'';
+ return`<h4>🔁 ${tt('Replay a scene (only on you)','Rivivi una scena (solo su di te)')}</h4><div class="acts" style="flex-direction:column;align-items:stretch">${R.list.map(x=>`<button data-a="replay" data-k="${esc(x.k)}" style="text-align:left">${esc(tt(x.n[0],x.n[1]))}</button>`).join('')}</div>
+ <p class="mute">${tt('It starts again on your island right away, as the first time. Nothing you earned is lost.','Riparte subito sulla tua isola, come la prima volta. Non si perde niente di quello che hai guadagnato.')}</p>`}
 function eventsV(b){b.innerHTML=`<h4>⚡ ${tt('Force an event','Forza un evento')}</h4>${evForm('admE')}<div class="acts"><button class="go" data-a="gev">🌍 ${tt('For everyone','Per tutti')}</button><button data-a="evme">🙋 ${tt('Only on me','Solo su di me')}</button></div>
  <p class="mute">${tt('It starts as soon as each player is on the island (right away for who is there), at any hour. “For everyone” stays valid for 3 days: who comes later still gets it. For a single player, open their account.','Parte appena ogni giocatore è sull’isola (subito per chi c’è), a qualunque ora. “Per tutti” vale 3 giorni: chi arriva dopo lo riceve lo stesso. Per un solo giocatore, apri il suo account.')}</p>
+ ${replayV()}
  <h4>${tt('Sent to everyone','Mandati a tutti')}</h4><div id="admGev"><p class="mute">${tt('Loading…','Carico…')}</p></div>`;loadGev().then(drawGev)}
 function drawGev(){const e=$('admGev');if(!e)return;if(GEV===false){e.innerHTML=`<p>${tt('Cannot read the events: the Firestore rule “gev” is missing.','Non riesco a leggere gli eventi: manca la regola Firestore “gev”.')}</p>`;return}if(!GEV||!GEV.length){e.innerHTML=`<p class="mute">${tt('None yet.','Ancora nessuno.')}</p>`;return}
  e.innerHTML=GEV.map(g=>{const live=g.st!=='cancel'&&Date.now()-g.at<3*864e5;return`<div class="sent"><b>${esc(evNm(g.k))}</b> · ${esc(leadNm(g.lead|0))}<small>${esc(fmtTime(g.at))}${g.byNick?' · '+esc(g.byNick):''} · ${g.st==='cancel'?tt('stopped','fermato'):live?tt('active','attivo'):tt('expired','scaduto')}</small>${live?`<div style="margin-top:5px"><button class="no" data-a="ungev" data-id="${esc(g.id)}">${tt('Stop it for who hasn’t got it yet','Fermalo per chi non l’ha ancora ricevuto')}</button></div>`:''}</div>`}).join('')}
@@ -232,6 +237,7 @@ async function onClick(e){const t=e.target.closest('[data-a],[data-tab],[data-f]
  if(t.classList.contains('row')&&t.dataset.uid&&!t.dataset.a){sel=t.dataset.uid;return render()}
  const a=t.dataset.a;try{
  if(a==='close')return close();
+ if(a==='replay'){const w=window.IgorReplay?window.IgorReplay.run(t.dataset.k):'?';if(w)return toast(w);toast(tt('Here it comes! 🔁','Eccola! 🔁'));close();return}
  if(a==='stats'){const I=await import('/inspect.js');const d=await I.load(sel);if(window.IgorStats)IgorStats.open({s:d,who:d.nick||'?',pend:false});return}
  if(a==='inspect'){const w=window.open('/?inspect='+encodeURIComponent(sel),'_blank');if(!w)location.href='/?inspect='+encodeURIComponent(sel);return}
  if(a==='reload'){t.disabled=true;return reload()}
