@@ -302,6 +302,7 @@ svg.i{width:1em;height:1em;flex:none}
 .ladder.dive .rung{background:rgba(220,250,255,.22);height:2px;margin-top:-1px;box-shadow:none;left:6%;right:6%}
 .ladder.dive{margin-top:26px}
 .ladder.dive .mini{width:90px;height:90px;transform:translate(-50%,-50%)}
+.dots i.ok.mid{background:#ffcf4a;color:#3d2a00}.dots i.ok.slow{background:#ff8a65;color:#3a1206}
 </style></head>
 <body>
 <canvas id="sky"></canvas>
@@ -747,7 +748,7 @@ function drawScore(cv,o){cv._so=o;const dpr=Math.min(devicePixelRatio||1,2),r=cv
   for(let k=1;k<=bpr;k++){const bar=row*bpr+k-1;if(bar>=o.bars)break;const x=xs+bw*k;g.lineWidth=Math.max(1,s*.1);g.beginPath();g.moveTo(x,y0);g.lineTo(x,y0-4*s);g.stroke();
    if(bar===o.bars-1){g.lineWidth=s*.35;g.beginPath();g.moveTo(x-s*.15,y0);g.lineTo(x-s*.15,y0-4*s);g.stroke();g.lineWidth=1;g.beginPath();g.moveTo(x-s*.6,y0);g.lineTo(x-s*.6,y0-4*s);g.stroke()}}
   pos.forEach((p,i)=>{if(Math.floor(p.bar/bpr)!==row)return;const bx=xs+bw*(p.bar%bpr),x=bx+bw*(p.b+.55)/4.3,d=dia(p.n.m),y=y0-(d-2)*s/2;
-   const col=i<o.done?'#3f8a12':i===o.cur?'#d97a00':INK;
+   const qq=o.q&&o.q[i]!=null?o.q[i]:1,col=i<o.done?(qq>=.75?'#3f8a12':qq>=.4?'#b98000':'#d2452c'):i===o.cur?'#d97a00':INK;
    if(i===o.cur){g.fillStyle='rgba(255,207,74,.45)';g.beginPath();g.ellipse(x,y,s*1.3,s*1.05,0,0,TAU);g.fill()}
    g.strokeStyle=INK;g.lineWidth=Math.max(1,s*.08);for(let e=0;e>=d;e-=2){g.beginPath();g.moveTo(x-s*.9,y0-(e-2)*s/2);g.lineTo(x+s*.9,y0-(e-2)*s/2);g.stroke()}
    for(let e=12;e<=d;e+=2){g.beginPath();g.moveTo(x-s*.9,y0-(e-2)*s/2);g.lineTo(x+s*.9,y0-(e-2)*s/2);g.stroke()}
@@ -875,6 +876,10 @@ const SK={
  sight8:{cat:'sing',ic:'staff',col:'#ff6fb5',n:['Otto battute','Eight bars'],intro:['Otto battute: una melodia intera!','Eight bars: a whole tune!'],gen(lv){return sightEx(8,'M',lv)}},
  sightm:{cat:'sing',ic:'staff',col:'#a56cf5',n:['Il minore','The minor'],intro:['Ora in La minore: senti l’accordo, poi canta.','Now in A minor: hear the chord, then sing.'],gen(lv){return sightEx(lv<3?2:4,lv<4?'m':'h',lv)}},
  sightm8:{cat:'sing',ic:'staff',col:'#2bd9b2',n:['Otto battute in minore','Eight bars in minor'],intro:['Otto battute in minore, col Sol diesis!','Eight bars in minor, with G sharp!'],gen(lv){return sightEx(8,Math.random()<.6?'h':'m',lv)}},
+ tempo2:{cat:'sing',ic:'staff',col:'#2bd9b2',n:['Canta a tempo','Sing in time'],intro:['Ora conta anche il tempo: 4 colpi di metronomo, poi si canta!','Now timing counts too: 4 metronome clicks, then sing!'],gen(lv){return tempoEx(2,'M',60,lv)}},
+ tempo4:{cat:'sing',ic:'staff',col:'#1cb0f6',n:['Quattro battute a tempo','Four bars in time'],intro:['Quattro battute, seguendo il metronomo.','Four bars, following the metronome.'],gen(lv){return tempoEx(4,'M',lv<3?60:66,lv)}},
+ tempom:{cat:'sing',ic:'staff',col:'#a56cf5',n:['Il minore a tempo','The minor in time'],intro:['La minore, a tempo: senti l’accordo e vai.','A minor, in time: hear the chord and go.'],gen(lv){return tempoEx(4,lv<3?'m':'h',60,lv)}},
+ tempo8:{cat:'sing',ic:'staff',col:'#ff9600',n:['Otto battute a tempo','Eight bars in time'],intro:['Otto battute a tempo: un vero solfeggio!','Eight bars in time: a real sight-singing!'],gen(lv){return tempoEx(8,Math.random()<.5?'M':'h',lv<3?60:72,lv)}},
  idown:{cat:'int',ic:'down',col:'#1cb0f6',n:['Intervalli in discesa','Falling intervals'],intro:['Stessi intervalli, ma scendono!','Same intervals, now going down!']},
  echo3:{cat:'sing',ic:'mic',col:'#ff9600',n:['Eco di tre note','Three-note echo'],intro:['Tre note: ricantale tutte!','Three notes: sing them all back!'],
   gen(lv){const sc=[0,2,4,5,7,9],r=ri(55,62),deg=[0,pick([1,2]),pick([2,3,4])];if(Math.random()<.4)deg.reverse();const ms=deg.map(d=>r+sc[d]);
@@ -913,6 +918,10 @@ function sightEx(bars,mode,lv){const minor=mode!=='M',sc=minor?[57,59,60,62,64,6
  return{kind:'sing',say:[minor?'Canta in La minore':'Canta questa melodia',minor?'Sing in A minor':'Sing this tune'],sub:[`${bars} battute · ${minor?'senti l’accordo di La':'senti l’accordo di Do'}`,`${bars} bars · ${minor?'hear the A chord':'hear the C chord'}`],
   score:{bars,notes},seq:notes.map(n=>n.m),pre:()=>{block(triad,1.1,.24);voice(tonic,1.3,1);return 2.4},preDur:2.4,tol:55,hold:.6,hide1:1,hideN:.3}}
 
+/* the same melodies, but sung in time with the metronome */
+function tempoEx(bars,mode,bpm,lv){const e=sightEx(bars,mode,lv);e.kind='tempo';e.bpm=bpm;
+ e.say=[mode==='M'?'Canta a tempo!':'Canta a tempo, in minore!',mode==='M'?'Sing in time!':'Sing in time, in minor!'];e.sub=[`${bars} battute · ♩ = ${bpm} · 4 colpi e si parte`,`${bars} bars · ♩ = ${bpm} · 4 clicks and go`];return e}
+
 /* the interval skills share one generator */
 function intervalEx(ctx,own,lv){const pool=intervalPool(ctx);const n=own&&IGROUP[own]?pick(IGROUP[own]):pick(pool);
  let dir=1,harm=false;if(own==='idown')dir=-1;else if(own==='iharm')harm=true;else{if(ctx.has.has('idown')&&Math.random()<.35)dir=-1;if(ctx.has.has('iharm')&&Math.random()<.25)harm=true}
@@ -937,12 +946,13 @@ const UNITS=[
  {n:['Il grande concerto','The big concert'],col:'#ff7a59',colD:'#d4512f',nodes:[['rlisten'],[],[],[],[]]},
  {n:['Canta ciò che leggi','Sing what you read'],col:'#ff6fb5',colD:'#d64a8d',nodes:[['singwint'],[],['sight2'],['sight4'],[]]},
  {n:['A prima vista','At first sight'],col:'#a56cf5',colD:'#7a43d6',nodes:[['sight8'],['sightm'],[],['sightm8'],[]]},
+ {n:['A tempo','In time'],col:'#2bd9b2',colD:'#14a585',nodes:[['tempo2'],['tempo4'],[],['tempom'],['tempo8']]},
 ];
 const EXTRA_COLS=[['#58cc02','#3f9400'],['#1cb0f6','#0b84bf'],['#a56cf5','#7a43d6'],['#ff6fb5','#d64a8d'],['#ff9600','#cc6f00'],['#2bd9b2','#14a585']];
 function unitOf(u){if(u<UNITS.length)return UNITS[u];const c=EXTRA_COLS[u%EXTRA_COLS.length];return{n:[`Concerto ${u-UNITS.length+2}`,`Concert ${u-UNITS.length+2}`],col:c[0],colD:c[1],nodes:[[],[],[],[],[]],extra:1}}
 function lessonInfo(L){const u=Math.floor(L/5),k=L%5,U=unitOf(u);return{u,k,U,intro:U.nodes[k]||[],review:!(U.nodes[k]||[]).length}}
 const INTRO_AT={};UNITS.forEach((U,u)=>U.nodes.forEach((ks,k)=>ks.forEach(s=>INTRO_AT[s]=u*5+k)));
-const SING=new Set(['sing1','echo2','singint','singread','echo3','singwint','sight2','sight4','sight8','sightm','sightm8']);
+const SING=new Set(['sing1','echo2','singint','singread','echo3','singwint','sight2','sight4','sight8','sightm','sightm8','tempo2','tempo4','tempom','tempo8']);
 function canSing(){return MICSTATE!=='no'&&Date.now()>(S.noSing||0)}
 
 /* build one lesson: new skills first and often, then a weighted mix of everything already met */
@@ -1289,7 +1299,7 @@ function playBtn(fn,big=true){const b=el('button','play',I('play'));b.setAttribu
 function showEx(it){const ex=it.ex,st=$('stage'),ft=$('lfoot');pickTimbre(ex.kind==='slide'); st.appendChild(askRow(it,T2(ex.say),ex.sub?T2(ex.sub):'',false));
  if(ex.staff){const cv=el('canvas','staff');st.appendChild(cv);requestAnimationFrame(()=>drawStaff(cv,ex.staff));ex._staff=cv}
  if(ex.play&&ex.kind!=='sing'){const pb=playBtn(ex.play);const sp=el('div','spot'+(ex.kind==='choice'?' grow':''));sp.appendChild(pb);st.appendChild(sp);setTimeout(()=>{if(LES&&LES.cur===it&&pb.isConnected)pb.click()},380)}
- if(ex.kind==='choice')choiceUI(it);else if(ex.kind==='stairs')stairsUI(it);else if(ex.kind==='keys')keysUI(it);else if(ex.kind==='sing')singUI(it);else if(ex.kind==='slide')slideUI(it)}
+ if(ex.kind==='choice')choiceUI(it);else if(ex.kind==='stairs')stairsUI(it);else if(ex.kind==='keys')keysUI(it);else if(ex.kind==='sing')singUI(it);else if(ex.kind==='slide')slideUI(it);else if(ex.kind==='tempo')tempoUI(it)}
 
 function choiceUI(it){const ex=it.ex,st=$('stage');const box=el('div','opts');box.style.setProperty('--cols',ex.cols||(ex.opts.length>2?2:2));
  const btns=ex.opts.map((o,i)=>{const b=el('button','opt'+(o.tall?' tall':''),`<small>${i+1}</small>${o.t}`);b.onclick=()=>{if(LES.locked)return;LES.locked=1;
@@ -1348,7 +1358,7 @@ function singUI(it){const ex=it.ex,st=$('stage'),ft=$('lfoot');LES.locked=0;
  const box=el('div','singbox'+(ex.score?' short':''),'<canvas></canvas><div class="sinfo"></div>');st.appendChild(box);
  const row=el('div','plays');const pb=playBtn(()=>{const d=ex.pre();return ex.preDur||d||ex.seq.length*.85+.3});row.appendChild(pb);st.appendChild(row);
  const no=el('button','btn ghost',`${I('skip')} ${tt('Non posso cantare ora: troppo rumore','I can’t sing now: too much noise')}`);no.onclick=()=>skipSing(it,true);ft.appendChild(no);
- SG={sc,ex,it,i:0,hold:0,out:0,trail:[],t0:performance.now(),last:performance.now(),cv:box.firstChild,info:box.lastChild,dots,tol:(ex.tol||50)/100,done:false,best:9};
+ SG={sc,ex,it,i:0,q:[],nStart:null,hold:0,out:0,trail:[],t0:performance.now(),last:performance.now(),cv:box.firstChild,info:box.lastChild,dots,tol:(ex.tol||50)/100,done:false,best:9};
  setTimeout(()=>{if(SG&&SG.it===it){pb.click();SG.t0=performance.now()+(ex.preDur?ex.preDur*1000:ex.seq.length*850)}},300);
  requestAnimationFrame(singTick)}
 function skipSing(it,manual){stopSing();
@@ -1359,7 +1369,49 @@ function skipSing(it,manual){stopSing();
 function startSingRecovery(){audio();S.noSing=0;MICSTATE=MIC?'ok':null;const q=(S.singQ||[]).slice(0,8),has=new Set(Object.keys(INTRO_AT).filter(k=>INTRO_AT[k]<=Math.max(S.done,0)));
  const items=q.map(x=>({type:'ex',sk:x.sk,lv:x.lv||0,ctx:{has,L:S.done},fromQ:1}));
  LES={L:S.done,practice:true,recovery:true,items,i:0,done:0,first:0,firstOk:0,combo:0,maxCombo:0,xp:0,t0:Date.now(),cur:null,theme:'isola',host:'kod'};show('scr-lesson');$('place').textContent=tt('Canto da recuperare','Singing to catch up');arrive('isola')}
-function stopSing(){SG=null}
+function stopSing(){SG=null;TG=null}
+/* ---------- singing in time: count-in, metronome, each note judged in the middle of its own beat ---------- */
+let TG=null;
+function tempoUI(it){const ex=it.ex,st=$('stage'),ft=$('lfoot');if(!MIC)return singUI(it);LES.locked=0;
+ const lay=scoreRows(ex.score,Math.min(st.clientWidth||360,560)),sc=el('canvas','score');sc.style.height=(lay.rows*90+12)+'px';st.appendChild(sc);
+ const box=el('div','singbox short','<canvas></canvas><div class="sinfo"></div>');st.appendChild(box);
+ const go=el('button','btn',`${I('play')} ${tt('Accordo e via!','Chord and go!')}`);ft.appendChild(go);
+ const no=el('button','btn ghost',`${I('skip')} ${tt('Non posso cantare ora: troppo rumore','I can’t sing now: too much noise')}`);no.onclick=()=>skipSing(it,true);ft.appendChild(no);
+ const spb=60/ex.bpm;let b=0;const win=ex.score.notes.map(n=>{const w={s:b*spb,e:(b+n.d)*spb,m:n.m,errs:[]};b+=n.d;return w}),total=b*spb;
+ requestAnimationFrame(()=>drawScore(sc,Object.assign({},ex.score,{cur:-1,done:0})));
+ go.onclick=()=>{audio();go.disabled=true;const pre=ex.pre()||2.4,t0=AC.currentTime+pre+.4,beats=Math.ceil(total/spb);
+  for(let k=0;k<4+beats;k++)blip(k%4===0?1568:1175,(t0-AC.currentTime)+k*spb,.05,k<4?.05:.022,'square');
+  TG={ex,it,sc,cv:box.firstChild,info:box.lastChild,win,t0:t0+4*spb,cnt:t0,spb,total,trail:[],oct:null,done:false};requestAnimationFrame(tempoTick)}}
+function tempoTick(){const g=TG;if(!g||g.done)return;requestAnimationFrame(tempoTick);const now=AC.currentTime,t=now-g.t0;
+ const cv=g.cv,r=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);if(cv.width!==Math.round(r.width*dpr)){cv.width=r.width*dpr;cv.height=r.height*dpr}
+ const c=cv.getContext('2d'),W=r.width,H=r.height;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+ if(now<g.cnt){g.info.textContent=tt('Ascolta l’accordo…','Hear the chord…');return}
+ if(t<0){const n=Math.min(4,Math.floor((now-g.cnt)/g.spb)+1);g.info.textContent=['','1','2','3','4'][n]+'…';c.fillStyle='rgba(255,207,74,.9)';c.font='700 64px Fredoka,system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(String(n),W/2,H*.42);return}
+ const idx=g.win.findIndex(w=>t>=w.s&&t<w.e);
+ if(idx>-1&&idx!==g.lastIdx){g.lastIdx=idx;drawScore(g.sc,Object.assign({},g.ex.score,{cur:idx,done:idx,q:g.win.map(w=>w.q)}))}
+ if(idx<0&&t>g.total+.35){g.done=true;tempoMark(g);return}
+ const w=g.win[Math.max(0,idx)],target=w.m,ppS=H/15,cy=H*.46,tol=(g.ex.tol||55)/100;
+ const d=detect();let e=null;if(d.m!=null){const e0=d.m-target;if(g.oct==null)g.oct=Math.round(e0/12);e=e0-12*g.oct;if(Math.abs(e)>7.5){g.oct=Math.round(e0/12);e=e0-12*g.oct}}
+ // judge only the heart of each note (the mic lags a little, and the attack is free)
+ if(idx>-1){const dur=w.e-w.s,a=w.s+dur*.15+.12,z=w.e-.06;if(t>=a&&t<=z)w.errs.push(e)}
+ if(idx>0){const pw=g.win[idx-1];if(pw.q==null)pw.q=judge(pw,tol)}
+ g.trail.push({t:performance.now(),e});while(g.trail.length&&performance.now()-g.trail[0].t>2500)g.trail.shift();
+ for(let s=-7;s<=7;s++){if(!s)continue;c.fillStyle=isNat(target+s)?'rgba(255,255,255,.14)':'rgba(255,255,255,.05)';c.fillRect(0,cy-s*ppS-.5,W,1)}
+ const tp=Math.max(tol*ppS,7);c.fillStyle='rgba(255,207,74,.28)';c.fillRect(0,cy-tp,W,tp*2);c.fillStyle='rgba(255,207,74,.95)';c.fillRect(0,cy-1,W,2);
+ // how much of this note is left
+ if(idx>-1){const k=(t-w.s)/(w.e-w.s);c.fillStyle='rgba(127,227,239,.5)';c.fillRect(0,H-6,W*k,6)}
+ const pn=performance.now(),X=tt0=>W*.78-(pn-tt0)/2500*W*.7;c.strokeStyle='rgba(57,211,240,.9)';c.lineWidth=4;c.lineCap='round';c.beginPath();let on=false;
+ for(const p of g.trail){if(p.e==null){on=false;continue}const y=cy-clamp(p.e,-7.3,7.3)*ppS;if(!on){c.moveTo(X(p.t),y);on=true}else c.lineTo(X(p.t),y)}c.stroke();
+ g.info.textContent=e==null?tt('Canta!','Sing!'):Math.abs(e)<tol?tt('Così!','Yes!'):e>0?tt('Più giù','Lower')+' ↓':tt('Più su','Higher')+' ↑'}
+function judge(w,tol){const n=w.errs.length;if(n<3)return 0;const inT=w.errs.filter(e=>e!=null&&Math.abs(e)<tol).length/n,near=w.errs.filter(e=>e!=null&&Math.abs(e)<tol*2.2).length/n;return inT>=.8?1:near>=.8||inT>=.55?.5:0}
+function tempoMark(g){const tol=(g.ex.tol||55)/100;g.win.forEach(w=>{if(w.q==null)w.q=judge(w,tol)});const qs=g.win.map(w=>w.q);
+ drawScore(g.sc,Object.assign({},g.ex.score,{cur:-1,done:qs.length,q:qs}));const v=Math.round(10*qs.reduce((s,x)=>s+x,0)/qs.length),ok=v>=7;
+ if(ok)answer(true,'',`<b>${tt('Voto','Mark')} ${v}/10</b>`);else{g.ex.again=()=>g.ex.pre();answer(false,`${tt('Voto','Mark')} ${v}/10 · ${tt('note giuste a tempo: serve almeno 7','notes right and in time: you need at least 7')}`)}}
+
+/* the mark: 10 if every note was caught at once; a long search up and down lowers it; below 6 the exercise comes back */
+function singMark(qs,ex){const v=Math.round(10*qs.reduce((s,x)=>s+x,0)/Math.max(1,qs.length)),ok=v>=6;
+ const tip=v>=9?'':v>=6?tt(' · prova a prenderle subito',' · try to land them at once'):tt(' · le note vanno prese subito, non cercate','· land the notes at once, don’t search for them');
+ if(ok)answer(true,'',`<b>${tt('Voto','Mark')} ${v}/10</b>${tip}`);else{ex.again=()=>ex.pre();answer(false,`${tt('Voto','Mark')} ${v}/10${tip}`)}}
 /* like Kodigor's course on the island: the attack (the little glide into the note) is never shown nor judged,
    the line is smoothed, and a note counts only after being held steady for a good while */
 const HIDE1=1.8,HIDEN=1.2,HOLD=1.6,TIMEOUT=18000;
@@ -1372,7 +1424,7 @@ function singTick(now){const g=SG;if(!g||g.done)return;requestAnimationFrame(sin
     so the line does not flick between your octave and Igor's */
  if(listening){const d=detect();if(d.m!=null){const e0=d.m-target;if(g.oct==null)g.oct=Math.round(e0/12);let e=e0-12*g.oct;
    if(Math.abs(e)>7.5){g.away=(g.away||0)+1;if(g.away>10){g.oct=Math.round(e0/12);e=e0-12*g.oct;g.away=0}else e=null}else g.away=0;raw=e}}
- if(raw!=null){g.gap=0;if(g.vStart==null)g.vStart=now}else{g.gap=(g.gap||0)+dt;if(g.gap>.3){g.vStart=null;g.win=[]}}
+ if(raw!=null){g.gap=0;if(g.vStart==null)g.vStart=now;if(g.nStart==null)g.nStart=now}else{g.gap=(g.gap||0)+dt;if(g.gap>.3){g.vStart=null;g.win=[]}}
  g.win=g.win||[];if(raw!=null){g.win.push(raw);if(g.win.length>7)g.win.shift()}
  const med=g.win.length?g.win.slice().sort((x,y)=>x-y)[g.win.length>>1]:null;
  const hideFor=(g.i?(g.ex.hideN!=null?g.ex.hideN:HIDEN):(g.ex.hide1!=null?g.ex.hide1:HIDE1))*1000,warm=g.vStart!=null&&now-g.vStart<hideFor,err=raw!=null&&!warm?med:null;
@@ -1397,9 +1449,12 @@ function singTick(now){const g=SG;if(!g||g.done)return;requestAnimationFrame(sin
   msg=inTol?tt('Così! Tieni…','Yes! Hold it…'):err>0?tt('Un po’ più giù','A bit lower')+' ↓':tt('Un po’ più su','A bit higher')+' ↑'}
  else if(!warm&&raw==null)g.hold=Math.max(0,g.hold-dt);
  g.info.textContent=msg;
- if(g.hold>=(g.ex.hold||HOLD)){g.hold=0;const d=g.dots.children[g.i];if(d){d.className='ok';d.textContent='✓'}SFX.coin();g.i++;g.trail=[];g.vStart=null;g.win=[];
-  if(g.sc)drawScore(g.sc,Object.assign({},g.ex.score,{cur:g.i,done:g.i}));
-  if(g.i>=g.ex.seq.length){g.done=true;answer(true,'');return}const nd=g.dots.children[g.i];if(nd)nd.className='now';g.t0=now+250}
+ if(g.hold>=(g.ex.hold||HOLD)){g.hold=0;
+  // how long did it take to land on the note, beyond the attack and the hold itself?
+  const search=Math.max(0,(now-(g.nStart||now))/1000-(g.ex.hold||HOLD)-hideFor/1000),G=g.ex.score?.5:.8,B=g.ex.score?3.5:5,q=clamp(1-(search-G)/(B-G),0,1);g.q.push(q);g.nStart=null;
+  const d=g.dots.children[g.i];if(d){d.className=q>=.75?'ok':q>=.4?'ok mid':'ok slow';d.textContent='✓'}SFX.coin();g.i++;g.trail=[];g.vStart=null;g.win=[];
+  if(g.sc)drawScore(g.sc,Object.assign({},g.ex.score,{cur:g.i,done:g.i,q:g.q}));
+  if(g.i>=g.ex.seq.length){g.done=true;singMark(g.q,g.ex);return}const nd=g.dots.children[g.i];if(nd)nd.className='now';g.t0=now+250}
  if(listening&&now-g.t0>TIMEOUT){g.done=true;g.ex.again=()=>{g.ex.pre()};answer(false,tt('Riascolta e riprova più avanti','Listen again, we’ll retry later'))}}
 
 /* ---------- answer, sheet, combo ---------- */
@@ -1414,7 +1469,7 @@ function answer(ok,right,praise){const it=LES.cur,ex=it.ex,sk=it.sk;if(it.fromQ&
  const cat=SK[sk].cat,pool=[LES.host].concat(CAT_HOST[cat]||[]),streak=ok&&[3,6,10,15].includes(LES.combo),who=streak?pick(Object.keys(CAST)):ok&&Math.random()<.5?pick(pool):null;
  const wh=el('div','who','<canvas></canvas>');igorCanvas(wh.firstChild,who?CAST[who].look:ME);
  wh.appendChild(el('h4','',`${T2(pick(ok?OKS:NOS))}${who?`<small>${CAST[who].n}: “${streak?T2([`${LES.combo} di fila! `,`${LES.combo} in a row! `]):''}${line(who,'yes')}”</small>`:''}`));if(ok)wh.appendChild(el('span','xp',`+${it.retry?5:10} XP`));sh.appendChild(wh);
- let p=praise?`<span style="font-weight:500">${praise}</span>`:'';if(!ok&&right)p=(ex.kind==='slide'?tt('Eri ','You were ')+right:ex.kind==='sing'?right:tt('Era: ','It was: ')+'<b>'+right+'</b>');if(!ok&&ex.hint)p+=`<br><span style="font-weight:500">${T2(ex.hint)}</span>`;
+ let p=praise?`<span style="font-weight:500">${praise}</span>`:'';if(!ok&&right)p=(ex.kind==='slide'?tt('Eri ','You were ')+right:ex.kind==='sing'||ex.kind==='tempo'?right:tt('Era: ','It was: ')+'<b>'+right+'</b>');if(!ok&&ex.hint)p+=`<br><span style="font-weight:500">${T2(ex.hint)}</span>`;
  if(ok&&ex.hint&&Math.random()<.4)p=`<span style="font-weight:500">${T2(ex.hint)}</span>`;
  if(p)sh.appendChild(el('p','',p));
  if(!ok&&(ex.again||ex.mine)){const row=el('div','row');if(ex.again){const b=el('button','mini-btn',I('play')+(ex.againLab?T2(ex.againLab):tt('Riascolta','Listen again')));b.onclick=()=>ex.again();row.appendChild(b)}
@@ -1534,7 +1589,7 @@ function boot(){document.documentElement.lang=S.lang;
  $('lx').innerHTML=I('x');$('lx').onclick=quitLesson;
  requestAnimationFrame(loop);
  if(!S.onb)onboarding(0);else{show('scr-home');renderHome()}}
-window.__igt={target:()=>SG&&!SG.done?SG.ex.seq[SG.i]:null,ex:()=>LES&&LES.cur&&LES.cur.ex};
+window.__igt={target:()=>SG&&!SG.done?SG.ex.seq[SG.i]:null,ex:()=>LES&&LES.cur&&LES.cur.ex,tg:()=>TG&&!TG.done?{t:AC.currentTime-TG.t0,win:TG.win.map(w=>[w.s,w.e,w.m])}:null};
 boot();
 
 })();</script>
