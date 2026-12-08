@@ -7506,6 +7506,18 @@ function bigSpawn(o0){o0=o0||{};const G=goldW(),gold=!!o0.gold||Date.now()>=G.ne
 function bigEnd(){const B=BIGW.cur;if(!B)return;scene.remove(B.o);BIGW.cur=null;for(const[,o]of igObjs)if(o.act&&o.act.k==='sea')o.act=null}
 updaters.push(()=>{if(VISIT||!S.farm||!started)return;if(BIGW.force&&where==='out'){if(BIGW.cur&&!BIGW.cur.gold)bigEnd();if(!BIGW.cur){BIGW.force=0;bigSpawn({gold:1});BIGW.next=T+1200+Math.random()*1200}return}
  if(!BIGW.cur&&T>BIGW.next){BIGW.next=T+1200+Math.random()*1200;bigSpawn()}});
+/* 8 Dec 2026: Igor Tune (the music lessons app, same account): its prizes and its tofu ants arrive here.
+   1) prizes left in this browser (localStorage igortime_tune_gifts = [{id,k,v,n,msg}]), e.g. the scooter at the end of unit 1;
+   2) for a signed-in player, users/<uid>/tune/state {sent, prizes}: "sent" counts the seeds earned in Igor Tune on any device,
+      the island adds what it has not added yet (F.tuneGot) and gives the prizes listed there. Each gift goes through IgorGift (applied once). */
+window.IgorTune={
+ local(){if(VISIT)return;let L=[];try{L=JSON.parse(localStorage.getItem('igortime_tune_gifts')||'[]')}catch(e){}if(!Array.isArray(L)||!L.length)return;
+  L.forEach(g=>{try{if(g&&g.id&&g.k==='veh'&&VEH[g.v])window.IgorGift.apply(g)}catch(e){}});try{localStorage.removeItem('igortime_tune_gifts')}catch(e){}},
+ cloud(d){if(VISIT||!d)return;ensureFarm();const F=FM(),sent=Math.max(0,d.sent|0),got=F.tuneGot|0;
+  if(sent>got){S.seeds=(S.seeds|0)+(sent-got);F.tuneGot=sent;fmDirty=true;save();refresh();say(tt(`🎵 +${(sent-got)*SEEDR} tofu ants from Igor Tune!`,`🎵 +${(sent-got)*SEEDR} formiche di tofu da Igor Tune!`),4)}
+  (Array.isArray(d.prizes)?d.prizes:[]).forEach(id=>{if(id==='tune-u1')try{window.IgorGift.apply({id,k:'veh',v:'scooter',n:1,msg:tt('From Igor Tune: you finished the first unit!','Da Igor Tune: hai finito la prima unità!')})}catch(e){}})}};
+addEventListener('igor-ready',()=>setTimeout(()=>{try{window.IgorTune.local()}catch(e){}},2500));
+setTimeout(()=>{try{if(!(window.IgorCloud&&IgorCloud.user))window.IgorTune.local()}catch(e){}},9000);
 // an admin sends a golden whale (or shark): it comes as soon as Igor is outside
 {const _ap=window.IgorGift.apply;window.IgorGift.apply=function(g){if(g&&g.k==='veh'&&g.v==='big:gold'){ensureFarm();const F=FM();F.gifts=F.gifts||{};if(F.gifts[g.id])return false;
   F.gifts[g.id]={k:'veh',n:1,v:g.v,at:Date.now(),had:true};BIGW.force=1;fmDirty=true;save();return true}return _ap.call(this,g)}}
@@ -8747,7 +8759,9 @@ onAuthStateChanged(auth,async u=>{
   for(let k=0;k<3;k++){if(k)await new Promise(r=>setTimeout(r,900*k));try{const s=await getDoc(doc(db,'users',u.uid));if(s.exists()){const d=fsDec(s.data());if(d.nick)C.user.nick=d.nick;else if(d.name&&!google)C.user.nick=d.name;delete d.updated;delete d.name;delete d.nick;window.IgorSave.load(d,u.uid)}break}catch(e){console.warn('load',e&&e.code||e)}}
   if(!C.user.nick)C.user.nick=await nickFind(u.uid);
   C.user.nick=String(C.user.nick||'').slice(0,16);C.user.name=C.user.nick;pendingNick='';
-  ready=true;/* this page is now the one in use: say so (the other pages stop) */if(window.IgorSave.touch&&!window.IgorSave.visiting)window.IgorSave.touch();C.push();follow(u.uid);acct();acctsW();C.ready=true;dispatchEvent(new Event('igor-ready'))}
+  ready=true;/* this page is now the one in use: say so (the other pages stop) */if(window.IgorSave.touch&&!window.IgorSave.visiting)window.IgorSave.touch();C.push();follow(u.uid);acct();acctsW();C.ready=true;dispatchEvent(new Event('igor-ready'));
+  /* Igor Tune's progress of this account (8 Dec 2026) */
+  getDoc(doc(db,'users',u.uid,'tune','state')).then(x=>{if(x.exists()&&window.IgorTune)setTimeout(()=>window.IgorTune.cloud(x.data()),3000)}).catch(e=>console.warn('tune',e&&e.code||e))}
  else{C.user=null;follow(null);if(window.IgorSave.touch&&!window.IgorSave.visiting)setTimeout(()=>window.IgorSave.touch(),500);try{localStorage.removeItem('igortime_acct')}catch(e){}}
  window.IgorUI&&window.IgorUI.onAuth(!!u,first);first=false});
 </script>
