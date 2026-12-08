@@ -499,6 +499,11 @@ canvas.igl{position:fixed;bottom:-90px;width:84px;height:84px;z-index:40;pointer
 .labrow .nm{flex:1;font-weight:600;font-size:15px;display:flex;flex-direction:column}.labrow .nm small{font-weight:500;font-size:11px;color:#7d74a8}
 .labrow .mini-btn{background:var(--bone);color:var(--ink)}
 #scr-lab .set{flex-wrap:wrap;gap:6px}#scr-lab .set .seg{flex-wrap:wrap}
+
+/* wardrobe: every category visible (they wrap instead of scrolling sideways), and a way back */
+#wpane .seg{flex-wrap:wrap;overflow:visible;justify-content:center}
+.wback{display:flex;align-items:center;gap:6px;margin:4px 0 0;border:0;background:rgba(255,255,255,.1);color:#e6eef0;border-radius:999px;padding:7px 14px;font:600 14px Fredoka,sans-serif;cursor:pointer}
+.wback .i{font-size:18px}
 </style></head>
 <body>
 <canvas id="sky"></canvas>
@@ -1870,7 +1875,7 @@ function reportCard(){const m=$('modal');m.innerHTML='';const b=el('div','box lo
 
 /* ===================== Igor Tune · screens ===================== */
 const ME=()=>S.look;
-function show(id){$('cameo').classList.remove('on');if(id!=='scr-lesson'){$('sheet').className='sheet';$('sheet').innerHTML='';TAPG=null;liveStop()}if($('recov')&&id!=='scr-home')$('recov').style.display='none';if(id==='scr-lesson'){if(LES&&LES.theme)setScene(LES.theme,LES.variant)}else setScene(id==='scr-home'?'map':id==='scr-onb'?'fondale':id==='scr-wardrobe'?'barriera':id==='scr-album'?'caraibi':'cosmo');document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));$('tabs').style.display=['scr-home','scr-album','scr-wardrobe','scr-profile'].includes(id)?'flex':'none';if(id==='scr-wardrobe')$('tabs').style.display='none';
+function show(id){$('cameo').classList.remove('on');if(id!=='scr-lesson'){$('sheet').className='sheet';$('sheet').innerHTML='';TAPG=null;liveStop()}if($('recov')&&id!=='scr-home')$('recov').style.display='none';if(id==='scr-lesson'){if(LES&&LES.theme)setScene(LES.theme,LES.variant)}else setScene(id==='scr-home'?'map':id==='scr-onb'?'fondale':id==='scr-wardrobe'?'barriera':id==='scr-album'?'caraibi':'cosmo');document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));$('tabs').style.display=['scr-home','scr-album','scr-wardrobe','scr-profile'].includes(id)?'flex':'none';
  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go===id));$('fab').style.display=id==='scr-home'&&S.done>=GYM_FROM?'grid':'none';const gt=$('gymtip');if(gt&&id!=='scr-home')gt.remove()}
 let toastT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200)}
 function modal(title,text,btns){const m=$('modal');m.innerHTML='';const b=el('div','box',`<h3>${title}</h3>${text?`<p>${text}</p>`:''}`);
@@ -2329,6 +2334,8 @@ const FIELD={head:'head',glasses:'glasses',ears:'ears',costume:'costume',neck:'n
 let WTAB='avatar';
 function openWardrobe(){show('scr-wardrobe');renderWardrobe()}
 function renderWardrobe(){mountTop($('topW'));const p=$('wpane');p.innerHTML='';
+ /* the way back to the path (the wardrobe has no tab of its own: you get here by tapping your Igor) */
+ const bk=el('button','wback',`${I('map')} ${tt('Torna al percorso','Back to the path')}`);bk.onclick=()=>{SFX.tap();show('scr-home');renderHome()};p.appendChild(bk);
  const hero=el('div','hero','<div class="pedestal"></div><canvas></canvas>');p.appendChild(hero);igorCanvas(hero.lastChild,ME);
  const tabs=[['avatar',tt('Personaggio','Character')],['head',tt('Testa','Head')],['glasses',tt('Occhiali','Glasses')],['ears',tt('Orecchini','Earrings')]].concat(S.own['neck:bowtie']?[['neck',tt('Collo','Neck')]]:[]).concat([['costume',tt('Maestri','Teachers')]]);
  const seg=el('div','seg',tabs.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===WTAB}">${n}</button>`).join(''));seg.onclick=e=>{const b=e.target.closest('button');if(b){WTAB=b.dataset.k;renderWardrobe()}};p.appendChild(seg);
