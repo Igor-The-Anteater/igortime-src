@@ -455,7 +455,7 @@ canvas.igl{position:fixed;bottom:-90px;width:84px;height:84px;z-index:40;pointer
 .goalfx .gstar{color:#ffcf4a;filter:drop-shadow(0 0 30px #ffcf4a);animation:gstar 1s cubic-bezier(.2,1.4,.4,1) both}
 .goalfx .gstar .i{width:180px;height:180px}
 @keyframes gstar{0%{transform:translate(38vw,-40vh) scale(.15)}100%{transform:none}}
-.goalfx .gcast{position:absolute;left:50%;top:42%;width:0;height:0}
+.goalfx .gcast{position:absolute;left:50%;top:34%;width:0;height:0}
 .goalfx .gcast canvas{position:absolute;width:88px;height:88px;margin:-44px 0 0 -44px;transform:rotate(var(--a)) translate(150px) rotate(calc(-1 * var(--a))) scale(0);animation:gcast .5s ease forwards}
 @keyframes gcast{to{transform:rotate(var(--a)) translate(150px) rotate(calc(-1 * var(--a))) scale(1)}}
 .goalfx h2{margin:8px 0 0;font:400 italic 38px/1.05 var(--serif);color:#ffe9a8}
@@ -463,9 +463,10 @@ canvas.igl{position:fixed;bottom:-90px;width:84px;height:84px;z-index:40;pointer
 .goalfx.out{animation:none;transition:opacity .6s;opacity:0}.goalfx.out .gstar{transition:transform .6s;transform:translate(38vw,-40vh) scale(.15)}
 
 /* Carla is a whale and Sofia a dolphin: next to Igor they are drawn bigger (their eyes about as big as his) */
-.scenette canvas.ch-carla{transform:scale(1.3);transform-origin:50% 100%}
-.arrive canvas.ch-carla,.end canvas.ch-carla,.intro .teacher canvas.ch-carla,.goalfx canvas.ch-carla{transform:scale(1.55);transform-origin:50% 100%}
-.scenette canvas.ch-sofia,.arrive canvas.ch-sofia,.end canvas.ch-sofia,.intro .teacher canvas.ch-sofia,.goalfx canvas.ch-sofia{transform:scale(1.25);transform-origin:50% 100%}
+.hostrow canvas.ch-carla{width:190px;height:200px}.hostrow canvas.ch-sofia{width:160px;height:170px}
+.duo .host canvas.ch-carla{width:165px;height:175px}.duo .host canvas.ch-sofia{width:135px;height:145px}
+.scenette .pc canvas.ch-carla{width:150px;height:150px}.scenette .pc canvas.ch-sofia{width:130px;height:130px}
+.intro .teacher:has(canvas.ch-carla){width:190px;height:190px}.intro .teacher:has(canvas.ch-sofia){width:165px;height:165px}
 
 /* first launch */
 .btn.glowing{animation:glowbtn 2s ease-in-out infinite}
@@ -489,7 +490,7 @@ canvas.igl{position:fixed;bottom:-90px;width:84px;height:84px;z-index:40;pointer
 .box.login .msg{min-height:1.2em;font-size:14px;color:#c0392b}.box.login .msg.ok{color:#2f7d12}
 .box.login .links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px}
 .box.login .lk{background:none;border:0;color:#6a4ad6;font:600 13.5px Fredoka,sans-serif;cursor:pointer;text-decoration:underline;padding:2px}
-.lhead .bugb{margin-left:4px}.lhead .bugb .i{font-size:20px;opacity:.75}
+.lhead .bugb{margin-left:auto;background:#e0463c;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 3px 10px rgba(224,70,60,.5)}.lhead .bugb .i{font-size:24px}
 
 /* the lab */
 #scr-lab .pane{padding-bottom:40px}
@@ -504,12 +505,13 @@ canvas.igl{position:fixed;bottom:-90px;width:84px;height:84px;z-index:40;pointer
 #wpane .seg{flex-wrap:wrap;overflow:visible;justify-content:center}
 .wback{display:flex;align-items:center;gap:6px;margin:4px 0 0;border:0;background:rgba(255,255,255,.1);color:#e6eef0;border-radius:999px;padding:7px 14px;font:600 14px Fredoka,sans-serif;cursor:pointer}
 .wback .i{font-size:18px}
+.alertdot{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e0463c;color:#fff;vertical-align:middle}.alertdot .i{font-size:22px}
 </style></head>
 <body>
 <canvas id="sky"></canvas>
 <section id="scr-onb" class="scr"><div class="onb" id="onb"></div></section>
 <section id="scr-home" class="scr"><div class="top" id="topHome"></div><div id="path"></div></section>
-<section id="scr-lesson" class="scr"><div class="lhead"><button class="x" id="lx" aria-label="Chiudi"></button><button class="x bugb" id="lbug" aria-label="Segnala un problema"></button><div class="bar"><i id="lbar"></i></div><div class="combo" id="combo"></div></div><div class="place" id="place"></div><div class="stage" id="stage"></div><div class="lfoot" id="lfoot"></div></section>
+<section id="scr-lesson" class="scr"><div class="lhead"><button class="x" id="lx" aria-label="Chiudi"></button><div class="bar"><i id="lbar"></i></div><div class="combo" id="combo"></div><button class="x bugb" id="lbug" aria-label="Segnala un problema"></button></div><div class="place" id="place"></div><div class="stage" id="stage"></div><div class="lfoot" id="lfoot"></div></section>
 <section id="scr-album" class="scr"><div class="top" id="topA"></div><div class="pane" id="apane"></div></section>
 <section id="scr-wardrobe" class="scr"><div class="top" id="topW"></div><div class="pane" id="wpane"></div></section>
 <section id="scr-profile" class="scr"><div class="top" id="topP"></div><div class="pane" id="ppane"></div></section>
@@ -816,6 +818,7 @@ const ICONS={
  sad:'<circle cx="12" cy="12" r="10" fill="currentColor"/><circle cx="8.6" cy="9.8" r="1.4" fill="#1d1636"/><circle cx="15.4" cy="9.8" r="1.4" fill="#1d1636"/><path d="M7.6 17a5 5 0 0 1 8.8 0" fill="none" stroke="#1d1636" stroke-width="2" stroke-linecap="round"/>',
  spooky:'<circle cx="12" cy="12" r="10" fill="currentColor"/><circle cx="8.6" cy="9.4" r="1.9" fill="#1d1636"/><circle cx="15.4" cy="9.4" r="1.9" fill="#1d1636"/><ellipse cx="12" cy="16" rx="2.2" ry="2.8" fill="#1d1636"/>',
  together:'<circle cx="9" cy="12" r="5.5" fill="currentColor" opacity=".55"/><circle cx="15" cy="12" r="5.5" fill="currentColor" opacity=".85"/>',
+ alert:sk_('M12 4.5v10',3.6)+'<circle cx="12" cy="19.6" r="2.1" fill="currentColor"/>',
  bug:'<ellipse cx="12" cy="14" rx="5.5" ry="6.5" fill="currentColor"/><circle cx="12" cy="6.2" r="3" fill="currentColor"/>'+sk_('M6.5 10.5L3 9M6.5 14H2.5M6.8 17.5L3.5 20M17.5 10.5L21 9M17.5 14h4M17.2 17.5l3.3 2.5M10 3.6L8.6 2M14 3.6L15.4 2',1.8),
  skip:sk_('M5 5l8 7-8 7M15 5v14',2.8),
 };
@@ -1860,7 +1863,7 @@ function islandPrize(id,v,msg){S.prizes=S.prizes||[];if(S.prizes.includes(id))re
 /* ===================== report a problem (from any exercise) ===================== */
 function reportCard(){const m=$('modal');m.innerHTML='';const b=el('div','box login');const it=LES&&LES.cur,ex=it&&it.ex;
  const em0=(cloud()&&cloud().user&&cloud().user.email)||(S.acct&&S.acct.email)||S.repEmail||'';
- b.innerHTML=`<h3>${I('bug')} ${tt('Segnala un problema','Report a problem')}</h3><p>${tt('Cosa non va in questo esercizio? Scrivilo con parole tue: lo leggiamo e lo sistemiamo.','What’s wrong with this exercise? Tell us in your own words: we read it and fix it.')}</p>
+ b.innerHTML=`<h3><span class="alertdot">${I('alert')}</span> ${tt('Segnala un problema','Report a problem')}</h3><p>${tt('Cosa non va in questo esercizio? Scrivilo con parole tue: lo leggiamo e lo sistemiamo.','What’s wrong with this exercise? Tell us in your own words: we read it and fix it.')}</p>
  <textarea maxlength="2000" rows="4" placeholder="${tt('Es.: la nota non si sente, il voto è sbagliato…','E.g. the note can’t be heard, the mark is wrong…')}"></textarea><input type="email" autocomplete="email" placeholder="${tt('La tua email (per risponderti)','Your email (so we can answer)')}" value="${em0.replace(/"/g,'')}">
  <div class="msg"></div><button class="btn in">${tt('Invia','Send')}</button><button class="btn ghost no">${tt('Annulla','Cancel')}</button>`;
  m.appendChild(b);m.classList.add('on');const ta=b.querySelector('textarea'),em=b.querySelector('input'),msg=b.querySelector('.msg'),go=b.querySelector('.in');
@@ -1914,8 +1917,7 @@ function renderHome(){mountTop($('topHome'));const P=$('path');P.innerHTML='';co
   const g=U.giro,kk=keyFor(u,u*5),sub=u>=COURSE?tt('Concerto · tonalità a sorpresa','Concert · surprise keys'):`${T2(GIRO_N[g])} · ${keyName(kk)}${g>=2&&u%GIRO>=10?tt(' e minori',' and minors'):''}`;
   const h=el('div','unit',`${islandSVG(th)}<div><small>${u>=COURSE?'':`${tt('Unità','Unit')} ${u%GIRO+1} · `}${T2(TH.n)}</small><h3>${T2(U.n)}</h3><em>${sub}</em></div>`);h.style.setProperty('--uc',TH.col);sec.appendChild(h)}
  fabBadge();$('fab').style.display=S.done>=GYM_FROM?'grid':'none';setTimeout(gymTip,1200);const q=(S.singQ||[]).length;$('recov').style.display=q?'flex':'none';$('recov').innerHTML=`${I('mic')} ${tt('Canto da recuperare','Singing to catch up')} <b>${q}</b>`;
- requestAnimationFrame(()=>{P.scrollTop=curEl?Math.max(0,curEl.getBoundingClientRect().top-P.getBoundingClientRect().top+P.scrollTop-P.clientHeight*.5):P.scrollHeight});
- if(!renderHome.hi){renderHome.hi=1;const th=themeOf(Math.floor(S.done/5));setTimeout(()=>{if($('scr-home').classList.contains('on'))cameo(THEMES[th].host,line(THEMES[th].host,'hi'),2800)},900)}}
+ requestAnimationFrame(()=>{P.scrollTop=curEl?Math.max(0,curEl.getBoundingClientRect().top-P.getBoundingClientRect().top+P.scrollTop-P.clientHeight*.5):P.scrollHeight});}
 
 /* the gym appears from the second lesson of unit 2; for the first three units (or until it is tapped) a bubble points at it for a few seconds */
 const GYM_FROM=6;
@@ -2309,7 +2311,7 @@ function finishLesson(){stopSing();const L=LES.L,acc=LES.first?LES.firstOk/LES.f
  const go=el('button','btn',tt('Continua','Continue'));go.onclick=()=>{if(window.TUNE_LAB){labScreen();return}if(firstToday)showStreak();else{show('scr-home');renderHome()}};ft.appendChild(go);LES.sheetGo=go;LES=null}
 /* the goal of the day reached: the star of the top bar grows big, everybody comes to light it up, then it goes back to its corner */
 function goalParty(){if($('goalfx'))return;const o=el('div','goalfx',`<div class="gstar">${I('star')}</div><div class="gcast"></div><h2>${tt('Obiettivo del giorno raggiunto!','Daily goal reached!')}</h2><p>${S.goal} XP · ${tt('la serie continua: a domani!','your streak goes on: see you tomorrow!')}</p><small>${tt('Puoi continuare a giocare: l’album ti aspetta','You can keep playing: the album is waiting')}</small>`);o.id='goalfx';
- const gc=o.querySelector('.gcast');['carla','dingo','sofia','strav','nadia'].forEach((k,i)=>{const c=el('canvas','');c.style.animationDelay=(.25+i*.12)+'s';c.style.setProperty('--a',(i*72-90)+'deg');gc.appendChild(c);igorCanvas(c,CAST[k].look)});
+ const gc=o.querySelector('.gcast');['carla','dingo','sofia','strav','nadia'].forEach((k,i)=>{const c=el('canvas','');c.style.animationDelay=(.25+i*.12)+'s';c.style.setProperty('--a',(i*45-180)+'deg');gc.appendChild(c);igorCanvas(c,CAST[k].look)});
  document.body.appendChild(o);SFX.fanfare();confetti(90);const end=()=>{o.classList.add('out');setTimeout(()=>o.remove(),700)};o.onclick=end;setTimeout(end,4200)}
 function eatTofu(target,n){const fx=FX;const r=target.getBoundingClientRect();for(let i=0;i<n;i++){fx.items.push({kind:'tofu',x:Math.random()*innerWidth,y:innerHeight+20,tx:r.left+r.width*.82,ty:r.top+r.height*.78,t:-i*.12,d:.8})}
  setTimeout(()=>{SFX.gnam();anim(target,'hop')},900)}
@@ -2449,7 +2451,7 @@ function boot(){document.documentElement.lang=S.lang;
  $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;audio();SFX.tap();const g=b.dataset.go;if(g==='scr-home'){show(g);renderHome()}else if(g==='scr-album'){show(g);renderAlbum()}else if(g==='scr-wardrobe')openWardrobe();else{show(g);renderProfile()}};
  $('fab').innerHTML=I('gym');$('fab').setAttribute('aria-label',tt('Palestra','Gym'));$('fab').onclick=()=>{S.gymSeen=1;save();const t=$('gymtip');if(t)t.remove();startLesson(S.done,true)};
  $('recov').onclick=()=>startSingRecovery();
- $('lx').innerHTML=I('x');$('lx').onclick=quitLesson;$('lbug').innerHTML=I('bug');$('lbug').onclick=reportCard;
+ $('lx').innerHTML=I('x');$('lx').onclick=quitLesson;$('lbug').innerHTML=I('alert');$('lbug').title=tt('Segnala un problema','Report a problem');$('lbug').onclick=reportCard;
  requestAnimationFrame(loop);
  if(window.TUNE_LAB){S.onb=true;labScreen();return}
  if(!S.onb)onboarding(0);else{show('scr-home');renderHome()}}
