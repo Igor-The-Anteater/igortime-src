@@ -4139,6 +4139,61 @@ function drawBoards(){const k=V.k;for(const s of boardSegs()){const p0=ws(s.a[0]
 function exitDraw(){const e=M.exiting;if(!e||state!=='3v3')return;const S=Math.max(V.k*2.5,18),q=ws(e.x,e.y);g.save();g.globalAlpha=.95;g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(q.x,q.y+S*.4,S*.32,S*.1,0,0,TAU);g.fill();blink(e.ch,tNow);drawHead(e.ch,q.x,q.y-S*.1,S,e.face,0);g.restore()}
 /* ---------- arbitro: niente fumetti di gol attaccati a lui ---------- */
 
+/* ============================================================
+   EXTRA 23 (10 dic notte): il computer attacca come nelle partite vere
+   Taratura su dati pubblici (Premier League / Opta, Understat):
+   - di testa ~14–21% dei gol, da angolo ~10–15%, punizioni dirette ~2–5%;
+   - i passaggi filtranti creano occasioni migliori dei cross; i colpi di testa
+     si segnano meno dei tiri di piede;
+   - in crescita i contropiede; i tiri da fuori sono pochi e rendono poco.
+   Ogni azione del computer ha un "piano" scelto all'inizio del possesso:
+   costruzione, fascia e cross/cutback, filtrante, lancio lungo, contropiede, iniziativa singola.
+   Tira solo se l'occasione vale (xG), altrimenti cerca il passaggio migliore.
+   ============================================================ */
+const PLANW={build:.26,wing:.33,through:.16,long:.09,counter:0,solo:.08,cut:.1};
+function pickPlan(tm,won){const sg=tm?-1:1,b=M.ball,ownHalf=(b.x-(tm?FL:0))*sg<FL*.45,oppHigh=M.pl.filter(q=>q.team!==tm&&!q.gk&&(q.x-b.x)*sg<0).length;
+ if(won&&ownHalf&&oppHigh>=(NP===11?5:2)&&Math.random()<.6)return'counter';
+ let r=Math.random()*Object.values(PLANW).reduce((a,c)=>a+c,0);for(const[k,w]of Object.entries(PLANW)){if((r-=w)<=0)return k}return'build'}
+function xgShot(p){try{return xgOf(p,false)}catch(_){return .05}}
+function bestShotY(p){const gk=M.pl.find(q=>q.team!==p.team&&q.gk);const far=gk?(gk.y<FW/2?GM1-.9:GM0+.9):(Math.random()<.5?GM0+.9:GM1-.9);return far+gauss()*.6}
+function aiShoot(p){const G0x=p.team?0:FL;kickBall(p,norm(G0x-p.x,bestShotY(p)-p.y),rnd(.55,.9),false);if(Math.random()<.3)M.ball.curl=rnd(-8,8)}
+function freeMate(p,f){const tm=p.team,sg=tm?-1:1;let best=null,bs=-1e9;for(const m of mates(p)){if(m.gk||m===p)continue;const mk=Math.min(...opps(p).filter(o=>!o.gk).map(o=>hyp(o.x-m.x,o.y-m.y)),99);if(mk<2.2)continue;
+  const lane=opps(p).some(o=>{const vx=m.x-p.x,vy=m.y-p.y,L=vx*vx+vy*vy||1,u=clamp(((o.x-p.x)*vx+(o.y-p.y)*vy)/L,0,1);return u>.1&&u<.9&&hyp(p.x+vx*u-o.x,p.y+vy*u-o.y)<1.3});if(lane)continue;const s=f(m,mk);if(s>bs){bs=s;best=m}}return best}
+{const AW=aiWithBall;aiWithBall=function(p,dt){if(M.sp||p.gk||TRAIN)return AW.apply(this,arguments);const tm=p.team,sg=tm?-1:1,G0x=tm?0:FL,b=M.ball;
+  // nuovo possesso: nuovo piano
+  const P=M.plan||(M.plan=[{},{}]);if(P[tm].owner!==tm||P[tm].stale){P[tm]={owner:tm,kind:pickPlan(tm,M.lastWon===tm),t:0,touches:0};P[1-tm].owner=-1}const plan=P[tm];plan.t+=dt;
+  // corsa con la palla come prima (direzione), le decisioni sotto
+  if(p.ai-dt>0||plan.kind==='solo'&&Math.random()<.7)return AW.apply(this,arguments);
+  const adv=(p.x-(tm?FL:0))*sg/FL,dG=hyp(G0x-p.x,FW/2-p.y),xg=xgShot(p),pressed=opps(p).some(o=>!o.gk&&hyp(o.x-p.x,o.y-p.y)<3);
+  // tiro solo se l'occasione vale: in area quasi sempre, da fuori raramente
+  const thr=plan.kind==='solo'?.05:plan.kind==='counter'?.06:.085;if(xg>=thr&&Math.random()<.75){p.ai=.25;aiShoot(p);return}
+  if(dG<30&&xg<thr&&xg>.025&&Math.random()<.04){p.ai=.25;aiShoot(p);return}// ogni tanto il tiro da fuori
+  const go=(m,lead,lift)=>{p.ai=.25;plan.touches++;const tx=m.x+m.vx*(lead||0)+sg*(lead?1.5:0),ty=m.y+m.vy*(lead||0);passBall(p,norm(tx-p.x,ty-p.y),m);if(lift)M.ball.vz=Math.max(M.ball.vz,lift)};
+  if(plan.kind==='counter'){const q=freeMate(p,(m)=>(m.x-p.x)*sg*2+m.vx*sg);if(q&&(q.x-p.x)*sg>4&&plan.touches<3){go(q,.5);return}}
+  if(plan.kind==='through'){const q=freeMate(p,(m)=>(m.x-p.x)*sg+m.vx*sg*1.5-Math.abs(m.y-FW/2)*.1);if(q&&(q.x-p.x)*sg>5&&q.vx*sg>2){go(q,.9);return}if(plan.t>6)plan.kind='build'}
+  if(plan.kind==='long'&&adv<.5){const q=freeMate(p,(m)=>(m.x-p.x)*sg);if(q&&(q.x-p.x)*sg>16){go(q,.6,7);plan.kind='build';return}}
+  const onW=m=>Math.abs(m.y-FW/2)>FW*.2;
+  if(plan.kind==='wing'||plan.kind==='cut'){if(!onW(p)){const q=freeMate(p,(m)=>onW(m)?20+(m.x-p.x)*sg:-99);if(q&&onW(q)&&(!pressed||Math.random()<.6)){go(q,.5);return}}
+   else if(adv>.52){// dall'esterno: cross alto in area o palla indietro al limite (cutback)
+    const box=mates(p).filter(m=>!m.gk&&inBox(m,tm));if(plan.kind==='cut'||Math.random()<.35){const q=freeMate(p,(m)=>{const dx=Math.abs(G0x-m.x);return dx>6&&dx<16&&Math.abs(m.y-FW/2)<9?30-Math.abs(dx-11):-99});if(q&&Math.abs(G0x-q.x)>6){go(q,.2);return}}
+    const tgt=box.length?box.sort((a,c)=>Math.abs(a.y-FW/2)-Math.abs(c.y-FW/2))[0]:mates(p).filter(m=>!m.gk&&Math.abs(G0x-m.x)<24&&Math.abs(m.y-FW/2)<12).sort((a,c)=>Math.abs(G0x-a.x)-Math.abs(G0x-c.x))[0];
+    if(tgt&&(adv>.68||Math.random()<.45)){aiCross(p,tgt);p.ai=.25;return}}
+   else{if(pressed&&Math.random()<.5){const q=freeMate(p,(m)=>(m.x-p.x)*sg+(onW(m)?4:0));if(q){go(q,.3);return}}p.tx=p.x+sg*7;p.ty=p.y<FW/2?Math.min(p.y,FW*.12):Math.max(p.y,FW*.88);p.ai=.25;return}}
+  if(isWide(p)&&adv>.66&&Math.random()<.35){const box=mates(p).filter(m=>!m.gk&&inBox(m,tm));if(box.length){const q=box[Math.floor(Math.random()*box.length)];if(crossTo(p,q,.5)){M.ball.curl=(p.y<FW/2?1:-1)*sg*5;p.ai=.25;return}}}
+  if(plan.kind==='build'){if(pressed||Math.random()<.35){const q=freeMate(p,(m)=>(m.x-p.x)*sg*.8-hyp(m.x-p.x,m.y-p.y)*.15+(isWide(m)?3:0));if(q){go(q,0);if(plan.touches>5&&Math.random()<.5)plan.kind=pick(['wing','through','cut']);return}}}
+  return AW.apply(this,arguments)}}
+/* chi ha vinto palla (per riconoscere i contropiede) e cambio di possesso */
+{const U3=upd3;upd3=function(dt){const prev=M.ball&&M.ball.owner&&M.ball.owner.team;U3.apply(this,arguments);try{const o=M.ball.owner;if(o&&prev!=null&&o.team!==prev){M.lastWon=o.team;if(M.plan){M.plan[o.team].stale=true}}
+  if(!o&&M.plan&&M.sp==null){}if(M.sp&&M.plan){M.plan[0].stale=M.plan[1].stale=true}}catch(_){}}}
+
+/* attaccanti in area quando la palla è sulla fascia: primo palo, secondo palo, dischetto */
+{const AT=aiThink;aiThink=function(p,dt){AT.apply(this,arguments);try{const b=M.ball,o=b.owner;if(!o||o.team!==p.team||o===p||p.gk||M.sp||isC(p)||HUM(p.team)&&!window.BOT)return;const tm=p.team,sg=tm?-1:1,G0x=tm?0:FL,adv=(o.x-(tm?FL:0))*sg/FL;
+  if(Math.abs(o.y-FW/2)<FW*.2||adv<.5)return;const side=o.y<FW/2?-1:1,ms=mates(o).filter(m=>!m.gk&&m!==o&&(m.role==='att'||m.role==='wing'||m.role==='mid')).sort((a,c)=>(c.x-a.x)*sg),k=ms.indexOf(p);if(k<0||k>2)return;
+  const spots=[[G0x-sg*5.5,FW/2+side*3],[G0x-sg*6.5,FW/2-side*4],[G0x-sg*11,FW/2+side*.5]];p.tx=spots[k][0];p.ty=spots[k][1]}catch(_){}}}
+
+function aiCross(p,q){const b=M.ball,sg=p.team?-1:1;release(p);const tx=q.x+q.vx*.6+sg*1.5,ty=q.y+q.vy*.6,dx=tx-b.x,dy=ty-b.y,d=hyp(dx,dy)||1,v=clamp(15+d*.35,17,30),T=d/v,err=(1.25-Math.min(1.25,p.sht||1))*1.2;
+ b.vx=dx/d*v+gauss()*err;b.vy=dy/d*v+gauss()*err;b.vz=(1.7+GRAV*T*T/2)/T;b.passTo=q;b.dir=norm(dx,dy);b.at=0;b.curl=(p.y<FW/2?1:-1)*sg*5;p.fx=dx/d;p.fy=dy/d;b.last=p;b.kickBy=p;b.kt=tNow;SFX.kick(.5);(M.xc=M.xc||[0,0])[p.team]++}
+
 /* ---------------- ciclo ---------------- */
 let tNow=0,last=performance.now();
 function frame(now){const dt=Math.min(.033,(now-last)/1000);last=now;tNow+=dt;bub.t+=dt;big.t+=dt;pollPad();
