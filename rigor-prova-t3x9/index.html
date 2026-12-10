@@ -3,7 +3,7 @@
 <head><meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Igor Soccer Star</title>
+<title>Igor Soccer Stars</title>
 <style>
 html,body{margin:0;height:100%;background:#060818;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:"Trebuchet MS",system-ui,-apple-system,sans-serif;color:#fff}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -1773,8 +1773,8 @@ const I3D={
  rrect(w,h,r,seg){const P=[],q=(cx,cy,a0)=>{for(let i=0;i<=seg;i++){const a=a0+i/seg*Math.PI/2;P.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}};q(w/2-r,-h/2+r,-Math.PI/2);q(w/2-r,h/2-r,0);q(-w/2+r,h/2-r,Math.PI/2);q(-w/2+r,-h/2+r,Math.PI);return P},
  /* disegno: model(v) → mondo, camera (yaw, pitch), z-buffer, ombra proiettata a terra */
  buf:{},
- render(cv,F,model,cam){const W=cv.width,H=cv.height,SS=1.5,w=W*SS,h=H*SS,key=w+'x'+h;let B=I3D.buf[key];
-  if(!B){const oc=document.createElement('canvas');oc.width=w;oc.height=h;const sh=document.createElement('canvas');sh.width=W;sh.height=H;B=I3D.buf[key]={oc,ox:oc.getContext('2d'),id:new ImageData(w,h),z:new Float32Array(w*h),sh,sx:sh.getContext('2d')};B.u32=new Uint32Array(B.id.data.buffer)}
+ render(cv,F,model,cam){const W=cv.width,H=cv.height,SS=1.5,w=W*SS,h=H*SS,key=w+'x'+h;let B=cv._B&&cv._B.key===key?cv._B:null;/* un buffer per icona: Safari non deve mescolare le immagini */
+  if(!B){const oc=document.createElement('canvas');oc.width=w;oc.height=h;const sh=document.createElement('canvas');sh.width=W;sh.height=H;B=cv._B={key,oc,ox:oc.getContext('2d'),id:new ImageData(w,h),z:new Float32Array(w*h),sh,sx:sh.getContext('2d')};B.u32=new Uint32Array(B.id.data.buffer)}
   const{z,u32}=B;z.fill(-1e9);u32.fill(0);
   const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),sc=cam.scale*SS,cx=w/2,cY=h*cam.cy;
   const C=v=>{const X=v[0]*cy+v[2]*sy,Z=-v[0]*sy+v[2]*cy,Y=v[1];return[X,Y*cp-Z*sp,Y*sp+Z*cp]};
@@ -3851,67 +3851,142 @@ renderHome();
   S.querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>{CFG.mins=clamp((CFG.mins||4)+ +b.dataset.mm,1,15);cfgSave();renderOpt()})}}
 
 /* ============================================================
-   EXTRA 20 (10 dic): IGOR SOCCER STAR — lo sfondo dei menù diventa l'abisso stellato
-   di fabiomachiavelli.com: spazio quasi nero, polvere luminosa, nebulose,
-   i personaggi come costellazioni 3D che ruotano, ogni tanto passa un pallone cometa.
+   EXTRA 21 (10 dic sera): IGOR SOCCER STARS — sfondo rifatto
+   - i personaggi sono nebulose: nuvole di punti in 3D (volume vero, ricavato dalla
+     distanza dal bordo del disegno) che si addensano, girano e si dissolvono (WebGL)
+   - pallone moderno renderizzato in 3D (sfera illuminata, pannelli curvi), come
+     cometa con la scia trasparente verde stile logo
+   - logo: STARS con uno sciame di stelline sobrie e leggermente in rilievo
    ============================================================ */
-document.title='Igor Soccer Star';
+document.title='Igor Soccer Stars';
 document.head.insertAdjacentHTML('beforeend',`<style>
 #mbg{background:radial-gradient(ellipse 90% 70% at 50% 35%,#0a1330 0%,#060b1c 45%,#04070c 100%)!important}
 #mbg .lt,#mbg .beam,#mbg .stand,#mbg .ola,#mbg .pitch,#mbg .gh,#mbg .ballfly{display:none!important}
 #mbg .vig{background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(2,4,8,.7) 100%)}
-#space{position:absolute;inset:0;width:100%;height:100%}
-#mbg .sv{opacity:.07!important;color:#7fe3ef}
-.logo2{filter:drop-shadow(0 0 26px rgba(127,227,239,.22)) drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+#mbg canvas.sp{position:absolute;inset:0;width:100%;height:100%}
+#mbg .sv{opacity:.06!important;color:#7fe3ef}
+.logo2{filter:drop-shadow(0 0 26px rgba(127,227,239,.2)) drop-shadow(0 10px 18px rgba(0,0,0,.5))}
 </style>`);
-/* ---------- logo con STAR ---------- */
-{const add=`<g transform="translate(470 318)"><path d="M0-30 8.8-9.3 31-9.3 13-4 19.8 18 0 6 -19.8 18 -13-4 -31-9.3 -8.8-9.3Z" fill="#ffd84a" stroke="#071632" stroke-width="5" stroke-linejoin="round"/></g>
-<g font-family="Barlow Condensed,Inter,sans-serif" font-weight="900" font-style="italic" text-anchor="middle"><text x="330" y="352" font-size="64" letter-spacing="14" fill="#071632" stroke="#071632" stroke-width="11" stroke-linejoin="round">STAR</text><text x="330" y="352" font-size="64" letter-spacing="14" fill="#7fe3ef">STAR</text></g>`;
- const RH=renderHome;renderHome=function(){RH.apply(this,arguments);const l=document.querySelector('#sHome .logo2');if(l&&!l.dataset.star){l.dataset.star=1;l.setAttribute('viewBox','0 0 640 372');l.setAttribute('aria-label','Igor Soccer Star');l.insertAdjacentHTML('beforeend',add)}}}
+/* ============================================================
+   PALLONE 3D: sfera con pannelli curvi moderni, luce, riflesso e bordo
+   ============================================================ */
+function ballTex(x,y,z){// pannelli "a elica": torsione attorno all'asse y, poi l'asse dominante sceglie il pannello
+ const tw=1.15*y,c=Math.cos(tw),s=Math.sin(tw),qx=x*c-z*s,qz=x*s+z*c,qy=y;const ax=Math.abs(qx),ay=Math.abs(qy),az=Math.abs(qz);
+ let a1,a2,id;if(ax>=ay&&ax>=az){a1=ax;a2=Math.max(ay,az);id=0}else if(ay>=az){a1=ay;a2=Math.max(ax,az);id=1}else{a1=az;a2=Math.max(ax,ay);id=2}const d=a1-a2;
+ if(d<.028)return[24,38,78];// cucitura
+ if(d<.05)return[238,242,248];
+ if(d<.15&&id!==1)return id===0?[145,229,28]:[46,190,226];// fascia colorata
+ if(d<.17&&id!==1)return[20,40,90];
+ return[244,246,250]}
+function renderBall(ctx,S,R){const img=ctx.createImageData(S,S),D=img.data,r=S/2,L=[-.48,.62,.62],Ll=Math.hypot(...L);const lx=L[0]/Ll,ly=L[1]/Ll,lz=L[2]/Ll,hx=lx,hy=ly,hz=lz+1,hl=Math.hypot(hx,hy,hz);
+ for(let j=0;j<S;j++)for(let i=0;i<S;i++){const nx=(i+.5-r)/r,ny=-(j+.5-r)/r,q=nx*nx+ny*ny;if(q>1.02)continue;const nz=Math.sqrt(Math.max(0,1-q));
+  const bx=R[0]*nx+R[1]*ny+R[2]*nz,by=R[3]*nx+R[4]*ny+R[5]*nz,bz=R[6]*nx+R[7]*ny+R[8]*nz;const col=ballTex(bx,by,bz);
+  const dif=Math.max(0,nx*lx+ny*ly+nz*lz),spec=Math.pow(Math.max(0,(nx*hx+ny*hy+nz*hz)/hl),46)*.75,rim=Math.pow(1-nz,2.6),k=.24+.86*dif;
+  const o=(j*S+i)*4;D[o]=Math.min(255,col[0]*k+spec*255+rim*30);D[o+1]=Math.min(255,col[1]*k+spec*255+rim*70);D[o+2]=Math.min(255,col[2]*k+spec*255+rim*95);
+  D[o+3]=255*Math.max(0,Math.min(1,(1-Math.sqrt(q))*r*1.2))}
+ ctx.putImageData(img,0,0)}
+function rotM(ax,ay,az,a){const l=Math.hypot(ax,ay,az);ax/=l;ay/=l;az/=l;const c=Math.cos(a),s=Math.sin(a),t=1-c;
+ return[t*ax*ax+c,t*ax*ay-s*az,t*ax*az+s*ay,t*ax*ay+s*az,t*ay*ay+c,t*ay*az-s*ax,t*ax*az-s*ay,t*ay*az+s*ax,t*az*az+c]}
+const mulM=(A,B)=>[0,1,2].flatMap(i=>[0,1,2].map(j=>A[i*3]*B[j]+A[i*3+1]*B[3+j]+A[i*3+2]*B[6+j]));
+/* ---------- logo: pallone 3D, STARS e sciame di stelline ---------- */
+function starPath(n,ro,ri){let d='';for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,r=i%2?ri:ro;d+=(i?'L':'M')+(Math.cos(a)*r).toFixed(2)+' '+(Math.sin(a)*r).toFixed(2)}return d+'Z'}
+function bevelStar(col,lt,dk){// stella a 5 punte con le facce chiare e scure: un filo di rilievo
+ let s='';for(let i=0;i<10;i++){const a0=-Math.PI/2+i*Math.PI/5,a1=-Math.PI/2+(i+1)*Math.PI/5,r0=i%2?.42:1,r1=i%2?1:.42;
+  s+=`<path d="M0 0L${(Math.cos(a0)*r0).toFixed(3)} ${(Math.sin(a0)*r0).toFixed(3)}L${(Math.cos(a1)*r1).toFixed(3)} ${(Math.sin(a1)*r1).toFixed(3)}Z" fill="${i%2?dk:lt}"/>`}
+ return s+`<path d="${starPath(5,1,.42)}" fill="none" stroke="${dk}" stroke-width=".06" stroke-linejoin="round" opacity=".6"/>`}
+const SWCOL=[['#f3e3a8','#c9a24a'],['#c9f6ff','#4fb7d1'],['#d9f7a6','#79b91c'],['#ffffff','#9fb0cc'],['#e6d9ff','#8f78d6']];
+const SWARM=[];
+{const RH=renderHome;renderHome=function(){RH.apply(this,arguments);const l=document.querySelector('#sHome .logo2');if(!l||l.dataset.stars)return;l.dataset.stars=1;
+  l.setAttribute('viewBox','0 0 640 380');l.setAttribute('aria-label','Igor Soccer Stars');
+  // pallone 3D al posto di quello piatto
+  const bg=[...l.querySelectorAll('g')].find(g=>/translate\(560 92\)/.test(g.getAttribute('transform')||''));if(bg){const c=document.createElement('canvas');c.width=c.height=176;renderBall(c.getContext('2d'),176,mulM(rotM(1,0,0,.5),rotM(0,1,0,.7)));
+   bg.setAttribute('transform','translate(560 92)');bg.innerHTML=`<ellipse cx="4" cy="46" rx="34" ry="6" fill="#000" opacity=".25"/><image href="${c.toDataURL()}" x="-44" y="-44" width="88" height="88"/>`}
+  const NS='http://www.w3.org/2000/svg',defs=`<defs>${SWCOL.map((c,i)=>`<radialGradient id="spk${i}" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}" stop-opacity=".9"/></radialGradient>`).join('')}</defs>`;
+  l.insertAdjacentHTML('beforeend',`${defs}<g id="swB"></g><g font-family="Barlow Condensed,Inter,sans-serif" font-weight="900" font-style="italic" text-anchor="middle"><text x="322" y="356" font-size="62" letter-spacing="13" fill="#071632" stroke="#071632" stroke-width="11" stroke-linejoin="round">STARS</text><text x="322" y="356" font-size="62" letter-spacing="13" fill="#7fe3ef">STARS</text></g><g id="swF"></g>`);
+  SWARM.length=0;const B=l.querySelector('#swB'),F=l.querySelector('#swF');
+  for(let i=0;i<18;i++){const g=document.createElementNS(NS,'g'),cI=i%SWCOL.length,five=i%3!==2;g.innerHTML=five?bevelStar(SWCOL[cI][0],SWCOL[cI][0],SWCOL[cI][1]):`<path d="M0-1C.1-.1 .1-.1 1 0C.1.1 .1.1 0 1C-.1.1-.1.1-1 0C-.1-.1-.1-.1 0-1Z" fill="url(#spk${cI})"/>`;
+   F.appendChild(g);SWARM.push({g,a:i/18*6.283+Math.random()*.3,sp:.18+Math.random()*.16,s:(five?9:11)+Math.random()*8,ry:22+Math.random()*16,rx:150+Math.random()*70,ph:Math.random()*6.28,yo:(Math.random()-.5)*14,front:true,B,F})}}}
 renderHome();
-/* ---------- costellazioni dai disegni originali ---------- */
-const STAR={pts:[],cons:[],stars:[],ball:null,nextBall:3,t:0,last:0,ready:false};
-function conFrom(src,n){return new Promise(res=>{const im=new Image();im.onload=()=>{const S=72,c=document.createElement('canvas'),k=S/Math.max(im.width,im.height);c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-  const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height).data,A=(i,j)=>i<0||j<0||i>=c.width||j>=c.height?0:d[(j*c.width+i)*4+3]>110;
-  const edge=[],fill=[];for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++){if(!A(i,j))continue;(A(i-1,j)&&A(i+1,j)&&A(i,j-1)&&A(i,j+1)?fill:edge).push([i,j])}
-  const pickN=(arr,m)=>{const o=[];const st=Math.max(1,arr.length/m);for(let q=0;q<arr.length&&o.length<m;q+=st)o.push(arr[Math.floor(q)]);return o};
-  const E=pickN(edge,Math.round(n*.8)),F=pickN(fill.sort(()=>Math.random()-.5),Math.round(n*.2)),cx=c.width/2,cy=c.height/2,R=Math.max(cx,cy);
-  const P=E.map(p=>({x:(p[0]-cx)/R,y:(p[1]-cy)/R,e:1})).concat(F.map(p=>({x:(p[0]-cx)/R,y:(p[1]-cy)/R,e:0})));
-  for(const p of P){const r=Math.min(1,Math.hypot(p.x,p.y));p.z=(p.e?.08:.32)*(1-r*r)*(Math.random()<.5?-1:1)+(Math.random()-.5)*.05;p.tw=Math.random()*6.28;p.b=p.e?1:.55+Math.random()*.3}
-  // linee: ogni punto del contorno al vicino più prossimo sul contorno (la "figura" della costellazione)
-  const L=[];const ed=P.filter(p=>p.e);for(const p of ed){let b=null,bd=1e9,b2=null,bd2=1e9;for(const q of ed){if(q===p)continue;const dd=(p.x-q.x)**2+(p.y-q.y)**2;if(dd<bd){b2=b;bd2=bd;b=q;bd=dd}else if(dd<bd2){b2=q;bd2=dd}}if(b&&bd<.04)L.push([p,b]);if(b2&&bd2<.04)L.push([p,b2])}
-  res({P,L})};im.onerror=()=>res(null);im.src=src})}
-async function starInit(){if(STAR.init)return;const ig0=igorImg();if(!ig0&&(STAR.tries=(STAR.tries||0)+1)<150)return;STAR.init=true;
- const ig=ig0,list=[['dingo',.87,.27,.21],['carla',.08,.73,.22],['pugcini',.92,.74,.2],['sofia',.3,.13,.11],['poulanger',.7,.12,.11],['rockmole',.5,.95,.1]];
- if(ig)list.unshift(['igor',.12,.27,.21]);
- for(const[k,x,y,s]of list){const src=k==='igor'?ig:CHIMG[k];if(!src)continue;const C=await conFrom(src,k==='igor'?190:230);if(!C)continue;
-  STAR.cons.push(Object.assign(C,{k,x,y,s,a:Math.random()*6.28,sp:(.12+Math.random()*.1)*(Math.random()<.5?-1:1),tilt:(Math.random()-.5)*.35,ph:Math.random()*6.28,col:k==='igor'?[170,240,80]:[127,227,239]}))}
- for(let i=0;i<520;i++)STAR.stars.push({x:(Math.random()-.5)*2.4,y:(Math.random()-.5)*1.6,z:Math.random(),s:Math.random()});STAR.ready=true}
-const BALLIMG=(()=>{const im=new Image();im.src='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100">${SVGX.ball.replace(/<\/?svg[^>]*>/g,'')}</svg>`);return im})();
-function starFrame(now){requestAnimationFrame(starFrame);const m=$('mbg');if(!m||!document.body.classList.contains('mbgOn'))return;let cv=$('space');if(!cv){m.insertAdjacentHTML('afterbegin','<canvas id="space"></canvas>');cv=$('space')}
- if(!STAR.ready){starInit();return}const dt=Math.min(.05,(now-(STAR.last||now))/1000);STAR.last=now;STAR.t+=dt;const T=STAR.t;
- const dpr=Math.min(devicePixelRatio||1,1.5),W2=innerWidth,H2=innerHeight;if(cv.width!==Math.round(W2*dpr)||cv.height!==Math.round(H2*dpr)){cv.width=Math.round(W2*dpr);cv.height=Math.round(H2*dpr)}
- const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W2,H2);const U=Math.min(W2,H2),red=matchMedia('(prefers-reduced-motion:reduce)').matches;
- // nebulose
- const neb=(cx,cy,r,c)=>{const gr=x.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(cx-r,cy-r,r*2,r*2)};
- x.globalCompositeOperation='lighter';neb(W2*.22,H2*.35,U*.7,'rgba(60,110,200,.10)');neb(W2*.8,H2*.6,U*.6,'rgba(127,227,239,.07)');neb(W2*.55,H2*.85,U*.5,'rgba(145,229,28,.035)');neb(W2*(.5+.1*Math.sin(T*.05)),H2*.15,U*.45,'rgba(167,139,255,.06)');
- // polvere che viene incontro
- for(const s of STAR.stars){if(!red){s.z-=dt*.025;if(s.z<=.02){s.z=1;s.x=(Math.random()-.5)*2.4;s.y=(Math.random()-.5)*1.6}}const k=.35/s.z,px=W2/2+s.x*U*k,py=H2/2+s.y*U*k;if(px<0||px>W2||py<0||py>H2)continue;
-  const a=Math.min(1,(1-s.z)*1.3)*(.45+.55*Math.sin(T*2+s.s*30)**2);x.fillStyle=`rgba(219,231,234,${a*.8})`;const r=(1-s.z)*1.6+.3;x.fillRect(px-r/2,py-r/2,r,r)}
- // costellazioni che ruotano in 3D
- for(const C of STAR.cons){const ang=red?0:Math.sin(T*Math.abs(C.sp)*1.6+C.ph)*.85;const ca=Math.cos(ang),sa=Math.sin(ang),ct=Math.cos(C.tilt),st=Math.sin(C.tilt),R=U*C.s,cx=W2*C.x,cy=H2*C.y+Math.sin(T*.3+C.ph)*U*.012,f=2.6;
-  const pr=p=>{let X=p.x*ca+p.z*sa,Z=-p.x*sa+p.z*ca,Y=p.y*ct-Z*st;Z=p.y*st+Z*ct;const s=f/(f+Z);return{X:cx+X*R*s,Y:cy+Y*R*s,s}};
-  for(const p of C.P)p._=pr(p);const[r,g2,b]=C.col;x.beginPath();for(const[p,q]of C.L){x.moveTo(p._.X,p._.Y);x.lineTo(q._.X,q._.Y)}x.lineWidth=4;x.strokeStyle=`rgba(${r},${g2},${b},.07)`;x.stroke();x.lineWidth=1.2;x.strokeStyle=`rgba(${r},${g2},${b},.42)`;x.stroke();
-  for(const p of C.P){const tw=.6+.4*Math.sin(T*1.6+p.tw),a=p.b*tw*(.75+.4*(p._.s-.8)),rad=(p.e?1.3:1)*p._.s*(U>700?1.25:1);x.fillStyle=`rgba(${r},${g2},${b},${Math.min(1,a)})`;x.beginPath();x.arc(p._.X,p._.Y,rad,0,6.283);x.fill();
-   if(p.e&&tw>.93){x.fillStyle=`rgba(255,255,255,${(tw-.93)*9})`;x.beginPath();x.arc(p._.X,p._.Y,rad*2.2,0,6.283);x.fill()}}}
- // pallone cometa
- STAR.nextBall-=dt;if(!STAR.ball&&STAR.nextBall<=0&&!red){const fromL=Math.random()<.5,y0=H2*(.15+Math.random()*.5);STAR.ball={x:fromL?-60:W2+60,y:y0,vx:(fromL?1:-1)*U*(.45+Math.random()*.25),vy:U*(Math.random()-.3)*.18,r:U*(.022+Math.random()*.015),rot:0,tr:[]}}
- const B=STAR.ball;if(B){B.x+=B.vx*dt;B.y+=B.vy*dt;B.rot+=dt*Math.sign(B.vx)*5;B.tr.push({x:B.x,y:B.y});if(B.tr.length>34)B.tr.shift();
-  for(let i=0;i<B.tr.length;i++){const q=B.tr[i],u=i/B.tr.length;x.fillStyle=`rgba(127,227,239,${u*.35})`;x.beginPath();x.arc(q.x,q.y,B.r*u*.9,0,6.283);x.fill()}
-  x.globalCompositeOperation='source-over';x.save();x.translate(B.x,B.y);x.rotate(B.rot);if(BALLIMG.complete)x.drawImage(BALLIMG,-B.r,-B.r,B.r*2,B.r*2);x.restore();
-  if(B.x<-120||B.x>W2+120){STAR.ball=null;STAR.nextBall=7+Math.random()*8}}
- x.globalCompositeOperation='source-over'}
-requestAnimationFrame(starFrame);
+function swarmTick(T){if(!SWARM.length||!document.body.classList.contains('mbgOn'))return;for(const s of SWARM){const a=s.a+T*s.sp,sn=Math.sin(a),x=322+Math.cos(a)*s.rx,y=338+s.yo+sn*s.ry,dep=(sn+1)/2,sc=s.s*(.55+.55*dep)*(.85+.15*Math.sin(T*3+s.ph)),rot=(T*20*s.sp+s.ph*57)%360;
+  s.g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${sc.toFixed(2)})`);s.g.setAttribute('opacity',(.35+.65*dep).toFixed(2));
+  const fr=sn>0;if(fr!==s.front){s.front=fr;(fr?s.F:s.B).appendChild(s.g)}}}
+/* ============================================================
+   NEBULOSE DEI PERSONAGGI (WebGL, nuvole di punti)
+   ============================================================ */
+const NEB={figs:[],gl:null,ok:false,T:0,last:0,ball:null,nextBall:2.5};
+function cloudFrom(src,N){return new Promise(res=>{const im=new Image();im.onload=()=>{const S=150,k=S/Math.max(im.width,im.height),w=Math.max(2,Math.round(im.width*k)),h=Math.max(2,Math.round(im.height*k)),c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d');x.drawImage(im,0,0,w,h);const D=x.getImageData(0,0,w,h).data,A=new Uint8Array(w*h);for(let i=0;i<w*h;i++)A[i]=D[i*4+3]>110?1:0;
+  // distanza dal bordo (chamfer a due passate): dà lo spessore, quindi il volume
+  const dist=new Float32Array(w*h);for(let i=0;i<w*h;i++)dist[i]=A[i]?1e4:0;const at=(i,j)=>i<0||j<0||i>=w||j>=h?0:dist[j*w+i];
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=j*w+i;if(!A[p])continue;dist[p]=Math.min(dist[p],at(i-1,j)+1,at(i,j-1)+1,at(i-1,j-1)+1.414,at(i+1,j-1)+1.414)}
+  for(let j=h-1;j>=0;j--)for(let i=w-1;i>=0;i--){const p=j*w+i;if(!A[p])continue;dist[p]=Math.min(dist[p],at(i+1,j)+1,at(i,j+1)+1,at(i+1,j+1)+1.414,at(i-1,j+1)+1.414)}
+  let dm=1;for(let i=0;i<w*h;i++)if(dist[i]>dm&&dist[i]<1e4)dm=dist[i];const R=Math.max(w,h)/2,ids=[];for(let i=0;i<w*h;i++)if(A[i])ids.push(i);if(!ids.length){res(null);return}
+  const pos=new Float32Array(N*3),cl=new Float32Array(N*3),col=new Float32Array(N*3),rn=new Float32Array(N);
+  for(let n=0;n<N;n++){const p=ids[Math.floor(Math.random()*ids.length)],i=p%w,j=Math.floor(p/w),jx=Math.random()-.5,jy=Math.random()-.5,th=Math.sqrt(dist[p]/dm);
+   const edge=dist[p]<2.5,shell=Math.random()<.55;const zz=(shell?(Math.random()<.5?-1:1)*(.85+.15*Math.random()):(Math.random()*2-1))*th*.34;
+   pos[n*3]=(i+jx-w/2)/R;pos[n*3+1]=-(j+jy-h/2)/R;pos[n*3+2]=edge?zz*.4:zz;
+   const u=Math.random()*6.283,v=Math.acos(Math.random()*2-1),rr=1.1+Math.random()*.9;cl[n*3]=Math.sin(v)*Math.cos(u)*rr*1.3;cl[n*3+1]=Math.cos(v)*rr;cl[n*3+2]=Math.sin(v)*Math.sin(u)*rr;
+   const o=p*4;let r=D[o]/255,g=D[o+1]/255,b=D[o+2]/255;const lum=.3*r+.59*g+.11*b;if(lum<.18){r=.2;g=.35;b=.55}// i contorni neri diventano blu profondo
+   col[n*3]=Math.min(1,r*.72+.12);col[n*3+1]=Math.min(1,g*.72+.2);col[n*3+2]=Math.min(1,b*.72+.28);rn[n]=Math.random()}
+  res({pos,cl,col,rn,N})};im.onerror=()=>res(null);im.src=src})}
+const VS=`attribute vec3 aS;attribute vec3 aC;attribute vec3 aCol;attribute float aR;
+uniform float uT,uM,uRot,uTilt,uScale,uPx;uniform vec2 uCen,uK;varying vec3 vCol;varying float vA;
+void main(){float m=clamp(uM*1.7-aR*.7,0.,1.);m=m*m*(3.-2.*m);
+ vec3 c=aC+.22*vec3(sin(uT*.31+aR*21.),cos(uT*.23+aR*13.),sin(uT*.27+aR*7.));
+ vec3 s=aS+.012*vec3(sin(uT*1.7+aR*40.),cos(uT*1.3+aR*31.),0.);
+ vec3 p=mix(c,s,m);float cr=cos(uRot),sr=sin(uRot);p=vec3(p.x*cr+p.z*sr,p.y,-p.x*sr+p.z*cr);float ct=cos(uTilt),st=sin(uTilt);p=vec3(p.x,p.y*ct-p.z*st,p.y*st+p.z*ct);
+ float f=3.4/(3.4+p.z);gl_Position=vec4(uCen+p.xy*uScale*f*uK,0.,1.);
+ float tw=.75+.25*sin(uT*2.1+aR*50.);gl_PointSize=uPx*f*(.6+.9*fract(aR*7.31))*mix(2.2,1.,m);
+ vCol=aCol;vA=mix(.16,.95,m)*tw*clamp(1.-p.z*.45,.45,1.25);}`;
+const FS=`precision mediump float;varying vec3 vCol;varying float vA;void main(){vec2 d=gl_PointCoord-.5;float r=length(d)*2.;float a=exp(-r*r*3.2)*(1.-smoothstep(.85,1.,r));gl_FragColor=vec4(vCol*a*vA,a*vA);}`;
+function nebGL(cv){const gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});if(!gl)return null;
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);
+ if(!gl.getProgramParameter(P,gl.LINK_STATUS))return null;gl.useProgram(P);const L={};for(const a of['aS','aC','aCol','aR'])L[a]=gl.getAttribLocation(P,a);for(const u of['uT','uM','uRot','uTilt','uScale','uPx','uCen','uK'])L[u]=gl.getUniformLocation(P,u);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);return{gl,P,L}}
+async function nebInit(){if(NEB.init)return;const ig=igorImg();if(!ig&&(NEB.tries=(NEB.tries||0)+1)<150)return;NEB.init=true;
+ const small=Math.min(innerWidth,innerHeight)<560,N=small?1600:2600;
+ const list=[['igor',.15,.3,.2,'#91E51C'],['dingo',.86,.3,.2],['carla',.1,.76,.2],['pugcini',.9,.75,.19],['sofia',.33,.12,.12],['poulanger',.68,.13,.12],['rockmole',.5,.93,.11]];
+ let off=0;for(const[k,x,y,s]of list){const src=k==='igor'?ig:CHIMG[k];if(!src)continue;const C=await cloudFrom(src,s<.15?Math.round(N*.55):N);if(!C)continue;
+  const f=Object.assign(C,{k,x,y,s,off:off,rot0:Math.random()*6.28,sp:(.22+Math.random()*.12)*(Math.random()<.5?-1:1)});off+=26/list.length*1.7;NEB.figs.push(f)}
+ NEB.ok=true}
+function nebUpload(G){const gl=G.gl;for(const f of NEB.figs){if(f.buf)continue;f.buf={};for(const[a,arr,n]of[['aS',f.pos,3],['aC',f.cl,3],['aCol',f.col,3],['aR',f.rn,1]]){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW);f.buf[a]=[b,n]}}}
+function figMix(f,T){const P=28,u=(((T+f.off)%P)+P)%P/P;if(u<.16)return u/.16;if(u<.66)return 1;if(u<.86)return 1-(u-.66)/.2;return 0}
+/* ---------- disegno di tutti gli strati ---------- */
+function spaceFrame(now){requestAnimationFrame(spaceFrame);const m=$('mbg');if(!m||!document.body.classList.contains('mbgOn'))return;
+ if(!$('spBG')){m.insertAdjacentHTML('afterbegin','<canvas class="sp" id="spBG"></canvas><canvas class="sp" id="spGL"></canvas><canvas class="sp" id="spFG"></canvas>');const old=$('space');if(old)old.remove()}
+ const dt=Math.min(.05,(now-(NEB.last||now))/1000);NEB.last=now;NEB.T+=dt;const T=NEB.T,red=matchMedia('(prefers-reduced-motion:reduce)').matches;swarmTick(T);
+ const dpr=Math.min(devicePixelRatio||1,1.5),W2=innerWidth,H2=innerHeight,U=Math.min(W2,H2);
+ for(const id of['spBG','spGL','spFG']){const c=$(id);if(c.width!==Math.round(W2*dpr)||c.height!==Math.round(H2*dpr)){c.width=Math.round(W2*dpr);c.height=Math.round(H2*dpr)}}
+ // fondo: nebulose leggere e polvere che viene incontro
+ const b=$('spBG').getContext('2d');b.setTransform(dpr,0,0,dpr,0,0);b.clearRect(0,0,W2,H2);b.globalCompositeOperation='lighter';
+ const neb=(cx,cy,r,c)=>{const gr=b.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');b.fillStyle=gr;b.fillRect(cx-r,cy-r,r*2,r*2)};
+ neb(W2*.22,H2*.35,U*.75,'rgba(60,110,200,.09)');neb(W2*.8,H2*.62,U*.6,'rgba(127,227,239,.06)');neb(W2*.55,H2*.88,U*.5,'rgba(145,229,28,.03)');neb(W2*(.5+.1*Math.sin(T*.05)),H2*.12,U*.5,'rgba(167,139,255,.05)');
+ if(!NEB.dust){NEB.dust=[];for(let i=0;i<420;i++)NEB.dust.push({x:(Math.random()-.5)*2.4,y:(Math.random()-.5)*1.6,z:Math.random(),s:Math.random()})}
+ for(const s of NEB.dust){if(!red){s.z-=dt*.02;if(s.z<=.02){s.z=1;s.x=(Math.random()-.5)*2.4;s.y=(Math.random()-.5)*1.6}}const k=.35/s.z,px=W2/2+s.x*U*k,py=H2/2+s.y*U*k;if(px<0||px>W2||py<0||py>H2)continue;
+  const a=Math.min(1,(1-s.z)*1.3)*(.4+.6*Math.sin(T*2+s.s*30)**2),r=(1-s.z)*1.5+.3;b.fillStyle=`rgba(219,231,234,${a*.7})`;b.fillRect(px-r/2,py-r/2,r,r)}
+ // nebulose dei personaggi
+ if(!NEB.ok)nebInit();const cg=$('spGL');if(!NEB.G&&NEB.G!==false)NEB.G=nebGL(cg)||false;
+ if(NEB.G&&NEB.ok){const{gl,L}=NEB.G;nebUpload(NEB.G);gl.viewport(0,0,cg.width,cg.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform1f(L.uT,T);gl.uniform2f(L.uK,U/W2,U/H2);
+  for(const f of NEB.figs){for(const a of['aS','aC','aCol','aR']){const[bf,n]=f.buf[a];if(L[a]<0)continue;gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.enableVertexAttribArray(L[a]);gl.vertexAttribPointer(L[a],n,gl.FLOAT,false,0,0)}
+   gl.uniform1f(L.uM,red?1:figMix(f,T));gl.uniform1f(L.uRot,red?0:f.rot0+T*f.sp);gl.uniform1f(L.uTilt,.12*Math.sin(T*.2+f.off));gl.uniform1f(L.uScale,f.s*2);
+   gl.uniform1f(L.uPx,Math.max(1.6,U*.0055*dpr*(f.s>.15?1:.85)));gl.uniform2f(L.uCen,f.x*2-1,1-f.y*2);gl.drawArrays(gl.POINTS,0,f.N)}}
+ // pallone cometa 3D con la scia trasparente come nel logo
+ const x=$('spFG').getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W2,H2);
+ NEB.nextBall-=dt;if(!NEB.ball&&NEB.nextBall<=0&&!red){const fromL=Math.random()<.5,y0=H2*(.12+Math.random()*.45);
+  NEB.ball={x:fromL?-80:W2+80,y:y0,vx:(fromL?1:-1)*U*(.42+Math.random()*.2),vy:U*(Math.random()*.16-.04),g:U*.05,R0:U*(.026+Math.random()*.012),t:0,ang:0,ax:[.4+Math.random()*.4,1,.3],tr:[],cv:document.createElement('canvas')}}
+ const B=NEB.ball;if(B){B.t+=dt;B.vy+=B.g*dt;B.x+=B.vx*dt;B.y+=B.vy*dt;const r=B.R0*(.7+.6*Math.min(1,B.t/2.4));B.ang+=dt*(hyp(B.vx,B.vy)/r)*.5;B.tr.push({x:B.x,y:B.y,r});if(B.tr.length>40)B.tr.shift();
+  const tr=B.tr,n=tr.length;if(n>3){const side=k=>{const out=[];for(let i=0;i<n;i++){const p=tr[i],q=tr[Math.min(n-1,i+1)],o=tr[Math.max(0,i-1)];let dx=q.x-o.x,dy=q.y-o.y;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const w=p.r*k*Math.pow(i/(n-1),1.4);out.push([p.x-dy*w,p.y+dx*w,p.x+dy*w,p.y-dx*w])}return out};
+   for(const[k,c0,c1]of[[1.05,'rgba(145,229,28,0)','rgba(145,229,28,.32)'],[.5,'rgba(196,245,90,0)','rgba(214,255,140,.45)'],[.18,'rgba(127,227,239,0)','rgba(220,250,255,.55)']]){const S=side(k);const gr=x.createLinearGradient(tr[0].x,tr[0].y,tr[n-1].x,tr[n-1].y);gr.addColorStop(0,c0);gr.addColorStop(1,c1);
+    x.fillStyle=gr;x.beginPath();x.moveTo(S[0][0],S[0][1]);for(const s of S)x.lineTo(s[0],s[1]);for(let i=n-1;i>=0;i--)x.lineTo(S[i][2],S[i][3]);x.closePath();x.fill()}}
+  const sz=Math.max(24,Math.round(r*2*dpr));if(B.cv.width!==sz){B.cv.width=B.cv.height=sz}renderBall(B.cv.getContext('2d'),sz,rotM(B.ax[0],B.ax[1],B.ax[2],B.ang));
+  x.save();x.globalAlpha=.35;const gl2=x.createRadialGradient(B.x,B.y,r*.8,B.x,B.y,r*2.2);gl2.addColorStop(0,'rgba(170,240,120,.5)');gl2.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gl2;x.fillRect(B.x-r*2.2,B.y-r*2.2,r*4.4,r*4.4);x.restore();
+  x.drawImage(B.cv,B.x-r,B.y-r,r*2,r*2);if(B.x<-160||B.x>W2+160||B.y>H2+120){NEB.ball=null;NEB.nextBall=6+Math.random()*7}}}
+requestAnimationFrame(spaceFrame);
+
+{const RH=renderHome;renderHome=function(){RH.apply(this,arguments);const sv=document.querySelector('#sHome .mc.mot svg');if(!sv||sv.dataset.b3)return;sv.dataset.b3=1;const c=document.createElement('canvas');c.width=c.height=96;renderBall(c.getContext('2d'),96,mulM(rotM(1,0,0,.4),rotM(0,1,0,1.1)));
+ sv.querySelectorAll('circle[cx="104"],path[d^="M104"]').forEach(e=>e.remove());sv.insertAdjacentHTML('beforeend',`<image href="${c.toDataURL()}" x="92" y="10" width="24" height="24"/>`)}}
+renderHome();
 
 /* ---------------- ciclo ---------------- */
 let tNow=0,last=performance.now();
