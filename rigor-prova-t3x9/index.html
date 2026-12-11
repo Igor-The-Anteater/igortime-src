@@ -520,7 +520,7 @@ function setP(p,x,y){Object.assign(p,{x,y,vx:0,vy:0,cd:0,safe:0,st:0,state:'run'
 function kickoff(kt){const b=M.ball={x:FL/2,y:FW/2,z:0,vx:0,vy:0,vz:0,owner:null,rot:0,last:null,passTo:null,at:0,curl:0,kickBy:null,dir:null,kt:0,trail:[]};
  const FF=tm=>formOf(tm).map((s,i)=>s.r==='gk'?[1.5,FW/2]:[Math.min(s.x*FL*.85,FL/2-2.5),s.y*FW]),F=NP===11?null:[[FL*.44,FW*.578],[FL*.36,FW*.22],[FL*.36,FW*.78],[FL*.22,FW/2],[1.5,FW/2]];
  for(const p of M.pl){let[f0,f1]=NP===11?FF(p.team)[p.i]:F[p.i];if(p.i===0&&p.team===kt){f0=FL/2-1.3;f1=FW/2}setP(p,p.team?FL-f0:f0,p.team?FW-f1:f1)}
- const tk=M.pl.find(p=>p.team===kt&&p.i===0);b.owner=tk;tk.safe=1.5;b.last=tk;
+ const tk=M.pl.find(p=>p.team===kt&&p.i===0)||M.pl.find(p=>p.team===kt&&!p.gk)||M.pl.find(p=>p.team===kt);b.owner=tk;tk.safe=1.5;b.last=tk;
  M.pause=TRAIN?.4:1.3;M.C=[M.pl.find(p=>p.team===0&&p.i===0),M.p2?M.pl.find(p=>p.team===1&&p.i===0):null];M.F=[null,null];M.sp=null;M.offs=null;if(!TRAIN&&!M.intro){bigText(t('kick'),'#ffffff');SFX.whistle(1)}}
 /* input */
 let SPRINT=false;
@@ -2185,7 +2185,7 @@ function weekMine(playedIds){const f=CAR.train||'bal';let wages=0;
 function carAfterMatch(forfeit){if(!CAR||!M.car)return;const ev=M.car.ev||{k:'league'};let[a,b]=forfeit?[0,3]:M.score;const lines=[],res=a>b?'W':a<b?'L':'D';const playedIds=new Set(M.car.home.map(p=>p.id));
  if(ev.k==='league'){const fx=ev.fx,div=CAR.teams[CAR.club].div,home=fx[0]===CAR.club;record(div,fx[0],fx[1],home?a:b,home?b:a);
   playerEffects(lines,res,playedIds,true);weekMine(playedIds);
-  {const k={A:1,B:.6,C:.35}[div];CAR.money+=Math.round((res==='W'?40:res==='D'?15:5)*k)}{const okPos=sorted(div).indexOf(CAR.club)+1<=CAR.obj.pos;CAR.trust=clamp(CAR.trust+(res==='W'?6:res==='D'?2:okPos?-2:-4)*(CAR.obj.k==='title'?1.2:1),0,100)}
+  {const k={A:1,B:.6,C:.35}[div];CAR.money+=Math.round((res==='W'?40:res==='D'?15:5)*k*FK())}{const okPos=sorted(div).indexOf(CAR.club)+1<=CAR.obj.pos;CAR.trust=clamp(CAR.trust+(res==='W'?6:res==='D'?2:okPos?-2:-4)*(CAR.obj.k==='title'?1.2:1),0,100)}
   for(const d of DIVS)for(const[h,w]of CAR.fix[d][CAR.round]){if(h===CAR.club||w===CAR.club)continue;const[x,y]=simMatch(h,w);record(d,h,w,x,y)}weekOthers();
   const opp=CAR.teams[home?fx[1]:fx[0]];CAR.results.unshift({r:L2('G','R')+(CAR.round+1),opp:opp.name,gf:a,ga:b,res});
   news((res==='W'?'✅ ':res==='D'?'➖ ':'❌ ')+L2(`Giornata ${CAR.round+1}: ${a}-${b} contro ${opp.name}`,`Round ${CAR.round+1}: ${a}-${b} vs ${opp.name}`)+(forfeit?L2(' (abbandonata)',' (abandoned)'):''));
@@ -2195,7 +2195,7 @@ function carAfterMatch(forfeit){if(!CAR||!M.car)return;const ev=M.car.ev||{k:'le
  else if(ev.k==='cup'){const t=ev.tie,mineFirst=t[0]===CAR.club,opp=CAR.teams[mineFirst?t[1]:t[0]];playerEffects(lines,res,playedIds,true);
   let win=a>b;if(a===b){const s0=teamStr(CAR.club),s1=teamStr(opp.id);win=RNG()<s0/(s0+s1)*(EZ()?1.15:1);lines.push(L2('Ai rigori: ','On penalties: ')+(win?L2('passiamo noi!','we go through!'):L2('passano loro.','they go through.')))}
   const C=CAR.cup;C.next.push(win?CAR.club:opp.id);CAR.results.unshift({r:L2('Coppa','Cup'),opp:opp.name,gf:a,ga:b,res});
-  news((win?'🏆 ':'👋 ')+L2(`Coppa (${CUPR()[C.stage]}): ${a}-${b} contro ${opp.name}`,`Cup (${CUPR()[C.stage]}): ${a}-${b} vs ${opp.name}`));CAR.money+=win?60*(C.stage+1):0;if(!win)C.out=true;cupAdvance()}
+  news((win?'🏆 ':'👋 ')+L2(`Coppa (${CUPR()[C.stage]}): ${a}-${b} contro ${opp.name}`,`Cup (${CUPR()[C.stage]}): ${a}-${b} vs ${opp.name}`));CAR.money+=win?Math.round(60*(C.stage+1)*FK()):0;if(!win)C.out=true;cupAdvance()}
  else if(ev.k==='nt'){const[x,y]=ev.g[0]===CAR.coach.natTeam?[a,b]:[b,a];ntRecord(ev.g[0],ev.g[1],x,y);playerEffects(lines,res,playedIds,false);
   const opp=ev.g[0]===CAR.coach.natTeam?ev.g[1]:ev.g[0];CAR.results.unshift({r:'🎽',opp:natName(opp),gf:a,ga:b,res});news('🎽 '+L2(`Nazionale: ${a}-${b} contro ${natName(opp)}`,`National team: ${a}-${b} vs ${natName(opp)}`));
   CAR.coach.rep=clamp(CAR.coach.rep+(res==='W'?.02:res==='L'?-.01:0),0,1);CAR.nt.day++}
@@ -2203,7 +2203,7 @@ function carAfterMatch(forfeit){if(!CAR||!M.car)return;const ev=M.car.ev||{k:'le
  const fired=ev.k==='league'&&CAR.trust<10&&CAR.round>=6&&CAR.round<14;
  carSave();showResult(a,b,res,lines,fired,ev)}
 function seasonEnd(){const L=CAR.leagues[CAR.nat],my=CAR.teams[CAR.club],div=my.div,pos=sorted(div).indexOf(CAR.club)+1,met=pos<=CAR.obj.pos;const out=[];
- const prize={A:[600,400,300,220,160,120,90,70],B:[260,180,130,100,80,60,45,35],C:[120,90,70,55,45,35,28,22]}[div][pos-1];CAR.money+=prize;
+ const prize={A:[600,400,300,220,160,120,90,70],B:[260,180,130,100,80,60,45,35],C:[120,90,70,55,45,35,28,22]}[div][pos-1];CAR.money+=Math.round(prize*FK());
  out.push(L2(`Sei arrivato ${pos}° in ${divName(div)}: premio ${money(prize)}.`,`You finished ${pos}th in ${divName(div)}: prize ${money(prize)}.`));
  if(pos===1){out.push('🏆 '+L2(`Campioni di ${divName(div)}!`,`${divName(div)} champions!`));CAR.coach.trophies.push(L2(`${divName(div)} ${natOf(CAR.nat).it} ${CAR.season}`,`${divName(div)} ${natShort(CAR.nat)} ${CAR.season}`))}
  // promozioni e retrocessioni A↔B, B↔C
@@ -2399,7 +2399,7 @@ function offersScreen(fired){const offers=makeOffers(),W=$('carW');carSave();
  ${fired?'':`<button data-o="stay">🏠 ${L2('Resto qui','I stay')}<br><span class="muted">${CAR.teams[CAR.club].name}</span></button>`}</div></div>`;
  W.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const k=b.dataset.o;if(k==='stay'){newSeason();return}const o=offers[+k];
   if(o.k==='nat'){CAR.coach.natTeam=o.nat;genNation(o.nat);news('🎽 '+L2(`Sei il nuovo CT di ${natName(o.nat)}!`,`You are the new ${natName(o.nat)} coach!`));b.disabled=true;b.style.opacity=.5;b.classList.add('sel');carSave();return}
-  CAR.club=o.id;CAR.nat=CAR.teams[o.id].nat;CAR.trust=55;CAR.money=Math.max(CAR.money*.3,100+CAR.teams[o.id].rep*350);news('🤝 '+L2(`Nuova panchina: ${CAR.teams[o.id].name}`,`New job: ${CAR.teams[o.id].name}`));newSeason()})}
+  CAR.club=o.id;CAR.nat=CAR.teams[o.id].nat;CAR.trust=55;CAR.money=Math.max(CAR.money*.3,(100+CAR.teams[o.id].rep*350)*FK());news('🤝 '+L2(`Nuova panchina: ${CAR.teams[o.id].name}`,`New job: ${CAR.teams[o.id].name}`));newSeason()})}
 function firedScreen(msg,seasonDone){CAR.coach.rep=clamp(CAR.coach.rep-.06,.05,1);news('📉 '+msg);const W=$('carW');W.innerHTML=`<div class="box"><div class="big">📉 ${msg}</div><p class="muted">${L2('Succede ai migliori. Qualcuno ti chiamerà.','It happens to the best. Someone will call.')}</p><button class="btn" id="cGo">${L2('Vediamo le offerte','See the offers')} →</button></div>`;
  $('cGo').onclick=()=>{if(!seasonDone){// la stagione va avanti senza di te
    CAR.pending=[];while(myFixture()){for(const d of DIVS)for(const[h,w]of CAR.fix[d][CAR.round]){const[x,y]=simMatch(h,w);record(d,h,w,x,y)}weekOthers();CAR.round++;if(CUP_AT.includes(CAR.round)&&CAR.cup&&!CAR.cup.done){cupStage();if(CAR.pending.length){for(const e of CAR.pending){const w=cupWinner(e.tie,simMatch(e.tie[0],e.tie[1]));CAR.cup.next.push(w)}CAR.pending=[];cupAdvance()}}}
@@ -2572,7 +2572,7 @@ function playEvent(ev,E){const n=NPL(),mine=ev.k==='nt'?bestXI(E.mine,n):validLi
  else{const div=CAR.teams[CAR.club].div,me=CAR.teams[CAR.club],O=CAR.teams[E.op.id],posOf=id=>{const d=CAR.teams[id].div;return(sorted(d).indexOf(id)+1)+'° '+divName(d)};
   intro={comp:ev.k==='cup'?L2('Coppa','Cup')+' · '+CUPR()[CAR.cup.stage]:divName(div)+' · '+L2('Giornata','Round')+' '+(CAR.round+1),lines:[posOf(CAR.club)+' · '+stars(me.rep),posOf(O.id)+' · '+stars(O.rep)]}}
  CAR._prev={diff:DIFF,form:TAC.form};DIFF=CAR.diff||DIFF;if(n===11&&ev.k!=='nt')TAC.form=CAR.form||'4-4-2';
- const car={ev,evRef:ev,home:ev.k==='nt'?toEngine(mine):myEngine(mine),away:toEngine(theirs),hue:[h0,h1],col:[E.me.col,c1],names:[E.me.short,E.op.short],bench:[benchOf(myPool,mine),benchOf(E.theirs,theirs)],intro,indoor:CAR.fmt==='in',mins:CAR.mins||4};$('car').classList.remove('on');start3(false,car)}
+ const car={ev,evRef:ev,home:ev.k==='nt'?toEngine(mine):myEngine(mine),away:toEngine(theirs),hue:[h0,h1],col:[E.me.col,c1],names:[E.me.short,E.op.short],bench:[benchOf(myPool,mine),benchOf(E.theirs,theirs)],intro,indoor:CAR.fmt==='in'||CAR.fmt==='3',v3:CAR.fmt==='3',mins:CAR.mins||4};$('car').classList.remove('on');start3(false,car)}
 {const CA=carAfterMatch;carAfterMatch=function(f){if(CAR&&CAR._prev){DIFF=CAR._prev.diff;TAC.form=CAR._prev.form;delete CAR._prev}return CA.apply(this,arguments)}}
 /* coppa: memoria dei turni per il tabellone */
 {const CV=cupAdvance;cupAdvance=function(){const C=CAR.cup;const rec={s:C.stage,ties:(C.ties||[]).map(t=>t.slice()),w:(C.next||[]).slice()};CV();(C.hist=C.hist||[]).push(rec)}}
@@ -2601,7 +2601,7 @@ function migrate4(){if(!CAR||!CAR.club)return;if(!CAR.v4){try{const used=new Set
  if(!CAR.lineup||CAR.lineup.length!==NPL())CAR.lineup=autoLineup(CAR.club)}
 /* ---------- schermata d'ingresso: continua, nuova, carica ---------- */
 const dateS=t=>{try{return new Date(t).toLocaleDateString(IT()?'it-IT':'en-GB',{day:'numeric',month:'short'})}catch(_){return''}};
-const fmtName=f=>f==='in'?'Indoor 5':f==='5'?L2('5 contro 5','5 vs 5'):L2('11 contro 11','11 vs 11');
+const fmtName=f=>f==='3'?L2('3 contro 3 indoor','3-a-side indoor'):f==='in'?'Indoor 5':f==='5'?L2('5 contro 5','5 vs 5'):L2('11 contro 11','11 vs 11');
 function careerHome(){$('menu').classList.remove('on');$('end').classList.remove('on');$('car').classList.add('on');$('bHome').style.display='none';$('pad').classList.remove('on');state='car';mode=null;
  const S=slotsGet(),cur=S[0],W=$('carW');let armed=null;
  W.innerHTML=`<div class="box hero"><div class="big">${L2('Carriera','Career')}</div><div class="muted">${L2('Allena un club dell’isola, vinci campionati e coppe, chiama la tua nazionale.','Coach an island club, win leagues and cups, lead your national team.')}</div>
@@ -2619,20 +2619,20 @@ function loadScreen(){const W=$('carW');W.innerHTML=`<div class="box"><div class
 let NEWHUMAN=false;
 function newCareer(step,nat){$('menu').classList.remove('on');$('car').classList.add('on');state='car';const W=$('carW');
  if(!step){W.innerHTML=`<div class="box"><div class="big">${L2('Nuova carriera','New career')}</div><p class="muted">${L2('Sei un allenatore Igor alle prime armi. Scegli in quale campionato iniziare: la nazione è anche la tua, e se andrai bene un giorno potrebbe chiamarti la sua nazionale.','You are a rookie Igor coach. Pick the league to start in: that nation is also yours, and if you do well its national team may call you one day.')}</p>
-  <div class="muted" style="margin:6px 0">${L2('Formato (cambia solo se a fine stagione accetti un’offerta in un altro formato)','Format (changes only if you accept an offer in another format at season end)')}</div><div class="chips" style="margin-bottom:10px">${['11','5','in'].map(f=>`<button data-f="${f}" class="${(NEWFMT==='5'||NEWFMT==='in'?NEWFMT:'11')===f?'sel':''}">${fmtName(f)}</button>`).join('')}</div>
+  <div class="muted" style="margin:6px 0">${L2('Formato (cambia solo se a fine stagione accetti un’offerta in un altro formato)','Format (changes only if you accept an offer in another format at season end)')}</div><div class="chips" style="margin-bottom:10px">${['11','5','in','3'].map(f=>`<button data-f="${f}" class="${(['5','in','3'].includes(NEWFMT)?NEWFMT:'11')===f?'sel':''}">${fmtName(f)}</button>`).join('')}</div>
   <div class="muted" style="margin:6px 0">${L2('Nomi dei giocatori','Player names')}</div><div class="chips" style="margin-bottom:12px"><button data-h="0" class="${NEWHUMAN?'':'sel'}">${L2('Parole a tema (Plum, Miso, Frost…)','Themed words (Plum, Miso, Frost…)')}</button><button data-h="1" class="${NEWHUMAN?'sel':''}">${L2('Nome + parola (Leo Plum…)','Name + word (Leo Plum…)')}</button></div>
   <div class="muted" style="margin:10px 0 6px;font-weight:800;color:#ffe08a">${L2('Scegli il campionato: ogni nazione dell’isola ha il suo, con tre divisioni','Pick the league: every nation of the island has its own, with three divisions')}</div>
   <div class="grid ngrid">${NATIONS.map(n=>`<button data-n="${n.id}">${natCrest(n.id,46)}<b>${IT()?n.it:n.en}</b><span class="muted">${L2('nomi','names')}: ${(IT()?NTHEME[n.id][0]:NTHEME[n.id][1])}</span></button>`).join('')}</div></div>
   <div class="row"><button class="btn ghost" id="cBack">← ${L2('Indietro','Back')}</button></div>`;
   W.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{NEWFMT=b.dataset.f;newCareer()});W.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{NEWHUMAN=b.dataset.h==='1';newCareer()});
   W.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>newCareer(2,b.dataset.n));$('cBack').onclick=()=>{const c=localStorage.getItem(SLOT_CUR);if(c)slotLoad(c);else CAR=null;careerHome()};return}
- if(step===2){CAR={v:3,v4:1,cur:2,fmt:['5','in'].includes(NEWFMT)?NEWFMT:'11',human:NEWHUMAN,form:'4-4-2',bids:[],listed:[],offersIn:[],mins:CFG.mins||4,diff:DIFF,nextPid:1,nextTid:1,players:{},teams:{},leagues:{},nat,coach:{nat,rep:.22,history:[],trophies:[],natTeam:null},season:1,round:0,money:0,news:[],trust:55,train:'bal',pending:[]};
+ if(step===2){CAR={v:3,v4:1,cur:2,fmt:['5','in','3'].includes(NEWFMT)?NEWFMT:'11',human:NEWHUMAN,form:'4-4-2',bids:[],listed:[],offersIn:[],mins:CFG.mins||4,diff:DIFF,nextPid:1,nextTid:1,players:{},teams:{},leagues:{},nat,coach:{nat,rep:.22,history:[],trophies:[],natTeam:null},season:1,round:0,money:0,news:[],trust:55,train:'bal',pending:[]};
   genNation(nat);const L=CAR.leagues[nat];const offers=L.C.slice().sort((a,b)=>CAR.teams[a].rep-CAR.teams[b].rep).slice(0,3);
   W.innerHTML=`<div class="box"><div class="row">${natCrest(nat,44)}<div class="big">${natName(nat)}</div></div><p class="muted">${L2('Nessun grande club ti conosce ancora. Tre piccole squadre di Division Two ti offrono la panchina:','No big club knows you yet. Three small Division Two clubs offer you a job:')}</p>
   <div class="grid">${offers.map(id=>{const T=CAR.teams[id];return`<button data-t="${id}"><div class="row">${crest(T,44)}<div>${T.name}<br><span class="muted">${L2('Forza','Strength')} ${st99(teamStr(id))} · ${money(120+T.rep*300)}</span></div></div></button>`}).join('')}</div></div>
   <div class="row"><button class="btn ghost" id="cBackN">← ${L2('Cambia nazione','Change nation')}</button></div>`;
   $('cBackN').onclick=()=>newCareer();
-  W.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{CAR.club=b.dataset.t;CAR.money=Math.round(120+CAR.teams[CAR.club].rep*300);CAR.slot='s'+Date.now().toString(36);startSeason();news(L2(`Benvenuto al ${CAR.teams[CAR.club].name}!`,`Welcome to ${CAR.teams[CAR.club].name}!`));carSave();TAB='match';carOpen()})}}
+  W.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{CAR.club=b.dataset.t;CAR.money=Math.round((120+CAR.teams[CAR.club].rep*300)*FK());CAR.slot='s'+Date.now().toString(36);startSeason();news(L2(`Benvenuto al ${CAR.teams[CAR.club].name}!`,`Welcome to ${CAR.teams[CAR.club].name}!`));carSave();TAB='match';carOpen()})}}
 const NTHEME={tof:['tofu e cucina giapponese','tofu and Japanese food'],for:['frutta','fruit'],aby:['verdure','vegetables'],kal:['erbe e spezie','herbs and spices'],bas:['frutta secca e forno','nuts and bakery'],fun:['funghi e bosco','mushrooms and woods'],luc:['luci, cielo e mare','lights, sky and sea'],gel:['neve e inverno','snow and winter']};
 /* ---------- carriera: intestazione e schede ---------- */
 const TABS=['match','squad','market','club','set'];let SQSEL=null,EXPL=null;
@@ -3623,9 +3623,9 @@ function curOff(form){const F=fcfg(form);return F[F.sel]||(F[F.sel]={})}
 /* ---------- Pugcini chiama l'allenatore per nome ---------- */
 {const BB=bossBox;bossBox=function(text,title){return BB(`${coachN()}, ${text.charAt(0).toLowerCase()+text.slice(1)}`,title)}}
 /* ---------- offerte in un altro formato (una minoranza) ---------- */
-const FMTN=f=>f==='11'?L2('11 contro 11','11-a-side'):f==='5'?L2('5 contro 5 sul prato','5-a-side on grass'):L2('Indoor con le sponde','Indoor with walls');
+const FMTN=f=>f==='3'?L2('3 contro 3 indoor senza portiere','3-a-side indoor, no keepers'):f==='11'?L2('11 contro 11','11-a-side'):f==='5'?L2('5 contro 5 sul prato','5-a-side on grass'):L2('Indoor con le sponde','Indoor with walls');
 function fmtSwitch(f,stay){CAR.fmt=f;CAR.lineup=null;news(L2(`Si cambia: ora alleni nel campionato ${FMTN(f)}.`,`Change of scene: you now coach in the ${FMTN(f)} league.`));carSave()}
-{const OS=offersScreen;offersScreen=function(fired){const r=OS.apply(this,arguments);try{const grid=document.querySelector('#carW .grid');if(!grid)return r;const others=['11','5','in'].filter(f=>f!==(CAR.fmt||'11'));
+{const OS=offersScreen;offersScreen=function(fired){const r=OS.apply(this,arguments);try{const grid=document.querySelector('#carW .grid');if(!grid)return r;const others=['11','5','in','3'].filter(f=>f!==(CAR.fmt||'11'));
   const add=(f,label,sub)=>{grid.insertAdjacentHTML('beforeend',`<button data-fx="${f}"><b>${label}</b><br>${FMTN(f)}<br><span class="muted">${sub}</span></button>`)};
   if(fired)add(others.includes('in')?'in':others[0],L2('La società ti tiene','The club keeps you'),L2('invece di esonerarti ti propone un altro campionato','instead of sacking you, it offers another league'));
   else if(Math.random()<.4){const f=pick(others);add(f,CAR.teams[CAR.club].name,L2('ti propone di passare a un altro formato','offers you a move to another format'))}
@@ -4489,14 +4489,14 @@ function pugSay(k,vars){const s=pug(k,Object.assign({n:coachN()},vars||{}));CAR.
 /* ---------- soldi: entrate vere (sponsor, incassi per vittoria, premio campionato) ---------- */
 const divOf=()=>CAR.teams[CAR.club].div;
 const wagesWeek=()=>CAR.teams[CAR.club].squad.map(i=>CAR.players[i]).filter(Boolean).reduce((s,p)=>s+wage(p),0);
-function sponsorWeek(round){const S=CAR.spons;if(!S||!S.list)return IGS.money.sponsorBase[divOf()]*1.75;let s=0;for(const c of S.list){if(c.type==='six'&&(round==null?CAR.round:round)>=c.until)continue;s+=c.week}return s}
-function perWin(){const S=CAR.spons,bonus=S&&S.list?S.list.filter(c=>c.type==='win').reduce((s,c)=>s+c.win,0):0;return IGS.money.gate[divOf()]+bonus}
+function sponsorWeek(round){const S=CAR.spons;if(!S||!S.list)return IGS.money.sponsorBase[divOf()]*1.75*FK();let s=0;for(const c of S.list){if(c.type==='six'&&(round==null?CAR.round:round)>=c.until)continue;s+=c.week}return s}
+function perWin(){const S=CAR.spons,bonus=S&&S.list?S.list.filter(c=>c.type==='win').reduce((s,c)=>s+c.win,0):0;return IGS.money.gate[divOf()]*FK()+bonus}
 // sostituisce gli sponsor fissi della settimana: stessa funzione di extras17 ma con gli sponsor scelti
 {const WM=weekMine;weekMine=function(playedIds){const div=divOf(),old={A:35,B:18,C:9}[div],m0=CAR.money;WM.apply(this,arguments);CAR.money+=sponsorWeek()-old;
   if(CAR.money<IGS.money.lowWeeks*wagesWeek()&&(CAR.lowT||-9)<CAR.round-2){CAR.lowT=CAR.round;pugSay('low',{m:money(CAR.money)})}}}
 {const CA=carAfterMatch;carAfterMatch=function(f){const live=M.car&&!M.car.ex&&!M.car.cup&&CAR&&CAR.teams;let res=null;if(live){const[a,b]=f?[0,3]:M.score;res=a>b?'W':a<b?'L':'D'}
   const r=CA.apply(this,arguments);if(live&&res){try{if(res==='W'){CAR.money+=perWin();CAR.lstreak=0;pugSay('win')}else if(res==='L'){CAR.lstreak=(CAR.lstreak||0)+1;pugSay(CAR.lstreak>=3?'streak':'loss')}else{CAR.lstreak=0}carSave()}catch(err){console.warn(err)}}return r}}
-{const NS=newSeason;newSeason=function(){try{const d=divOf();if(sorted(d)[0]===CAR.club){CAR.money+=IGS.money.title[d];news('🏆 '+L2(`Premio campionato: +${money(IGS.money.title[d])}`,`League prize: +${money(IGS.money.title[d])}`))}}catch(_){}return NS.apply(this,arguments)}}
+{const NS=newSeason;newSeason=function(){try{const d=divOf();if(sorted(d)[0]===CAR.club){const tp=Math.round(IGS.money.title[d]*FK());CAR.money+=tp;news('🏆 '+L2(`Premio campionato: +${money(tp)}`,`League prize: +${money(tp)}`))}}catch(_){}return NS.apply(this,arguments)}}
 /* ---------- E2. acquisti fuori budget: quante vittorie servono (calcolo vero) ----------
    reserved = offerte già fatte; R = giornate di campionato rimaste;
    finale_senza_vittorie = soldi - reserved - prezzo + R × (sponsor_settimana - stipendi_settimana)
@@ -4505,7 +4505,7 @@ function perWin(){const S=CAR.spons,bonus=S&&S.list?S.list.filter(c=>c.type==='w
    se vittorie > R: solo vincendo il campionato (⌈ (-finale - premio_titolo) / incasso ⌉ ≤ R), altrimenti non acquistabile */
 function winsNeeded(cost){const reserved=(CAR.bids||[]).reduce((s,b)=>s+b.amt,0),R=Math.max(0,IGS.money.rounds-CAR.round),net=sponsorWeek()-wagesWeek();
  const fin=CAR.money-reserved-cost+R*net,pw=perWin();if(fin>=0)return{w:0,R,fin};const w=Math.ceil(-fin/pw);if(w<=R)return{w,R,fin};
- const wt=Math.ceil(Math.max(0,-fin-IGS.money.title[divOf()])/pw);return wt<=R?{w:wt,R,fin,title:true}:{w:Infinity,R,fin}}
+ const wt=Math.ceil(Math.max(0,-fin-IGS.money.title[divOf()]*FK())/pw);return wt<=R?{w:wt,R,fin,title:true}:{w:Infinity,R,fin}}
 function pugModal(html,yes){let el=$('pugOv');if(!el){document.body.insertAdjacentHTML('beforeend','<div class="ov2" id="pugOv"><div class="card2" style="max-width:520px"><div id="pugB"></div><div class="htb"><button class="bigctl" id="pugNo"></button><button class="go" id="pugYes"></button></div></div></div>');el=$('pugOv')}
  $('pugB').innerHTML=html;$('pugNo').textContent=yes?L2('No, grazie','No, thanks'):L2('Va bene','OK');$('pugYes').style.display=yes?'':'none';$('pugYes').textContent=L2('Sì, procedi','Yes, go ahead');$('pugNo').onclick=()=>el.classList.remove('on');$('pugYes').onclick=()=>{el.classList.remove('on');yes&&yes()};el.classList.add('on')}
 {const TMK=tabMarket;tabMarket=function(C){TMK.apply(this,arguments);try{C.querySelectorAll('[data-bid]').forEach(b=>{const old=b.onclick;b.onclick=e=>{const amt=+b.dataset.amt,reserved=(CAR.bids||[]).reduce((s,x)=>s+x.amt,0);if(reserved+amt<=CAR.money){old&&old.call(b,e);return}
@@ -4533,7 +4533,7 @@ const SPONS=[
  {b:'Igorlet Express',w:'Corrieri Saltelli',it:'Consegne a zampe veloci',en:'Fast-paw deliveries'},
  {b:'Gelateria Cocco Freddo',w:'Lina Sorbetti',it:'Gelato vegano al cocco dell’isola',en:'Vegan coconut ice cream'},
  {b:'Ear Training Igortime',w:'igortime.com',it:'Allena l’orecchio con Igor',en:'Train your ear with Igor'}];
-function sponsorOffers(){const base=IGS.money.sponsorBase[divOf()],rep=CAR.teams[CAR.club].rep||.5,pool=SPONS.slice().sort(()=>Math.random()-.5).slice(0,6);
+function sponsorOffers(){const base=IGS.money.sponsorBase[divOf()]*FK(),rep=CAR.teams[CAR.club].rep||.5,pool=SPONS.slice().sort(()=>Math.random()-.5).slice(0,6);
  return pool.map((s,i)=>{const k=base*(.8+rep*.5)*(.85+((i*37)%7)/20);return Object.assign({},s,{year:Math.round(k*10)/10,six:Math.round(k*IGS.money.six*10)/10,winW:Math.round(k*IGS.money.winBase*10)/10,winB:Math.round(k*IGS.money.winBonus*10)/10})})}
 function sponsorScreen(){const C=$('carW');if(!C)return;CAR.spOff=CAR.spOff&&CAR.spOff.season===CAR.season&&CAR.spOff.round===CAR.round?CAR.spOff:{season:CAR.season,round:CAR.round,list:sponsorOffers(),pick:{}};const O=CAR.spOff,keep=(CAR.spons&&CAR.spons.list||[]).filter(c=>c.type!=='six'||CAR.round<c.until),slots=2-keep.length;
  const card=(s,i)=>{const pk=O.pick[i];const btn=(ty,lab,val)=>`<button class="btn sm ${pk===ty?'':'ghost'}" data-sp="${i}" data-ty="${ty}">${lab}<br><b>${val}</b></button>`;
@@ -4697,6 +4697,67 @@ function choirTick(dt){if(state!=='3v3'||!M||M.paused||TRAIN||M.scene||!sndOn||!
 function goalChoir(){const C=IGS.audio.choir;choirWave(C.goalVoices,C.goalVol,[[0,.5,'o'],[5,.9,'o'],[12,C.goalDur-1.4,'a']],true);setTimeout(()=>choirWave(Math.round(C.goalVoices*.7),C.goalVol*.8,[[3,.6,'o'],[10,C.goalDur-1,'a']],true),220)}
 let GNOW=-1e9;{const NT=SFX.net;SFX.net=function(){GNOW=performance.now();return NT.apply(this,arguments)}}
 {const CH=cheer;cheer=function(peak,dur){const C=IGS.audio.choir;if(state==='3v3'&&performance.now()-GNOW<120&&peak>=.3){peak=Math.min(C.cheerMax,peak*C.cheerBoost);dur=(dur||2)*1.7;try{goalChoir()}catch(_){}}return CH.call(this,peak,dur)}}
+
+/* ============================================================
+   EXTRA 30 (11 dic): meno tiki-taka — nell'ultimo terzo il computer cerca la porta
+   (filtranti, palle alte dietro la difesa, cross, cutback, dribbling, tiro se la strada è libera);
+   i passaggi laterali/indietro sono limitati. Più lanci lunghi per le teste.
+   + 3 contro 3 indoor senza portiere anche in carriera, con economia scalata.
+   ============================================================ */
+IGS.attack={
+ third:.62, third3:.52,      // dove comincia l'ultimo terzo (frazione del campo); nel 3 contro 3 prima
+ carryFrom:.40,              // da qui in avanti, se davanti è libero, porta palla invece di passarla
+ shotXg:.05,                 // tiro se l'occasione vale almeno questo
+ clearShot:17, clearShot3:13,// strada libera verso la porta: tira da questa distanza (m)
+ lane:2.3,                   // larghezza del corridoio per dire "strada libera" (m)
+ sideMax:2,                  // passaggi laterali/indietro consentiti nell'ultimo terzo, poi solo giocate in avanti
+ w:{through:3.2,over:1.5,cross:2.6,cut:1.6,dribble:2.2,shot:1.2,safe:.9} // pesi delle scelte
+};
+PLANW.long=.15;PLANW.through=.2;PLANW.build=.18;
+function lane(p,tx,ty,w){return!opps(p).some(o=>{if(o.gk)return false;const vx=tx-p.x,vy=ty-p.y,L=vx*vx+vy*vy||1,u=((o.x-p.x)*vx+(o.y-p.y)*vy)/L;return u>.03&&u<1&&hyp(p.x+vx*u-o.x,p.y+vy*u-o.y)<w})}
+function ftState(tm){const F=M.ft||(M.ft=[{side:0,o:-1},{side:0,o:-1}]);return F[tm]}
+// il possesso cambia: si azzera il conto dei passaggi laterali
+{const U=upd3;upd3=function(dt){const r=U.apply(this,arguments);try{const o=M.ball.owner;if(o){const F=ftState(o.team);if(F.o!==o.team||M.sp){F.side=0;F.o=o.team;ftState(1-o.team).o=-1}}}catch(_){}return r}}
+{const AW=aiWithBall;aiWithBall=function(p,dt){if(M.sp||p.gk||TRAIN||p.ai-dt>0)return AW.apply(this,arguments);
+ try{const A=IGS.attack,tm=p.team,sg=tm?-1:1,G0x=tm?0:FL,adv=(p.x-(tm?FL:0))*sg/FL,dG=hyp(G0x-p.x,FW/2-p.y),v3=!!M.v3,F=ftState(tm);
+  const onW=Math.abs(p.y-FW/2)>FW*.22,free=lane(p,G0x,FW/2+clamp(p.y-FW/2,-2,2),A.lane);
+  // strada libera verso la porta: tira o vai dritto
+  if(free&&adv>A.carryFrom){if(dG<(v3?A.clearShot3:A.clearShot)){p.ai=.25;aiShoot(p);return}p.ai=.35+dt;return AW.apply(this,arguments)}
+  if(adv<(v3?A.third3:A.third))return AW.apply(this,arguments);
+  // ultimo terzo: si sceglie una giocata che punta alla porta
+  const xg=xgShot(p);if(xg>=A.shotXg&&Math.random()<.85){p.ai=.25;aiShoot(p);return}
+  const opts=[],add=(k,w,fn)=>{if(w>0)opts.push([k,w,fn])};
+  const runner=freeMate(p,m=>(m.x-p.x)*sg+m.vx*sg*1.2-Math.abs(m.y-FW/2)*.08);
+  if(runner&&(runner.x-p.x)*sg>2)add('through',A.w.through,()=>{const tx=runner.x+runner.vx*.8+sg*1.8,ty=runner.y+runner.vy*.6;passBall(p,norm(tx-p.x,ty-p.y),runner)});
+  const deep=mates(p).filter(m=>!m.gk&&m!==p&&(m.x-p.x)*sg>5&&Math.abs(G0x-m.x)<22).sort((a,c)=>Math.abs(G0x-a.x)-Math.abs(G0x-c.x))[0];
+  if(deep&&!lane(p,deep.x,deep.y,1.3))add('over',A.w.over*(v3?.4:1),()=>lobTo(p,deep));
+  const box=mates(p).filter(m=>!m.gk&&m!==p&&inBox(m,tm));
+  if(onW&&box.length&&!v3)add('cross',A.w.cross*(adv>.75?1.4:1),()=>aiCross(p,box.sort((a,c)=>Math.abs(a.y-FW/2)-Math.abs(c.y-FW/2))[0]));
+  if(onW&&Math.abs(G0x-p.x)<14){const q=freeMate(p,m=>{const dx=Math.abs(G0x-m.x);return dx>5&&dx<16&&Math.abs(m.y-FW/2)<8?20-Math.abs(dx-10):-99});if(q&&Math.abs(G0x-q.x)>5)add('cut',A.w.cut,()=>{FTOK=true;passBall(p,norm(q.x-p.x,q.y-p.y),q)})}
+  add('dribble',A.w.dribble*(.6+.6*clamp(p.ctl,.6,1.4)),()=>{const o=opps(p).filter(o=>!o.gk).sort((a,c)=>hyp(a.x-p.x,a.y-p.y)-hyp(c.x-p.x,c.y-p.y))[0],side=o?(p.y>o.y?1:-1):(p.y<FW/2?1:-1);p.drib={t:tNow+.9,side};p.spr=true});
+  if(dG<(v3?20:26))add('shot',A.w.shot*clamp(xg*25,.25,2),()=>aiShoot(p));
+  if(F.side<A.sideMax){const q=freeMate(p,m=>-hyp(m.x-p.x,m.y-p.y)*.1+(m.x-p.x)*sg*.3);if(q)add('safe',A.w.safe,()=>passBall(p,norm(q.x-p.x,q.y-p.y),q))}
+  let r=Math.random()*opts.reduce((s,o)=>s+o[1],0);for(const[k,w,fn]of opts){if((r-=w)<=0){p.ai=k==='dribble'?.6:.25;M.lastPick=k;fn();return}}
+ }catch(err){console.warn(err)}return AW.apply(this,arguments)}}
+// dribbling: punta la porta spostandosi dal lato libero (dopo che il motore ha scelto la direzione)
+{const AW2=aiWithBall;aiWithBall=function(p,dt){const r=AW2.apply(this,arguments);try{if(p.drib&&p.drib.t>tNow&&M.ball.owner===p){const sg=p.team?-1:1;p.tx=p.x+sg*6;p.ty=clamp(p.y+p.drib.side*3.2,2,FW-2)}else if(p.drib&&p.drib.t<=tNow)p.drib=null}catch(_){}return r}}
+// anche i passaggi "di sicurezza" del motore nell'ultimo terzo contano come laterali; oltre il limite diventano un'iniziativa
+let FTOK=false;
+{const PB=passBall;passBall=function(p,dir,force){const ok=FTOK;FTOK=false;try{if(!ok&&!p.gk&&M.ball.owner===p&&!(isC(p)&&!window.BOT)){const tm=p.team,sg=tm?-1:1,adv=(p.x-(tm?FL:0))*sg/FL,A=IGS.attack;
+   if(adv>=(M.v3?A.third3:A.third)&&!M.sp){const q=force||null,dx=(q?q.x-p.x:dir.x*10)*sg;const F=ftState(tm);if(dx<=3){if(F.side>=A.sideMax+1&&M.ball.owner===p){F.side++;p.drib={t:tNow+.8,side:p.y<FW/2?1:-1};p.ai=.6;return}F.side++}}}}catch(_){}return PB.apply(this,arguments)}}
+
+/* ---------- 3 contro 3 indoor in carriera ---------- */
+IGS.money.k3=.5; // economia del 3 contro 3: budget, prezzi, stipendi, sponsor e incassi × 0,5
+function FK(){return typeof CAR!=='undefined'&&CAR&&CAR.fmt==='3'?IGS.money.k3:1}
+function pval(p){const o=ovr(p);return Math.round((30+900*Math.pow(Math.max(0,o-.68),1.6))*(p.age<23?1.35:p.age>30?.55:1)*FK())}
+// la partita di carriera nel 3 contro 3: giocano i 3 migliori di movimento, niente portiere, porte piccole
+{const S3=start3;start3=function(train,car){if(car&&car.v3){for(const k of['home','away']){const L=car[k];if(L.length===5){const out=[0,1,2,3].sort((a,b)=>(L[a].sht+L[a].spd+L[a].ctl)-(L[b].sht+L[b].spd+L[b].ctl))[0];if(out!==2){const t=L[2];L[2]=L[out];L[out]=t}}}}
+  const r=S3.apply(this,arguments);if(car&&car.v3&&!M.v3){const bench=M.bench;M.v3=true;
+   FL=48;FW=28;GM0=FW/2-1.15;GM1=FW/2+1.15;GH3=.95;BOXD=6;BOXW=6;OUTB=7;PENX=5;
+   M.pl=M.pl.filter(p=>p.i!==4&&p.i!==2);for(const p of M.pl)p.gk=false;
+   M.C=[M.pl.find(p=>p.team===0&&p.i===0),null];M.ctrl=M.C[0];M.bench=bench;try{kickoff(0)}catch(_){}try{M.cam.x=FL/2;M.cam.y=FW/2}catch(_){}}return r}}
+document.head.insertAdjacentHTML('beforeend','<style>.v3note{font:600 12px var(--fb);color:var(--grey);margin:6px 0}</style>');
+{const TL=typeof tabSquad==='function'?tabSquad:null;if(TL){tabSquad=function(C){const r=TL.apply(this,arguments);try{if(CAR&&CAR.fmt==='3')C.insertAdjacentHTML('afterbegin',`<div class="v3note">${L2('3 contro 3 indoor: senza portiere, porte piccole. In campo vanno i 3 migliori giocatori di movimento della tua formazione.','3-a-side indoor: no keepers, small goals. Your 3 best outfield players from the line-up take the pitch.')}</div>`)}catch(_){}return r}}}
 
 /* ---------------- ciclo ---------------- */
 let tNow=0,last=performance.now();
