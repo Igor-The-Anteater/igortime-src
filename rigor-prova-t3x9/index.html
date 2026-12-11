@@ -4100,7 +4100,7 @@ const BTEX={classic:ballTex,
 const BST={R:mulM(rotM(1,0,0,.6),rotM(0,1,0,.4)),last:null,cv:document.createElement('canvas')};
 function drawMatchBall(x,y,r,rot){const id=CFG.ball||'classic';if(id==='pixel'){g.save();g.translate(x,y);g.fillStyle='#fbfbf6';g.beginPath();g.arc(0,0,r,0,TAU);g.fill();g.restore();return}drawBall(x,y,r,rot,BTEX[id]||ballTex)}
 function drawBall(x,y,r,rot,tex){if(BST.last&&r>1){const dx=x-BST.last.x,dy=y-BST.last.y,d=hyp(dx,dy);if(d>.2&&d<r*6){BST.R=mulM(BST.R,rotM(-dy,dx,0,-d/r))}else if(rot!=null&&BST.last.rot!=null&&Math.abs(rot-BST.last.rot)<2){const a=rot-BST.last.rot;if(Math.abs(a)>.001)BST.R=mulM(BST.R,rotM(0,0,1,a))}}
- BST.last={x,y,rot};const dpr=Math.min(devicePixelRatio||1,2),S=Math.max(12,Math.min(220,Math.round(r*2*dpr)));if(BST.cv.width!==S){BST.cv.width=BST.cv.height=S}renderBall(BST.cv.getContext('2d'),S,BST.R,tex);g.drawImage(BST.cv,x-r,y-r,r*2,r*2)}
+ BST.last={x,y,rot};const dpr=Math.min(devicePixelRatio||1,2),S=Math.max(12,Math.min(220,Math.round(r*2*dpr)));const bc=typeof drawMatchBallCv==='function'?drawMatchBallCv(S):BST.cv;if(bc===BST.cv&&BST.cv.width!==S){BST.cv.width=BST.cv.height=S}renderBall(bc.getContext('2d'),bc.width,BST.R,tex);g.drawImage(bc,x-r,y-r,r*2,r*2)}
 /* ---------- 10. colpi di testa: si vede quanto è alta la palla ---------- */
 {const H3=hud3;hud3=function(){try{if(state==='3v3'&&!M.intro&&!M.fin){const b=M.ball,c=M.ctrl;if(b&&!b.owner&&b.z>.55){const q0=ws(b.x,b.y,0),q1=ws(b.x,b.y,b.z),near=c&&hyp(c.x-b.x,c.y-b.y)<9;
    g.save();g.setLineDash([2,6]);g.strokeStyle=`rgba(255,255,255,${near?.32:.16})`;g.lineWidth=1;g.beginPath();g.moveTo(q0.x,q0.y);g.lineTo(q1.x,q1.y);g.stroke();g.setLineDash([]);
@@ -5423,6 +5423,27 @@ const MENUST=['menu','car','cup','names'];
 {const F=frame;frame=function(t){try{if(AC){const inMenu=MENUST.includes(state)&&sndOn&&!document.hidden;if(inMenu)musStart();else musStop()}}catch(_){}return F.apply(this,arguments)}}
 // col suono spento la musica si ferma subito
 document.addEventListener('visibilitychange',()=>{if(document.hidden)musStop()});
+
+/* ============================================================
+   EXTRA 40 (11 dic notte): grafica sicura per Brave (sfarfallii)
+   - il pallone non ridimensiona più la sua tela a ogni fotogramma (misure a scalini, una tela per misura)
+   - "Grafica semplice": niente WebGL nel menu e pallone disegnato senza ImageData; spenta di default,
+     si cambia nelle impostazioni o con ?safe=1 / ?safe=0 nell'indirizzo
+   ============================================================ */
+IGS.gfx={safe:false,ballStep:6};
+try{const q=new URLSearchParams(location.search).get('safe');if(q==='1'||q==='0'){CFG.safeGfx=q==='1';cfgSave()}}catch(_){}
+function safeOn(){return CFG.safeGfx===true}
+try{if(navigator.brave&&navigator.brave.isBrave)navigator.brave.isBrave().then(v=>{IGS.gfx.brave=!!v;if(v&&safeOn())NEB.G=false}).catch(()=>{})}catch(_){}
+// pallone in partita: una tela per ogni misura (a scalini di 6 px), mai ridimensionata
+const BALLCV={};
+function drawMatchBallCv(S){const k=Math.max(12,Math.round(S/IGS.gfx.ballStep)*IGS.gfx.ballStep);if(!BALLCV[k]){const c=document.createElement('canvas');c.width=c.height=k;BALLCV[k]=c}return BALLCV[k]}
+{const RB=renderBall;renderBall=function(ctx,S,R,tex){if(safeOn()&&ctx){const c=ctx.canvas,s=c.width/2;ctx.clearRect(0,0,c.width,c.height);
+  const gr=ctx.createRadialGradient(s*.7,s*.65,s*.1,s,s,s);gr.addColorStop(0,'#ffffff');gr.addColorStop(.7,'#dfe4ec');gr.addColorStop(1,'#8d96a8');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(s,s,s*.96,0,TAU);ctx.fill();
+  ctx.fillStyle='#1d2433';for(const[a,b2]of[[0,0],[.9,.5],[-.8,.6],[.2,-.8]]){ctx.beginPath();ctx.arc(s+a*s*.45,s+b2*s*.45,s*.17,0,TAU);ctx.fill()}return}return RB.apply(this,arguments)}}
+// impostazioni: interruttore "Grafica semplice"
+{const CR=cfgRender;cfgRender=function(){const r=CR.apply(this,arguments);try{const C=$('cfgC');if(C&&!C.querySelector('[data-sg]')){const on=safeOn();C.insertAdjacentHTML('beforeend',`<div class="muted2" style="margin-top:10px">${L2('Grafica semplice (se lo schermo sfarfalla, per esempio su Brave)','Simple graphics (if the screen flickers, e.g. on Brave)')}</div><div class="chips"><button class="chip ${on?'sel':''}" data-sg="1">${t('on')}</button> <button class="chip ${on?'':'sel'}" data-sg="0">${t('off')}</button></div>`);
+  C.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{CFG.safeGfx=b.dataset.sg==='1';cfgSave();NEB.G=CFG.safeGfx?false:null;cfgRender()})}}catch(_){}return r}}
+{const F=frame;frame=function(t){try{if(safeOn()&&NEB.G)NEB.G=false}catch(_){}return F.apply(this,arguments)}}
 
 /* ---------------- ciclo ---------------- */
 let tNow=0,last=performance.now();
