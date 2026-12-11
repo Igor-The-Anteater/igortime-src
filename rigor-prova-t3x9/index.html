@@ -5065,6 +5065,104 @@ TX.mixIgors=['Solo i personaggi Igor (Igor, Shigor, Queegor)','Only Igor charact
 if(CFG.mixed==='off'||CFG.mixed===false){CFG.mixed='igors';cfgSave()}
 {const CR=cfgRender;cfgRender=function(){const r=CR.apply(this,arguments);try{document.querySelectorAll('[data-mx="off"]').forEach(b=>{b.dataset.mx='chars';b.textContent=t('mixChars');b.classList.toggle('sel',CFG.mixed==='chars');b.onclick=()=>{CFG.mixed='chars';cfgSave();cfgRender()}})}catch(_){}return r}}
 
+/* ============================================================
+   EXTRA 35 (11 dic sera): stanchezza più lenta · pubblico rifatto
+   - energia: correndo si recupera piano, solo lo scatto consuma; il tetto scende col lavoro fatto
+   - pubblico: brusio di centinaia di voci sintetiche (formanti maschili, ritmo sillabico), cori a sciame
+     (voci intonate e stonate, ritardi, vibrato, riverbero), boato del gol, protesta con fischi;
+     volume legato a quanto è concitata la partita; niente "campanelle" elettroniche sul gol, effetti più bassi
+   ============================================================ */
+Object.assign(IGS.energy,{run:0,runWork:.3,recoverRun:.16,recover:.45,sprint:1.0,sprintStart:4,capK:.25,capMin:40});
+function enCap(p){const C=IGS.energy;return Math.max(C.capMin,100-C.capK*(p.Espent||0))}
+function enUpd(p,dt,spr){const C=IGS.energy,k=C.refMatch/Math.max(30,MATCHT);if(p.E==null)p.E=100;const v=hyp(p.vx,p.vy),run=v>C.walkFrac*VMAX,st=Math.pow(clamp(p.sta||1,.6,1.4),C.staK);
+ let d=0;if(spr&&!p.spr0&&isC(p)&&!window.BOT&&tNow-(p.sprEnd||-9)>.6)d+=C.sprintStart*k/st;if(!spr&&p.spr0)p.sprEnd=tNow;p.spr0=!!spr;p.spr=!!spr;p.run=run;if(spr)d+=C.sprint*k*dt/st;
+ if(run||spr)p.Espent=(p.Espent||0)+C.runWork*k*dt/st;
+ if(d>0){const u=Math.min(p.E,d);p.E-=u;p.Espent=(p.Espent||0)+u}else{const r=(run?C.recoverRun:C.recover)*k*dt*(.8+.2*st),cap=enCap(p);if(p.E<cap)p.E=Math.min(cap,p.E+r)}
+ p.E=clamp(p.E,0,100);p.en=p.E/100;if(p.E<=0&&HUM(p.team)&&!M.benchMsg)M.benchMsg={t:3,n:p.ch.name}}
+
+/* ---------- audio: livelli ---------- */
+Object.assign(IGS.audio,{sfx:.5,whistleAmp:.07,crowd:{bed:.22,bedMax:.55,roar:.7,chant:.42,protest:.5,reverb:.28,voices:150,chantVoices:140,outOfTune:.35,sr:16000}});
+IGS.audio.whistle.amp=IGS.audio.whistleAmp;IGS.audio.whistle.noiseAmp=.045;
+// tutti gli effetti (calcio, passaggio, parata...) più bassi
+{const T0=tone;tone=function(f,d,type,vol,...r){return T0.call(this,f,d,type,(vol||.1)*IGS.audio.sfx,...r)}}
+{const N0=noise;noise=function(d,vol,...r){return N0.call(this,d,(vol||.1)*IGS.audio.sfx,...r)}}
+// niente campanelle elettroniche sul gol e sul recupero palla
+SFX.goal=function(){};SFX.steal=function(){};
+// i vecchi cori (extras29) si spengono: li sostituisce il pubblico nuovo
+choirTick=function(){};goalChoir=function(){};
+
+/* ---------- pubblico: voci sintetiche rese in anticipo (OfflineAudioContext) ---------- */
+const VOW={a:[[650,80,1],[1080,90,.5],[2650,120,.45]],e:[[400,70,1],[1700,80,.2],[2600,100,.25]],i:[[290,40,1],[1870,90,.18],[2800,100,.12]],o:[[400,40,1],[800,80,.32],[2600,100,.25]],u:[[350,40,1],[600,60,.1],[2700,100,.14]]};
+const CRW={ready:false,buf:{},nodes:null,I:0,It:0,ev:0,lastOwnerT:-1,lastOwner:null,shotK:null,chantNext:6,busy:false,base:1};
+function rndn(){return(Math.random()+Math.random()+Math.random()-1.5)/1.5}
+function voiceInto(O,dest,o){// una voce: dente di sega -> 3 formanti -> inviluppo -> panorama
+ const s=O.createOscillator();s.type='sawtooth';const lp=O.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;s.connect(lp);
+ const amp=O.createGain();amp.gain.value=0;const pan=O.createStereoPanner?O.createStereoPanner():null;if(pan){pan.pan.value=o.pan;amp.connect(pan);pan.connect(dest)}else amp.connect(dest);
+ const tr=o.tract||1,F=[0,1,2].map(i=>{const f=O.createBiquadFilter();f.type='bandpass';const g2=O.createGain();lp.connect(f);f.connect(g2);g2.connect(amp);return{f,g2}});
+ const setV=(v,t,r)=>{const V=VOW[v];F.forEach((x,i)=>{const[fr,bw,a]=V[i];x.f.frequency.setTargetAtTime(fr*tr,t,r);x.f.Q.setTargetAtTime(fr/bw,t,r);x.g2.gain.setTargetAtTime(a*2.2,t,r)})};
+ const vib=O.createOscillator();vib.frequency.value=o.vibHz||5;const vg=O.createGain();vg.gain.value=o.vib||0;vib.connect(vg);vg.connect(s.frequency);
+ return{s,amp,setV,vib,start(t0,t1){s.start(t0);vib.start(t0);s.stop(t1);vib.stop(t1)}}}
+async function renderCrowd(kind,opt){const C=IGS.audio.crowd,sr=C.sr,len=opt.len,O=new OfflineAudioContext(2,Math.ceil(sr*len),sr),bus=O.createGain();bus.connect(O.destination);
+ const N=opt.n,keys=Object.keys(VOW);
+ for(let k=0;k<N;k++){const tr=1+rndn()*.08,pan=Math.random()*1.8-.9;
+  if(kind==='babble'||kind==='roar'){const f0=kind==='roar'?rnd(150,270):rnd(95,190),V=voiceInto(O,bus,{tract:tr,pan,vib:f0*.01,vibHz:rnd(4,6)});let t=Math.random()*.4;V.s.frequency.setValueAtTime(f0,0);
+   while(t<len){const syl=kind==='roar'?rnd(.35,1.1):rnd(.09,.26),on=kind==='roar'||Math.random()<.72;const v=kind==='roar'?pick(['a','a','o','e']):pick(keys);V.setV(v,t,.02);
+    V.s.frequency.setTargetAtTime(f0*(1+rndn()*(kind==='roar'?.06:.12)),t,.05);const a=on?(kind==='roar'?rnd(.5,1):rnd(.3,1)):0;V.amp.gain.setTargetAtTime(a/Math.sqrt(N),t,.025);V.amp.gain.setTargetAtTime(a*.25/Math.sqrt(N),t+syl*.7,.03);t+=syl+(kind==='roar'?0:Math.random()<.2?rnd(.1,.5):0)}
+   V.start(0,len)}
+  else if(kind==='chant'){const out=Math.random()<C.outOfTune,cents=out?rndn()*70+(Math.random()<.15?pick([-100,100]):0):rndn()*12,oct=Math.random()<.22?.5:1,lag=Math.abs(rndn())*.13,f0=opt.base*oct*Math.pow(2,cents/1200);
+   const V=voiceInto(O,bus,{tract:tr,pan,vib:f0*rnd(.006,.02),vibHz:rnd(4.2,6.2)});let t=.05+lag;V.amp.gain.setValueAtTime(0,0);
+   for(const[st,d,v]of opt.notes){const f=f0*Math.pow(2,st/12)*(1+rndn()*(out?.02:.004));V.s.frequency.setTargetAtTime(f,t,out?.06:.03);V.setV(v,t,.04);const a=rnd(.55,1)/Math.sqrt(N);V.amp.gain.setTargetAtTime(a,t,.04);V.amp.gain.setTargetAtTime(a*.7,t+d*.8,.05);t+=d*(1+rndn()*.02)}
+   V.amp.gain.setTargetAtTime(0,t,.12);V.start(0,Math.min(len,t+.8))}
+  else if(kind==='protest'){if(k<N*.75){const f0=rnd(100,190),V=voiceInto(O,bus,{tract:tr,pan,vib:f0*.012});const t0=Math.random()*.35,d=rnd(1.2,2.2);V.s.frequency.setValueAtTime(f0*1.08,t0);V.s.frequency.linearRampToValueAtTime(f0*.86,t0+d);V.setV('u',t0,.02);V.setV('o',t0+d*.5,.2);
+    V.amp.gain.setValueAtTime(0,0);V.amp.gain.setTargetAtTime(rnd(.5,1)/Math.sqrt(N),t0,.06);V.amp.gain.setTargetAtTime(0,t0+d,.15);V.start(0,Math.min(len,t0+d+.8))}
+   else{const s=O.createOscillator(),g2=O.createGain(),pn=O.createStereoPanner?O.createStereoPanner():null;const f=rnd(1600,3200),t0=Math.random()*.8,d=rnd(.5,1.4);s.frequency.setValueAtTime(f*.9,t0);s.frequency.linearRampToValueAtTime(f*1.12,t0+d*.4);s.frequency.linearRampToValueAtTime(f*.85,t0+d);
+    g2.gain.setValueAtTime(0,0);g2.gain.setTargetAtTime(.25/Math.sqrt(N),t0,.02);g2.gain.setTargetAtTime(0,t0+d,.05);s.connect(g2);if(pn){pn.pan.value=pan;g2.connect(pn);pn.connect(bus)}else g2.connect(bus);s.start(0);s.stop(Math.min(len,t0+d+.4))}}}
+ const b=await O.startRendering();// normalizza
+ let e=0;for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=4)e+=d[i]*d[i]}const rms=Math.sqrt(e/(b.length/2))||1,gk=.12/rms;for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]*=gk}
+ if(opt.loop){const X=Math.floor(sr*.6);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<X;i++){const w=i/X;d[i]=d[i]*w+d[d.length-X+i]*(1-w)}}}return b}
+function makeIR(){const sr=AC.sampleRate,n=Math.floor(sr*2.2),b=AC.createBuffer(2,n,sr);for(let c=0;c<2;c++){const d=b.getChannelData(c);let lp=0;for(let i=0;i<n;i++){lp+=.25*((Math.random()*2-1)-lp);d[i]=lp*Math.pow(1-i/n,2.6)*(i<sr*.012?i/(sr*.012):1)}}return b}
+const CHANTS2=[[[0,.45,'o'],[0,.45,'o'],[3,.9,'a'],[0,1.2,'o']],[[0,.6,'a'],[5,.6,'a'],[3,.6,'o'],[0,1.3,'o']],[[0,.35,'o'],[0,.35,'o'],[0,.35,'o'],[5,1.1,'a']],[[0,1.4,'o'],[-2,1.6,'a']],[[7,.5,'a'],[5,.5,'o'],[3,.5,'o'],[0,1.4,'a']]];
+IGS.audio.teamMelody=[null,null]; // in futuro: melodia composta sull'isola di Igor (account Igor Time) → [[semitoni,durata,vocale],…]
+async function crowdBuild(){if(CRW.busy||CRW.ready||!AC)return;CRW.busy=true;const C=IGS.audio.crowd;
+ try{CRW.buf.babble=await renderCrowd('babble',{n:C.voices,len:8,loop:true});
+  const out=AC.createGain();out.gain.value=1;out.connect(master);const dry=AC.createGain(),wet=AC.createGain(),cv=AC.createConvolver();cv.buffer=makeIR();dry.connect(out);wet.gain.value=C.reverb;cv.connect(wet);wet.connect(out);
+  const mix=AC.createGain();mix.connect(dry);mix.connect(cv);const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;lp.connect(mix);
+  const bedG=AC.createGain();bedG.gain.value=0;bedG.connect(lp);// tre copie del brusio, sfasate e a velocità diverse: centinaia di voci in più
+  for(const[r,off]of[[1,0],[.965,2.7],[1.04,5.1]]){const s=AC.createBufferSource();s.buffer=CRW.buf.babble;s.loop=true;s.playbackRate.value=r;s.connect(bedG);s.start(AC.currentTime,off)}
+  CRW.nodes={out,mix,lp,bedG};CRW.ready=true;
+  CRW.buf.roar=await renderCrowd('roar',{n:C.voices,len:5,loop:true});
+  const roarG=AC.createGain();roarG.gain.value=0;roarG.connect(mix);for(const[r,off]of[[1,0],[1.03,1.9]]){const s=AC.createBufferSource();s.buffer=CRW.buf.roar;s.loop=true;s.playbackRate.value=r;s.connect(roarG);s.start(AC.currentTime,off)}CRW.nodes.roarG=roarG;
+  CRW.buf.protest=await renderCrowd('protest',{n:110,len:3});
+  CRW.buf.chants=[];for(const notes of CHANTS2){let T=.4;for(const[,d]of notes)T+=d;CRW.buf.chants.push(await renderCrowd('chant',{n:C.chantVoices,len:T+1,notes,base:rnd(118,150)}))}}
+ catch(err){console.warn('pubblico',err)}CRW.busy=false}
+async function teamChant(tm){const m=IGS.audio.teamMelody[tm];if(!m)return null;CRW.buf.team=CRW.buf.team||[];if(!CRW.buf.team[tm]){let T=.4;for(const[,d]of m)T+=d;CRW.buf.team[tm]=await renderCrowd('chant',{n:IGS.audio.crowd.chantVoices,len:T+1,notes:m,base:130})}return CRW.buf.team[tm]}
+function playBuf(b,vol,rates){if(!b||!CRW.nodes)return;for(const[r,off,v]of rates||[[1,0,1],[1.006,.045,.8]]){const s=AC.createBufferSource(),g2=AC.createGain();s.buffer=b;s.playbackRate.value=r;g2.gain.value=vol*v;s.connect(g2);g2.connect(CRW.nodes.mix);s.start(AC.currentTime+off);s.onended=()=>{try{g2.disconnect()}catch(_){}}}}
+// il vecchio rumore bianco del tifo sparisce; crowd()/cheer() pilotano il pubblico nuovo
+crowd=function(v){CRW.base=v>.04?1:.6;try{if(crowdG)crowdG.gain.value=0}catch(_){}};
+cheer=function(peak,dur){try{if(crowdG)crowdG.gain.value=0}catch(_){}if(peak>=.3)CRW.ev=Math.max(CRW.ev,clamp(peak*1.6,0,1.3));else CRW.ev=Math.max(CRW.ev,peak)};
+function crowdProtest(s){if(!CRW.buf.protest)return;playBuf(CRW.buf.protest,IGS.audio.crowd.protest*clamp(s,.4,1.2),[[1,0,1],[.97,.12,.7]])}
+/* ---------- quanto è concitata la partita ---------- */
+function crowdTick(dt){if(!AC)return;if(!CRW.ready){if(!CRW.busy&&sndOn)crowdBuild();return}const C=IGS.audio.crowd,N=CRW.nodes,t=AC.currentTime;
+ let I=.18;const live=state==='3v3'&&M&&M.pl&&!TRAIN;
+ if(live){const b=M.ball,o=b.owner;
+  // palla vicino all'area: si alza
+  const dG=Math.min(b.x,FL-b.x),near=clamp(1-(dG-BOXD*.6)/(FL*.32),0,1);I+=.42*near*near;
+  // cambio di possesso rapido
+  if(o&&CRW.lastOwner&&o.team!==CRW.lastOwner.team){CRW.ev=Math.max(CRW.ev,hyp(b.vx,b.vy)>6||tNow-CRW.lastOwnerT<2?.38:.2)}if(o){if(o!==CRW.lastOwner)CRW.lastOwnerT=tNow;CRW.lastOwner=o}
+  // tiro verso la porta: "ooh"
+  if(!o&&b.dir&&CRW.shotK!==b.dir&&hyp(b.vx,b.vy)>16&&dG<30){CRW.shotK=b.dir;CRW.ev=Math.max(CRW.ev,.55)}
+  // cori a ondate, più rari quando la partita è accesa
+  CRW.chantNext-=dt;if(CRW.chantNext<=0&&CRW.buf.chants&&CRW.buf.chants.length&&!M.paused){CRW.chantNext=rnd(9,17);const tm=Math.random()<.5?0:1;const own=IGS.audio.teamMelody[tm];
+   if(own)teamChant(tm).then(bb=>playBuf(bb,C.chant*CRW.base));else playBuf(pick(CRW.buf.chants),C.chant*CRW.base*(1-.4*CRW.I))}}
+ else if(state==='3v3End')I=.14;else I=.08;
+ CRW.ev=Math.max(0,CRW.ev-dt*.35);I=Math.min(1.3,I+CRW.ev);CRW.It=I;const k=I>CRW.I?1-Math.exp(-dt/.35):1-Math.exp(-dt/1.6);CRW.I+=(CRW.It-CRW.I)*k;const J=CRW.I*CRW.base*(sndOn?1:0);
+ N.bedG.gain.setTargetAtTime(C.bed+(C.bedMax-C.bed)*Math.min(1,J),t,.08);N.lp.frequency.setTargetAtTime(900+3600*Math.min(1,J),t,.1);if(N.roarG)N.roarG.gain.setTargetAtTime(C.roar*Math.max(0,J-.45),t,.1);
+ if(!sndOn||!live&&state!=='3v3End'&&state!=='pk2')N.bedG.gain.setTargetAtTime(state==='menu'?0:C.bed*.5*(sndOn?1:0),t,.3)}
+{const F=frame;frame=function(t){const n=performance.now(),dt=Math.min(.1,(n-(CRW.lt||n))/1000);CRW.lt=n;try{crowdTick(dt)}catch(err){}return F.apply(this,arguments)}}
+// fallo pesante: protesta con fischi
+{const FX=foulX;foulX=function(p,o){const r=FX.apply(this,arguments);try{const heavy=p.fBehind||(p.fSpeed||0)>IGS.fouls.speedRef*1.1||o.hurt;if(heavy)crowdProtest(o.hurt?1.1:.8);else CRW.ev=Math.max(CRW.ev,.25)}catch(_){}return r}}
+{const SC=showCard;showCard=function(p,k,after){try{if(k!=='yellow')crowdProtest(.7)}catch(_){}return SC.apply(this,arguments)}}
+
 /* ---------------- ciclo ---------------- */
 let tNow=0,last=performance.now();
 function frame(now){const dt=Math.min(.033,(now-last)/1000);last=now;tNow+=dt;bub.t+=dt;big.t+=dt;pollPad();
