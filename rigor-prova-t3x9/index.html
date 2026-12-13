@@ -1277,7 +1277,7 @@ function initExtras8(car){M.subs=[0,0];M.maxSubs=car?3:5;M.bench=[[],[]];M.hintH
  if(car&&car.bench)car.bench.forEach((L,tm)=>L.forEach((pp,k)=>{const fm=.92+.16*(pp.form==null?.5:pp.form);M.bench[tm].push({ch:mkTeamChar({name:pp.name,av:MIXON()?mixAv(k):'igor'},car.hue[tm],car.col[tm]),spd:pp.spd*fm,sht:pp.sht*fm,ctl:pp.ctl*fm,gks:pp.gks*fm,sta:pp.sta,pid:pp.id,pos:pp.pos})}));
  else if(!car&&!TRAIN)for(const tm of[0,1])for(let k=0;k<5;k++){const src=LETS[(2*NP+tm*5+k)%LETS.length];M.bench[tm].push(Object.assign({ch:mkTeamChar(mixSrc(src,k+1),M.kits[tm].h-75,M.kits[tm].col)},hashStats(src.name,tm?'#b':'#y')))}
  M.intro=TRAIN?null:{t:0,dur:car?5:3.6,info:car&&car.intro||null};
- M.rain=!INDOOR&&!TRAIN&&(CFG.weather==='rain'||(CFG.weather==='auto'&&Math.random()<.25));M.spl=[];if(INDOOR)WIND.s=WIND.x=WIND.y=0;
+ M.rain=!INDOOR&&!TRAIN&&(CFG.weather==='rain'||(CFG.weather==='auto'&&Math.random()<(typeof IGS!=='undefined'&&IGS.weatherP?IGS.weatherP.rain:.25)));M.spl=[];if(INDOOR)WIND.s=WIND.x=WIND.y=0;
  M.court=['#b8463a','#2f5fa8','#3f9a5a'][Math.floor(Math.random()*3)];M.glt=null}
 function doSub(tm,p,k){const nb=M.bench[tm][k];if(!nb||M.subs[tm]>=M.maxSubs||!p||p.team!==tm||!M.pl.includes(p))return false;const outN=p.ch.name;
  Object.assign(p,{ch:nb.ch,spd:nb.spd,sht:nb.sht,ctl:nb.ctl,gks:nb.gks,sta:nb.sta,pid:nb.pid,en:1,hurt:false,yc:0,state:'run',st:0,ko:0});p.tag=tagOf(p);
@@ -3451,7 +3451,7 @@ function gkTouch(p,d){const b=M.ball,g0=p.gks||1,reach=PR+BRr+(p.dive?(EZ()&&p.t
 /* ---------- secondo tempo: cambio campo ---------- */
 function halfTime(){SFX.whistle(2);bigText(t('ht'),'#ffffff');say(t('ht2'),2.4);M.F=[null,null];M.sp=null;M.extra=0;V.flip=true;kickoff(1);M.pause=Math.max(M.pause,2.8)}
 {const S3=start3;start3=function(){V.flip=false;const r=S3.apply(this,arguments);M.extra=0;M.cLog=null;M.trk=[];M.snow=false;
-  try{M.snow=!INDOOR&&!TRAIN&&(CFG.weather==='snow'||(CFG.weather==='auto'&&!M.rain&&Math.random()<.12));if(M.snow){M.rain=false;M.patches=[];for(let i=0;i<160;i++){const x=rnd(-2,FL+2),y=rnd(-2,FW+2);for(let j=0;j<3;j++)M.patches.push({x:x+rnd(-2,2),y:y+rnd(-1.5,1.5),r:rnd(.6,2.4),e:rnd(.45,.9),a:rnd(0,3)})}}}catch(_){}
+  try{M.snow=!INDOOR&&!TRAIN&&(CFG.weather==='snow'||(CFG.weather==='auto'&&!M.rain&&Math.random()<(IGS.weatherP?IGS.weatherP.snowNoRain:.12)));if(M.snow){M.rain=false;M.patches=[];for(let i=0;i<160;i++){const x=rnd(-2,FL+2),y=rnd(-2,FW+2);for(let j=0;j<3;j++)M.patches.push({x:x+rnd(-2,2),y:y+rnd(-1.5,1.5),r:rnd(.6,2.4),e:rnd(.45,.9),a:rnd(0,3)})}}}catch(_){}
   try{if(!M.p2){const k=DK();const m=[[.82,.82,.82,.88],[.9,.9,.9,.93],[1,1,1,1],[1.05,1.06,1.08,1.03],[1.1,1.12,1.15,1.06]][k];for(const p of M.pl)if(p.team===1){p.sht*=m[0];p.ctl=(p.ctl||1)*m[1];p.gks=(p.gks||1)*m[2];p.sta=(p.sta||1)*m[3]}}}catch(_){}
   return r}}
 /* ---------- recupero: il tempo non scade durante un'azione pericolosa ---------- */
@@ -3658,7 +3658,7 @@ function paintChar(ch,k0,k1){if(!imgOK)return;const an=ANIMSRC[ch.av]&&ANIMOK[ch
  const hd=ch.head&&ch.head.k!=='none'?ch.head:(ch.av==='she'?{k:'bow',col:'#ff8ab6'}:ch.av==='queer'?{k:'star',col:'nb'}:null);
  if(hd){c.save();accMap(c,EYES);({cap:accCap,bow:accBow,star:accStar,flower:accFlower}[hd.k]||accCap)(c,hd.col);c.restore()}}
 /* ---------- 3 contro 3 indoor, senza portieri, porte piccolissime ---------- */
-{const S3=start3;start3=function(train,car){const v3=!train&&!car&&FMT==='3';if(v3)FMT='in';let r;try{r=S3.apply(this,arguments)}finally{if(v3)FMT='3'}M.v3=v3;if(!v3)return r;
+{const S3=start3;start3=function(train,car){const F0=FMT,v3=!train&&!car&&(FMT==='3'||FMT==='3g');if(v3)FMT=F0==='3g'?'5':'in';let r;try{r=S3.apply(this,arguments)}finally{if(v3)FMT=F0}M.v3=v3;if(!v3)return r;
   FL=48;FW=28;GM0=FW/2-1.15;GM1=FW/2+1.15;GH3=.95;BOXD=6;BOXW=6;OUTB=7;PENX=5;
   M.pl=M.pl.filter(p=>p.i!==4&&p.i!==2);for(const p of M.pl)p.gk=false;
   M.C=[M.pl.find(p=>p.team===0&&p.i===0),M.p2?M.pl.find(p=>p.team===1&&p.i===0):null];M.ctrl=M.C[0];if(M.bench)M.bench=[[],[]];
@@ -4067,7 +4067,7 @@ function exStart(){const two=PLAYERS2();{const D=teamDB();if(!CFG.t0||!exTeam(CF
  const xa=bestXI(A.squad,n),xb=bestXI(B.squad,n);
  const car={ex:true,ev:{k:'ex'},home:toEngine(xa),away:toEngine(xb),hue:[h0,h1],col:[A.col,c1],names:[A.short,B.short],codes:[A.code,B.code],bench:[bench(A,xa),bench(B,xb)],
   intro:{comp:t('mEx'),lines:[A.name,B.name]},indoor:FMT==='in',mins:CFG.mins||4};LASTEX=car;start3(false,car);if(two){M.p2=true;M.C=[M.pl.find(p=>p.team===0&&p.i===0),M.pl.find(p=>p.team===1&&p.i===0)]}}
-{const PM=playMode;playMode=function(id){if(id==='ex'&&FMT!=='3'){au();exStart();return}return PM.apply(this,arguments)}}
+{const PM=playMode;playMode=function(id){if(id==='ex'&&FMT!=='3'&&FMT!=='3g'){au();exStart();return}return PM.apply(this,arguments)}}
 {const S3=start3;start3=function(train,car){const r=S3.apply(this,arguments);M.code=car&&car.codes?car.codes.slice():null;M.np0=null;M.exiting=null;return r}}
 {const CA=carAfterMatch;carAfterMatch=function(f){if(M.car&&M.car.ex){M.car=null;state='3v3';endMatch();return}return CA.apply(this,arguments)}}
 {const bA=$('bAgain'),old=bA.onclick;bA.onclick=function(){if(mode!=='mot'&&LASTEX&&!TRAIN&&state==='3v3End'&&M&&M.code){$('end').classList.remove('on');start3(false,LASTEX);return}return old&&old.apply(this,arguments)}}
@@ -5615,6 +5615,69 @@ function preClose(){if(M.preTac!==2)return;M.preTac=0;if(M.preSubs)M.subs=M.preS
 {const DS=doSub;doSub=function(tm,p,k){if(M.preTac!==2)return DS.apply(this,arguments);const nb=M.bench[tm][k];if(!nb||!p)return false;
   const back={ch:p.ch,spd:p.spd,sht:p.sht,ctl:p.ctl,gks:p.gks,sta:p.sta,pid:p.pid,pos:p.pos||({gk:'POR',def:'DIF',mid:'CEN',wing:'ALA',att:'ATT',fwd:'ATT'})[p.role]||'CEN'};
   const sv=M.subs[tm];M.subs[tm]=0;const ok=DS.apply(this,arguments);M.subs[tm]=sv;if(ok){M.bench[tm].splice(k,0,back)}return ok}}
+
+/* ============================================================
+   EXTRA 45 (13 dic): terzo giro di Alessandro — SEZIONI B (impostazioni partita) ed E (comportamento e difficoltà)
+   ============================================================ */
+IGS.weatherP={rain:.30,snowNoRain:.10/.70};           // "come capita": 60% sole, 30% pioggia, 10% neve
+IGS.windVar={min:.9,max:4,tau:35};                     // vento variabile: da poco (0,9) a forte (4), cambia piano (s)
+IGS.glass={h:3.2,alpha:.15,front:.07,post:6,out:1.6};          // teca di vetro dell'indoor (altezza m)
+IGS.ballH={indoorGrav:.55,lift11:3.0,lift5:2.3,liftIn:1.9,lift3:1.6};
+IGS.lift.window=.6;IGS.lift.impulse=1.0;IGS.lift.pop=.45;IGS.lift.thr=.2;AT=IGS.lift.window;
+IGS.attack.midSideMax=2;IGS.attack.midPress=2.4;IGS.attack.byline={11:7,5:4,3:3};
+/* E1. Normale più facile */
+IGS.diff.cpuSpeed=[.86,.9,.95,1.04,1.08];IGS.diff.teamSteal=[1.3,1.2,1.12,.9,.8];
+Object.assign(IGS.steal,{react:[1.8,1.3,1.0,.55,.4],winSlow:[.45,.55,.65,.85,.92],winMove:[.2,.27,.34,.55,.65]});IGS.fouls.aiSlide=[.04,.07,.11,.18,.22];
+/* ---------- B1. giocatori e campo separati ---------- */
+const FMTMAP={n:f=>f==='11'?11:(f==='3'||f==='3g')?3:5,ind:f=>f==='in'||f==='3',make:(n,ind)=>n===11?'11':n===3?(ind?'3':'3g'):(ind?'in':'5')};
+{const RO=renderOpt;renderOpt=function(){const r=RO.apply(this,arguments);try{if(MN.mode!=='ex')return r;const S=$('sOpt'),row=S.querySelector('[data-fm]')&&S.querySelector('[data-fm]').closest('.orow');if(!row)return r;
+  const n=FMTMAP.n(FMT),ind=FMTMAP.ind(FMT);
+  const pl=chips('pn',[['11',L2('11 contro 11','11 vs 11')],['5',L2('5 contro 5','5 vs 5')],['3',L2('3 contro 3, senza portiere','3 vs 3, no keepers')]],String(n));
+  const su=chips('su',[['grass',L2('Prato','Grass')],['in',n===11?L2('Indoor (non per l\'11)','Indoor (not for 11)'):L2('Indoor con le sponde','Indoor with walls'),n===11]],ind?'in':'grass');
+  row.outerHTML=orow(L2('Giocatori','Players'),pl+`<div class="muted2" style="margin-top:6px">${n===11?L2('11 contro 11 sul prato','11-a-side on grass'):n===5?(ind?L2('5 contro 5 indoor, con le sponde e la teca di vetro','5-a-side indoor, with walls and a glass case'):L2('5 contro 5 sul prato','5-a-side on grass')):(ind?L2('3 contro 3 indoor, con le sponde','3-a-side indoor, with walls'):L2('3 contro 3 sul prato','3-a-side on grass'))}</div>`)+orow(L2('Campo','Pitch'),su);
+  const set=f=>{FMT=f;lsSet('rigor_fmt',f);if(FMTMAP.ind(f)&&CFG.weather==='snow'){}try{drawOpts();texts()}catch(_){}renderOpt()};
+  S.querySelectorAll('[data-pn]').forEach(b=>b.onclick=()=>{const nn=+b.dataset.pn;set(FMTMAP.make(nn,nn===11?false:FMTMAP.ind(FMT)))});
+  S.querySelectorAll('[data-su]').forEach(b=>b.onclick=()=>{if(b.disabled)return;set(FMTMAP.make(FMTMAP.n(FMT),b.dataset.su==='in'))});
+  // meteo: "come capita", la neve non c'è in indoor
+  const wr=S.querySelector('[data-wt]')&&S.querySelector('[data-wt]').closest('.orow');if(wr){const W0=CFG.weather||'auto';
+   wr.outerHTML=orow(t('oWeather'),chips('wt',[['auto',L2('Come capita','Any')],['sun',t('sun')],['rain',ind?t('rain')+' ✕':t('rain'),ind],['snow',ind?t('snow')+' ✕':t('snow'),ind]],W0)+(ind?`<div class="muted2" style="margin-top:6px">${L2('Indoor: niente pioggia né neve.','Indoor: no rain or snow.')}</div>`:''));
+   S.querySelectorAll('[data-wt]').forEach(b=>b.onclick=()=>{if(b.disabled)return;CFG.weather=b.dataset.wt;cfgSave();renderOpt()})}
+  // vento: anche "come capita" e "variabile"
+  const vr=S.querySelector('[data-wd]')&&S.querySelector('[data-wd]').closest('.orow');if(vr){vr.outerHTML=orow(t('oWind'),chips('wd',[['none',t('w0')],['low',t('w1')],['mid',t('w2')],['high',t('w3')],['auto',L2('Come capita','Any')],['var',L2('Variabile','Changing')]],CFG.wind||'none'));
+   S.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{CFG.wind=b.dataset.wd;cfgSave();setWind();renderOpt()})}
+ }catch(err){console.warn(err)}return r}}
+/* ---------- B4. vento "come capita" e "variabile" ---------- */
+{const SW=setWind;setWind=function(){const w0=CFG.wind;WIND.vary=false;if(w0==='auto')CFG.wind=pick(['none','low','low','mid','mid','high']);else if(w0==='var'){CFG.wind='mid';WIND.vary=true}
+  try{return SW.apply(this,arguments)}finally{CFG.wind=w0;if(WIND.vary){WIND.vt=rnd(IGS.windVar.min,IGS.windVar.max)}}}}
+{const U=upd3;upd3=function(dt){try{if(WIND.vary&&state==='3v3'&&!M.paused){const V2=IGS.windVar;if(Math.random()<dt/12)WIND.vt=rnd(V2.min,V2.max);WIND.s0+=(WIND.vt-WIND.s0)*Math.min(1,dt/V2.tau)}}catch(_){}return U.apply(this,arguments)}}
+/* ---------- B2. indoor: teca di vetro, palla meno alta ---------- */
+function drawGlass(front){if(!INDOOR||TRAIN&&false)return;const G=IGS.glass,H=G.h,c=ws(FL/2,FW/2);
+ const D=IGS.glass.out,walls=[[[-D,-D],[FL+D,-D]],[[FL+D,-D],[FL+D,FW+D]],[[FL+D,FW+D],[-D,FW+D]],[[-D,FW+D],[-D,-D]]];
+ for(const[a,b]of walls){const m=ws((a[0]+b[0])/2,(a[1]+b[1])/2),isFront=m.y>c.y+4||(V.port&&m.y>c.y+4);if(isFront!==front)continue;
+  const p0=ws(a[0],a[1],1),p1=ws(b[0],b[1],1),q0=ws(a[0],a[1],1+H),q1=ws(b[0],b[1],1+H);g.save();
+  g.fillStyle=`rgba(205,232,255,${front?G.front:G.alpha})`;g.beginPath();g.moveTo(p0.x,p0.y);g.lineTo(p1.x,p1.y);g.lineTo(q1.x,q1.y);g.lineTo(q0.x,q0.y);g.closePath();g.fill();
+  const L=hyp(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/G.post));g.strokeStyle=`rgba(255,255,255,${front?.18:.3})`;g.lineWidth=1.2;
+  for(let i=0;i<=n;i++){const x=a[0]+(b[0]-a[0])*i/n,y=a[1]+(b[1]-a[1])*i/n,u=ws(x,y,1),v=ws(x,y,1+H);g.beginPath();g.moveTo(u.x,u.y);g.lineTo(v.x,v.y);g.stroke()}
+  g.strokeStyle=`rgba(255,255,255,${front?.35:.6})`;g.lineWidth=2;g.beginPath();g.moveTo(q0.x,q0.y);g.lineTo(q1.x,q1.y);g.stroke();
+  // riflesso
+  g.strokeStyle=`rgba(255,255,255,${front?.08:.14})`;g.lineWidth=6;for(let i=0;i<n;i+=2){const x=a[0]+(b[0]-a[0])*(i+.3)/n,y=a[1]+(b[1]-a[1])*(i+.3)/n,x2=a[0]+(b[0]-a[0])*(i+.6)/n,y2=a[1]+(b[1]-a[1])*(i+.6)/n,u=ws(x,y,1.3),v=ws(x2,y2,1+H*.85);g.beginPath();g.moveTo(u.x,u.y);g.lineTo(v.x,v.y);g.stroke()}
+  g.restore()}}
+{const DG=drawGoal;drawGoal=function(front){if(!front)try{drawGlass(false)}catch(_){}const r=DG.apply(this,arguments);if(front)try{drawGlass(true)}catch(_){}return r}}
+{const U=upd3;upd3=function(dt){const r=U.apply(this,arguments);try{if(state==='3v3'&&INDOOR&&!TRAIN){const b=M.ball;if(!b.owner&&b.z>.3&&b.vz>0)b.vz-=GRAV*IGS.ballH.indoorGrav*dt;if(b.z>IGS.glass.h){b.z=IGS.glass.h;b.vz=-Math.abs(b.vz)*.3}}}catch(_){}return r}}
+LIFTV=function(){const B=IGS.ballH;return Math.sqrt(2*GRAV*(M&&M.v3?B.lift3:INDOOR?B.liftIn:NP===11?B.lift11:B.lift5))};
+/* ---------- E4. pallonetto più pronto: basta tirare un po' indietro, la palla si alza subito ---------- */
+{const BP=ballPhys;ballPhys=function(dt,inGoal){try{const b=M.ball;if(b.at>0&&b.dir&&b.liftK!==b.dir&&b.last&&HUM(b.last.team)){CT=b.last.team;const j=inputDir();CT=0;
+   if(hyp(j.x,j.y)>.3){const f=j.x*b.dir.x+j.y*b.dir.y;if(f<-IGS.lift.thr&&f>=-.35){b.liftK=b.dir;const vT=LIFTV();b.vz=Math.max(b.vz,vT*IGS.lift.impulse*Math.min(1,-f*1.6));b.z=Math.max(b.z,IGS.lift.pop)}}}}catch(_){}return BP.apply(this,arguments)}}
+/* ---------- E2. niente tiki-taka a centrocampo: dopo qualche passaggio laterale o indietro si va avanti ---------- */
+{const PB=passBall;passBall=function(p,dir,q){try{if(p&&(!HUM(p.team)||window.BOT)&&!M.sp&&!p.gk&&state==='3v3'&&!TRAIN&&q){const sg=p.team?-1:1,F=ftState(p.team),dx=(q.x-p.x)*sg;
+   if(dx<2.5){const press=opps(p).some(o=>hyp(o.x-p.x,o.y-p.y)<IGS.attack.midPress);if((F.mid||0)>=IGS.attack.midSideMax+2){const fw=mates(p).filter(m=>!m.gk&&(m.x-p.x)*sg>4&&lane(p,m.x,m.y,1.6)).sort((a,c)=>(c.x-a.x)*sg-(a.x-c.x)*sg*0)[0];if(fw){F.mid=0;return PB.call(this,p,norm(fw.x-p.x,fw.y-p.y),fw)}}if(!press&&(F.mid||0)>=IGS.attack.midSideMax){p.ai=.45;p.tx=clamp(p.x+sg*10,2,FL-2);p.ty=p.y+(FW/2-p.y)*.2;p.drib={t:tNow+.9,side:0};F.mid=0;return}F.mid=(F.mid||0)+1}
+   else if(dx>4)F.mid=0}}catch(_){}return PB.apply(this,arguments)}}
+{const U=upd3;upd3=function(dt){const r=U.apply(this,arguments);try{const o=M.ball.owner;if(o){const F=ftState(o.team);if(F.lastO!==o.team){F.mid=0;F.lastO=o.team}}}catch(_){}return r}}
+/* ---------- E3. vicino alla linea di fondo non si va a sbattere: cross, cutback o passaggio ---------- */
+{const AW=aiWithBall;aiWithBall=function(p,dt){try{if(!M.sp&&!p.gk&&!TRAIN&&(!HUM(p.team)||window.BOT)&&p.ai-dt<=0){const sg=p.team?-1:1,G0x=p.team?0:FL,dEnd=Math.abs(G0x-p.x),lim=IGS.attack.byline[M.v3?3:NP===11?11:5]||4;
+   if(dEnd<lim&&Math.abs(p.y-FW/2)>(GM1-GM0)/2+1.5){const ms=mates(p).filter(m=>!m.gk);const box=ms.filter(m=>Math.abs(G0x-m.x)<BOXD+4&&Math.abs(m.y-FW/2)<BOXW+2).sort((a,c)=>Math.abs(a.y-FW/2)-Math.abs(c.y-FW/2));
+    p.ai=.3;if(box.length&&!M.v3&&typeof aiCross==='function'){aiCross(p,box[0]);return}const cut=ms.sort((a,c)=>hyp(a.x-(G0x-sg*BOXD),a.y-FW/2)-hyp(c.x-(G0x-sg*BOXD),c.y-FW/2))[0];
+    if(cut){passBall(p,norm(cut.x-p.x,cut.y-p.y),cut);return}aiShoot(p);return}}}catch(_){}return AW.apply(this,arguments)}}
 
 /* ---------------- ciclo ---------------- */
 let tNow=0,last=performance.now();
