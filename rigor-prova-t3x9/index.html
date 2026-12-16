@@ -4007,7 +4007,7 @@ Object.assign(TX,{suspS:['SOSPENSIONE TEMPORANEA','TEMPORARY SUSPENSION'],suspTx
   const mate=M.pl.filter(p=>p.team===tk.team&&!p.gk&&p!==tk).sort((a,c)=>hyp(a.x-FL/2,a.y-FW/2)-hyp(c.x-FL/2,c.y-FW/2))[0];
   tk.x=FL/2-sg*(PR+BRr+.1);tk.y=FW/2;tk.fx=sg;tk.fy=0;if(mate){mate.x=FL/2-sg*1.2;mate.y=FW/2+(Math.random()<.5?2.6:-2.6);mate.vx=mate.vy=0}
   b.x=FL/2;b.y=FW/2;M.sp={p:tk,kind:'ko',t:0,bx:FL/2,by:FW/2,px:tk.x,py:tk.y};if(HUM(tk.team))say(t('koHint'),2)}}}catch(err){console.warn(err)}return r}}
-{const HK=humanKick;humanKick=function(c,pw,tap){if(M.sp&&M.sp.p===c&&M.sp.kind==='ko'){CT=c.team;const dir=spDir(c)||inputDirOr(c);CT=0;
+{const HK=humanKick;humanKick=function(c,pw,tap){if(M.sp&&M.sp.p===c&&M.sp.kind==='ko'&&(tap||!(IGS.ko&&IGS.ko.shoot))){CT=c.team;const dir=spDir(c)||inputDirOr(c);CT=0;
   let q=passTarget(c,dir,.5);if(!q)q=M.pl.filter(p=>p.team===c.team&&p!==c&&!p.gk).sort((a,b)=>hyp(a.x-c.x,a.y-c.y)-hyp(b.x-c.x,b.y-c.y))[0];
   if(q){passBall(c,norm(q.x-c.x,q.y-c.y),q);M.ball.at=0}return}return HK.apply(this,arguments)}}
 {const SPK=setPieceKick;setPieceKick=function(p,kind){if(kind==='ko'){const q=M.pl.filter(m=>m.team===p.team&&m!==p&&!m.gk).sort((a,b)=>hyp(a.x-p.x,a.y-p.y)-hyp(b.x-p.x,b.y-p.y))[0];if(q){passBall(p,norm(q.x-p.x,q.y-p.y),q);return}}
@@ -5174,7 +5174,7 @@ function crowdTick(dt){if(!AC)return;if(!CRW.ready){if(!CRW.busy&&sndOn)crowdBui
 IGS.gk={jump:.8,slowCatch:.97,longBall:.38};
 IGS.party={cupEveryWin:true,dance:4,lap:2};
 /* ---------- calcio d'inizio: il primo passaggio va sempre al compagno più vicino ---------- */
-{const HK=humanKick;humanKick=function(c,pw,tap){if(M.sp&&M.sp.p===c&&M.sp.kind==='ko'&&!M.v3){const q=M.pl.filter(p=>p.team===c.team&&p!==c&&!p.gk).sort((a,b)=>hyp(a.x-c.x,a.y-c.y)-hyp(b.x-c.x,b.y-c.y))[0];
+{const HK=humanKick;humanKick=function(c,pw,tap){if(M.sp&&M.sp.p===c&&M.sp.kind==='ko'&&!M.v3&&IGS.ko&&IGS.ko.forceNearest){const q=M.pl.filter(p=>p.team===c.team&&p!==c&&!p.gk).sort((a,b)=>hyp(a.x-c.x,a.y-c.y)-hyp(b.x-c.x,b.y-c.y))[0];
   if(q){passBall(c,norm(q.x-c.x,q.y-c.y),q);M.ball.at=0;return}}return HK.apply(this,arguments)}}
 /* ---------- portiere: salta sui pallonetti che scendono sotto la traversa; palloni lenti trattenuti ---------- */
 function gkTouch(p,d){const b=M.ball,g=p.gks||1,G=IGS.gk,reach=PR+BRr+(p.dive?(EZ()&&p.team?.45:.62)*(.6+.45*g):.25);let hmax=p.dive?2.3:2.0;
@@ -5472,14 +5472,14 @@ function zoneKey(n,form){return n===11?form:(n===3?'n3':'n5')}
 function offStore(key){if(M&&M.car&&!M.car.ex&&typeof CAR!=='undefined'&&CAR&&CAR.teams)return curOff(key);CFG.exOff=CFG.exOff||{};return CFG.exOff[key]=CFG.exOff[key]||{}}
 function slotsFor(n,form){return n===11?(FORMS11[form]||FORMS11['4-4-2']):(n===3?SLOT3D:SLOT5D)}
 // trascinamento dentro la zona (usato in carriera e in partita)
-function zoneDrag(pitch,el,s,z,onDone){let tm=null,shown=null,drag=false,sx=0,sy=0;const R=()=>pitch.getBoundingClientRect();
+function zoneDrag(pitch,el,s,z,onDone){let tm=null,shown=null,drag=false,down=false,sx=0,sy=0;const R=()=>pitch.getBoundingClientRect();
  const show=()=>{if(shown)return;pitch.insertAdjacentHTML('afterbegin',zoneDiv(z));shown=pitch.querySelector('.zone2')};
  const hide=()=>{clearTimeout(tm);if(shown){shown.remove();shown=null}};
  const toXY=e=>{const r=R(),yy=((e.clientX-r.left)/r.width*100-8)/84,xx=(93-(e.clientY-r.top)/r.height*100)/120;return{X:clamp(xx,z.x0,z.x1),Y:clamp(yy,z.y0,z.y1)}};
- el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();sx=e.clientX;sy=e.clientY;drag=false;try{el.setPointerCapture(e.pointerId)}catch(_){}tm=setTimeout(()=>{show();drag=true;el.classList.add('zdrag')},240)},true);
- el.addEventListener('pointermove',e=>{if(!drag){if(Math.hypot(e.clientX-sx,e.clientY-sy)>8){clearTimeout(tm);show();drag=true;el.classList.add('zdrag')}else return}const{X,Y}=toXY(e);el.style.left=(8+Y*84)+'%';el.style.top=(93-X*120)+'%'},true);
- el.addEventListener('pointerup',e=>{const was=drag;hide();el.classList.remove('zdrag');drag=false;if(!was)return;e.stopPropagation();const{X,Y}=toXY(e);onDone({dx:X-s.x,dy:Y-s.y})},true);
- el.addEventListener('pointercancel',()=>{hide();drag=false;el.classList.remove('zdrag')},true)}
+ el.addEventListener('pointerdown',e=>{if(e.button!=null&&e.button>0)return;e.preventDefault();e.stopPropagation();pitch.querySelectorAll('.zsel').forEach(x=>x.classList.remove('zsel'));el.classList.add('zsel');down=true;sx=e.clientX;sy=e.clientY;drag=false;try{el.setPointerCapture(e.pointerId)}catch(_){}tm=setTimeout(()=>{show();drag=true;el.classList.add('zdrag')},240)},true);
+ el.addEventListener('pointermove',e=>{if(!down||(e.pointerType==='mouse'&&!(e.buttons&1)))return;if(!drag){if(Math.hypot(e.clientX-sx,e.clientY-sy)>8){clearTimeout(tm);show();drag=true;el.classList.add('zdrag')}else return}const{X,Y}=toXY(e);el.style.left=(8+Y*84)+'%';el.style.top=(93-X*120)+'%'},true);
+ el.addEventListener('pointerup',e=>{const was=drag&&down;down=false;hide();el.classList.remove('zdrag');el.classList.remove('zsel');drag=false;try{el.releasePointerCapture(e.pointerId)}catch(_){}if(!was)return;e.stopPropagation();const{X,Y}=toXY(e);onDone({dx:X-s.x,dy:Y-s.y})},true);
+ el.addEventListener('pointercancel',()=>{down=false;hide();drag=false;el.classList.remove('zdrag');el.classList.remove('zsel')},true);el.addEventListener('lostpointercapture',()=>{if(down&&!drag){down=false;hide();el.classList.remove('zsel')}},true)}
 /* ---------- carriera: calcetto e modalità "Sposta le posizioni" ---------- */
 {const TS=tabSquad;tabSquad=function(C){const r=TS.apply(this,arguments);try{const pitch=$('pitch'),n=NPL(),form=CAR.form||'4-4-2';if(!pitch)return r;
   if(n===11&&!POSEDIT)return r;// 11 senza modalità: già gestito (pressione lunga sui gettoni)
@@ -6027,7 +6027,7 @@ const AN={e:{l:0,r:0,u:0,d:0},last:0};
   C.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{DEV.on=b.dataset.dev==='1';try{localStorage.setItem('igs_dev',DEV.on?'1':'0')}catch(_){}if(!DEV.on){DEV.gk=0;DEV.shot=1;DEV.analog=false;DEV.noGK=false}cfgRender()})}}catch(_){}return r}}
 
 /* EXTRA 49 (13 dic): numero di versione in alto a sinistra nelle schermate iniziali */
-const APPVER='51';
+const APPVER='52';
 (()=>{const d=document.createElement('div');d.id='appVer';d.textContent='Igor Soccer Stars · v'+APPVER;d.style.cssText='position:fixed;left:8px;top:6px;z-index:9999;font:700 11px Inter,sans-serif;color:#91E51C;background:rgba(7,22,50,.7);padding:3px 8px;border-radius:8px;pointer-events:none;display:none';
  const add=()=>{document.body.appendChild(d);(function tick(){d.style.display=MENUST.includes(state)?'block':'none';requestAnimationFrame(tick)})()};document.body?add():addEventListener('load',add)})();
 
@@ -6076,6 +6076,37 @@ function medalAt(m,C){const p=m.p,S=Math.max(V.k*2.5,18),q0=ws(p.x,p.y),jm=p.jum
  g.strokeStyle='rgba(110,74,12,.6)';g.lineWidth=Math.max(1,s*.04);g.beginPath();g.arc(0,0,s*.3,0,TAU);g.stroke();
  g.fillStyle='#fff3a6';g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr2=k%2?s*.1:s*.22;g.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2)}g.closePath();g.fill();
  g.restore()}
+
+/* ============================================================
+   EXTRA 51 (16 dic): quarto giro di Alessandro — SEZIONE A (bug) + D4
+   ============================================================ */
+IGS.ko={forceNearest:false,shoot:true};// calcio d'inizio: tocco breve = passaggio (al compagno indicato dalla freccia), tiro caricato = palla dritta dove punta la freccia
+IGS.coin={on:true};
+IGS.lift.thr=.35;IGS.lift.pop=.25;
+/* ---------- A1. sprite dei personaggi: due tele alternate, e ridisegno solo a scalini (meno ridisegni per fotogramma) ---------- */
+IGS.gfx.spriteStep=.25;
+{const PC=paintChar;paintChar=function(ch,k0,k1){const st=IGS.gfx.spriteStep||0;if(st>0){k0=Math.round(k0/st)*st;k1=Math.round(k1/st)*st}
+  if(!ch||!ch.spr)return PC.call(this,ch,k0,k1);
+  if(!ch.spr2){ch.spr2=document.createElement('canvas');ch.spr2.width=ch.spr.width;ch.spr2.height=ch.spr.height;ch.sx2=ch.spr2.getContext('2d')}
+  const old=ch.key,a=ch.spr,ax=ch.sx;ch.spr=ch.spr2;ch.sx=ch.sx2;ch.spr2=a;ch.sx2=ax;// si disegna sulla tela che non è sullo schermo
+  const r=PC.call(this,ch,k0,k1);if(ch.key===old){const b=ch.spr,bx=ch.sx;ch.spr=ch.spr2;ch.sx=ch.sx2;ch.spr2=b;ch.sx2=bx}// niente da ridisegnare: si torna alla tela di prima
+  else if(typeof RLOGON!=='undefined'&&RLOGON){RLOG.n=(RLOG.n||0)+1}
+  return r}}
+if(typeof RLOGON!=='undefined'&&RLOGON){setInterval(()=>{if(RLOG.n>200)RLOG('ridisegni dei personaggi nell\'ultimo secondo: '+RLOG.n+' · stato '+state);RLOG.n=0},1000)}
+/* ---------- A4. sorteggio: lato e calcio d'inizio a caso ---------- */
+{const S3=start3;start3=function(train,car){const r=S3.apply(this,arguments);try{if(!train&&!TRAIN&&IGS.coin.on){M.coin={flip:Math.random()<.5,ko:Math.random()<.5?0:1};V.flip=M.coin.flip;kickoff(M.coin.ko);
+   M.coinMsg=L2('Monetina: ','Coin toss: ')+(M.coin.ko===0?L2('inizi tu','you kick off'):L2('iniziano loro','they kick off'))}}catch(err){console.warn(err)}return r}}
+halfTime=function(){SFX.whistle(2);bigText(t('ht'),'#ffffff');say(t('ht2'),2.4);M.F=[null,null];M.sp=null;M.extra=0;const C=M.coin;V.flip=C?!C.flip:true;kickoff(C?1-C.ko:1);M.pause=Math.max(M.pause,2.8)};
+{const PC=preClose;preClose=function(){const r=PC.apply(this,arguments);try{if(M.coinMsg){say(M.coinMsg,2.6);M.coinMsg=null}}catch(_){}return r}}
+/* ---------- A5. la palla non si alza più quando, dopo un passaggio, guidi un altro giocatore ---------- */
+{const BP=ballPhys;ballPhys=function(dt,inGoal){try{const b=M.ball;if(b.at>0&&b.last&&HUM(b.last.team)&&!window.BOT&&M.ctrl&&M.ctrl!==b.last&&b.liftK!==b.dir)b.at=0}catch(_){}return BP.apply(this,arguments)}}
+/* ---------- D4. il riquadro attacco/difesa anche nella schermata della tattica ---------- */
+{const TR=tacRender;tacRender=function(){const r=TR.apply(this,arguments);try{const C=$('tacC');if(!C||TRAIN||C.querySelector('#tacAD'))return r;
+  const box=document.createElement('div');box.id='tacAD';box.innerHTML=`<h4 style="margin:12px 0 4px">${L2('Attacco e difesa','Attack and defence')}</h4><div class="muted2" style="margin-bottom:6px">${L2('In alto attacchi, in basso difendi; a destra e a sinistra la squadra si allarga o si stringe. In partita è il quadratino accanto alla mappa (tasti T/G e Q/E).','Up attacks, down defends; left and right make the team narrower or wider. In the match it is the small square next to the map (keys T/G and Q/E).')}</div><div id="tacAD2" style="position:relative;width:150px;height:110px;border-radius:12px;background:#0b1233;border:2px solid #ffffff55;touch-action:none;cursor:pointer"><span style="position:absolute;top:4px;left:0;right:0;text-align:center;font:800 11px Inter;color:#cfe">${t('att')}</span><span style="position:absolute;bottom:4px;left:0;right:0;text-align:center;font:800 11px Inter;color:#cfe">${t('def')}</span><i style="position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#ffd84a;box-shadow:0 0 8px #ffd84a"></i></div>`;
+  const before=C.querySelector('#tacClose');C.insertBefore(box,before||null);const el=box.querySelector('#tacAD2'),dot=el.querySelector('i');const draw=()=>{dot.style.left=(TAC.w*100)+'%';dot.style.top=((1-(TAC.d+1)/2)*100)+'%'};draw();
+  const set=e=>{const R=el.getBoundingClientRect();TAC.w=clamp((e.clientX-R.left)/R.width,0,1);TAC.d=clamp(1-2*(e.clientY-R.top)/R.height,-1,1);draw();try{drawTac();saveTac()}catch(_){}};let dn=false;
+  el.addEventListener('pointerdown',e=>{e.preventDefault();dn=true;try{el.setPointerCapture(e.pointerId)}catch(_){}set(e)});el.addEventListener('pointermove',e=>{if(dn)set(e)});const off=()=>{dn=false};el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off)}catch(err){console.warn(err)}return r}}
+(()=>{const st=document.createElement('style');st.textContent='.zsel{outline:3px solid #ffd84a;outline-offset:2px;z-index:3}';document.head.appendChild(st)})();
 
 /* ---------------- ciclo ---------------- */
 let tNow=0,last=performance.now();
