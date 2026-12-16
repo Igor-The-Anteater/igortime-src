@@ -4797,7 +4797,7 @@ AT=IGS.lift.window;
 /* ---------- A1. contatto in scivolata ---------- */
 function slideFoul(p,o,d,behind){if(TRAIN)return false;const F=IGS.fouls,c=(p.sdir.x*o.fx+p.sdir.y*o.fy),ballNear=d<PR+BRr+.55;
  let pr=ballNear?(behind?F.ballBehind:F.ballClean):(behind?F.manBehind:c>-.3?F.manSide:F.manFront);
- pr*=.6+.4*clamp(hyp(p.vx,p.vy)/F.speedRef,0,1.5);p.fBehind=behind;p.fSpeed=hyp(p.vx,p.vy);return Math.random()<pr}
+ pr*=.6+.4*clamp(hyp(p.vx,p.vy)/F.speedRef,0,1.5);if(!HUM(p.team)&&!window.BOT)pr=Math.min(.97,pr*(F.cpuFoulK||1));p.fBehind=behind;p.fSpeed=hyp(p.vx,p.vy);return Math.random()<pr}
 /* ---------- A1. il fallo e il cartellino ---------- */
 function foulCard(p,o){const F=IGS.fouls,G=o.team?0:FL,dG=Math.abs(G-o.x),sgo=o.team?-1:1;
  const cover=M.pl.filter(q=>q.team===p.team&&!q.gk&&q!==p&&Math.abs(G-q.x)<dG-.5&&Math.abs(q.y-o.y)<(NP===11?14:9)).length;
@@ -4805,7 +4805,7 @@ function foulCard(p,o){const F=IGS.fouls,G=o.team?0:FL,dG=Math.abs(G-o.x),sgo=o.
  const dogso=dG<F.dogsoDist[NP===11?0:1]&&cover===0&&central&&toward;
  const fast=clamp(((p.fSpeed||F.speedRef)-F.speedRef*.7)/(F.speedRef*.6),0,1),promising=dG<(NP===11?35:22)&&toward;
  let card=null;if(dogso&&Math.random()<F.redDogso)card='red';else if(Math.random()<F.violent)card='red';
- else if(Math.random()<F.yBase+(p.fBehind?F.yBehind:0)+(promising?F.yPromising:0)+fast*F.yFast)card='yellow';
+ else if(Math.random()<F.yBase+(p.fBehind?F.yBehind:0)+(promising?F.yPromising:0)+fast*F.yFast+((!HUM(p.team)&&!window.BOT)?(F.cpuCardAdd||0):0))card='yellow';
  if(card==='yellow'&&(p.yc||0)>=1)card='red2';
  const reds=(M.st&&M.st.rc)?M.st.rc[p.team]:0;if((card==='red'||card==='red2')&&NP===11&&reds>=F.maxReds11)card=card==='red2'?null:'yellow';
  return{card,dogso}}
@@ -5180,11 +5180,13 @@ IGS.party={cupEveryWin:true,dance:4,lap:2};
 function gkTouch(p,d){const b=M.ball,g=p.gks||1,G=IGS.gk,reach=PR+BRr+(p.dive?(EZ()&&p.team?.45:.62)*(.6+.45*g):.25);let hmax=p.dive?2.3:2.0;
  const toward=(p.team?b.vx>0:b.vx<0),lob=b.z>hmax&&b.z<GH3+.5&&toward&&b.vz<2;if(lob){hmax=2.0+G.jump*(.7+.3*g);p.jump=Math.max(p.jump||0,.45)}
  if(d>reach||b.z>hmax)return false;
- const sp=hyp(b.vx,b.vy),edge=d/reach;let pc=sp<22?.97:sp<31?.72:sp<40?.45:.28;if(EZ()&&p.team)pc*=.75;pc=clamp(pc*(.55+.45*g),.12,.98);if(sp<16)pc=Math.max(pc,G.slowCatch);if(lob)pc=Math.max(pc,.8);
+ const sp=hyp(b.vx,b.vy),edge=d/reach;let pc=sp<22?.97:sp<31?.72:sp<40?.45:.28;if(EZ()&&p.team)pc*=.75;pc=clamp(pc*(.55+.45*g),.12,.98);if(sp<16)pc=Math.max(pc,G.slowCatch);if(lob)pc=Math.max(pc,.8);pc=Math.min(.98,pc+(G.catchAdd||0));
  if(sp>26&&edge>.55&&Math.random()<(sp>36?.6:.4)/(.6+.4*g)){p.cd=.5;return false}
  const sg=p.team?-1:1;
  if(Math.random()<pc){gltCheckSave(p);b.owner=p;b.last=p;b.passTo=null;b.at=0;b.curl=0;p.hold=0;p.safe=2;p.fx=sg;p.fy=0;for(const o of opps(p)){if(!o.gk&&Math.abs(o.x-(p.team?FL:0))<OUTB)o.cd=1}SFX.save();say(p.team===0?t('gkSave'):t('gkSaveThem'),1.6);cheer(.2,1)}
- else{b.vx=sg*Math.abs(b.vx)*.35+rnd(-2,2);b.vy=b.vy*.3+rnd(-7,7);b.vz=3;b.at=0;b.curl=0;b.last=p;b.passTo=null;p.cd=.4;SFX.save();cheer(.25,1)}return true}
+ else{if(Math.random()<(G.parryOut||0)){// respinta fuori: oltre la linea di fondo, a lato della porta (calcio d'angolo)
+  const side=(b.y>FW/2?1:-1)*(Math.random()<.8?1:-1),v0=Math.max(9,hyp(b.vx,b.vy)*.32);b.vx=-sg*v0*.55;b.vy=side*v0*1.05+rnd(-1.5,1.5);b.vz=rnd(3,6.5)}
+  else{b.vx=sg*Math.abs(b.vx)*.3+rnd(-2,2);b.vy=b.vy*.3+(Math.random()<.5?-1:1)*rnd(6,11);b.vz=3}b.at=0;b.curl=0;b.last=p;b.passTo=null;p.cd=.4;SFX.save();cheer(.25,1)}return true}
 /* ---------- replay dopo il gol: acceso di default ---------- */
 try{if(CFG.autoRpV!==1){CFG.autoRp=true;CFG.autoRpV=1;cfgSave()}}catch(_){}
 /* ---------- rinvii del portiere del computer: a volte lancio lungo mirato a chi sta avanti ---------- */
@@ -6027,7 +6029,7 @@ const AN={e:{l:0,r:0,u:0,d:0},last:0};
   C.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{DEV.on=b.dataset.dev==='1';try{localStorage.setItem('igs_dev',DEV.on?'1':'0')}catch(_){}if(!DEV.on){DEV.gk=0;DEV.shot=1;DEV.analog=false;DEV.noGK=false}cfgRender()})}}catch(_){}return r}}
 
 /* EXTRA 49 (13 dic): numero di versione in alto a sinistra nelle schermate iniziali */
-const APPVER='53';
+const APPVER='54';
 (()=>{const d=document.createElement('div');d.id='appVer';d.textContent='Igor Soccer Stars · v'+APPVER;d.style.cssText='position:fixed;left:8px;top:6px;z-index:9999;font:700 11px Inter,sans-serif;color:#91E51C;background:rgba(7,22,50,.7);padding:3px 8px;border-radius:8px;pointer-events:none;display:none';
  const add=()=>{document.body.appendChild(d);(function tick(){d.style.display=MENUST.includes(state)?'block':'none';requestAnimationFrame(tick)})()};document.body?add():addEventListener('load',add)})();
 
@@ -6162,6 +6164,40 @@ subRender=function(){const tm=SUBTM,C=$('subC'),pre=M.preTac===2,left=pre?99:M.m
  $('subClose').onclick=()=>$('subOv').classList.remove('on')};
 /* ---------- B2. "Come si gioca": tattica e moduli ---------- */
 {const OH=openHelp;openHelp=function(){const r=OH.apply(this,arguments);try{const X=$('hX');if(X&&!X.querySelector('.hTac'))X.insertAdjacentHTML('beforeend',`<div class="hTac"><h4>${L2('Tattica e formazione','Tactics and line-up')}</h4><p>${L2('Prima di ogni partita puoi scegliere modulo, stile, attacco e difesa, e la formazione. Nel campetto tieni premuto un giocatore e trascinalo dentro la sua zona. In "Moduli personalizzati" salvi fino a 5 moduli (A–E) con un nome e li richiami quando vuoi. In "Formazione e cambi" tocchi un giocatore: le righe gialle con ★ sono adatte al suo posto; tocchi un compagno per scambiarli di posto o un panchinaro per farlo entrare.','Before every match you can choose formation, style, attack and defence, and the line-up. On the small pitch, hold a player and drag him inside his zone. In "Custom line-ups" you save up to 5 line-ups (A–E) with a name and load them whenever you like. In "Line-up and subs" tap a player: yellow rows with ★ suit his position; tap a teammate to swap places or a substitute to bring him on.')}</p></div>`)}catch(_){}return r}}
+
+/* ============================================================
+   EXTRA 53 (16 dic): quarto giro di Alessandro — SEZIONE C (regole e partita)
+   ============================================================ */
+/* ---------- C1. Normale più facile, più falli e cartellini del computer ---------- */
+IGS.diff.cpuSpeed=[.84,.88,.91,1.02,1.08];IGS.diff.teamSteal=[1.35,1.25,1.2,.92,.8];
+Object.assign(IGS.steal,{react:[1.9,1.4,1.15,.6,.4],winSlow:[.42,.5,.58,.82,.92],winMove:[.18,.24,.3,.52,.65]});
+IGS.fouls.aiSlide=[.05,.09,.15,.2,.24];IGS.fouls.cpuFoulK=1.45;IGS.fouls.cpuCardAdd=.08;
+/* ---------- C4. portiere: trattiene di più, e quando respinge la manda fuori (angolo) ---------- */
+IGS.gk.catchAdd=.12;IGS.gk.parryOut=.6;
+/* ---------- C3. i giocatori non si sovrappongono: si fermano al contatto ---------- */
+IGS.coll={on:true,minD:1.7};
+{const U=upd3;upd3=function(dt){const r=U.apply(this,arguments);try{if(!IGS.coll.on||state!=='3v3'||M.paused||M.celeb||M.scene||M.fkEdit||!M.pl)return r;const L=M.pl,D=IGS.coll.minD;
+  for(let i=0;i<L.length;i++){const a=L[i];if(a.state==='down')continue;for(let j=i+1;j<L.length;j++){const c=L[j];if(c.state==='down')continue;const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy);if(d>=D||d<1e-4)continue;
+   const k=(D-d)/2,ux=dx/d,uy=dy/d,wa=a===M.ball.owner?.3:1,wc=c===M.ball.owner?.3:1,s=wa+wc;a.x-=ux*k*2*wa/s;a.y-=uy*k*2*wa/s;c.x+=ux*k*2*wc/s;c.y+=uy*k*2*wc/s;
+   const va=a.vx*ux+a.vy*uy;if(va>0){a.vx-=va*ux*.6;a.vy-=va*uy*.6}const vc=c.vx*ux+c.vy*uy;if(vc<0){c.vx-=vc*ux*.6;c.vy-=vc*uy*.6}}}}catch(_){}return r}}
+/* ---------- C2. punizione avversaria: tempo fermo, sistemi tu la barriera ---------- */
+IGS.fkEdit={on:true,dist:40};
+function sw(sx,sy){const k=V.k,c=M.cam;let dx,dy;if(V.port){dy=(sx-V.cx)/k;dx=(V.cy-sy)/k}else{dx=(sx-V.cx)/k;dy=(sy-V.cy)/k}if(V.flip){dx=-dx;dy=-dy}return{x:c.x+dx,y:c.y+dy}}
+{const RS=restart;restart=function(kind,team,x,y,taker){const r=RS.apply(this,arguments);try{if(IGS.fkEdit.on&&kind==='free'&&M.sp&&M.sp.p&&!HUM(M.sp.p.team)&&!window.BOT&&!TRAIN&&M.pl.some(p=>HUM(p.team))){const mine=M.pl.find(p=>HUM(p.team))?.team??0,G0=mine?FL:0;
+   if(Math.abs(x-G0)<IGS.fkEdit.dist)setTimeout(()=>{if(M.sp&&M.sp.kind==='free'&&!M.fkEdit)fkEditOpen(mine)},350)}}catch(err){console.warn(err)}return r}}
+function fkEditOpen(tm){M.fkEdit={tm,drag:null};let bar=$('fkBar');if(!bar){bar=document.createElement('div');bar.id='fkBar';document.body.appendChild(bar)}
+ bar.innerHTML=`<b>${L2('Punizione per loro:','Free kick to them:')}</b> ${L2('muovi come vuoi: trascina i tuoi giocatori sul campo e fai la barriera','move as you like: drag your players on the pitch and build the wall')}<button id="fkGo">${L2('Premi qui quando sei pronto','Press here when you are ready')}</button>`;bar.style.display='flex';
+ $('fkGo').onclick=fkEditClose}
+function fkEditClose(){if(!M.fkEdit)return;for(const p of M.pl)if(p.fkPos)p.fkHold=true;M.fkEdit=null;const bar=$('fkBar');if(bar)bar.style.display='none'}
+addEventListener('keydown',e=>{if(M&&M.fkEdit&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();e.stopPropagation();fkEditClose()}},true);
+(()=>{const c=(typeof cv!=='undefined'&&cv)||document.querySelector('canvas');if(!c)return;const pt=e=>{const R=c.getBoundingClientRect();return sw(e.clientX-R.left,e.clientY-R.top)};
+ c.addEventListener('pointerdown',e=>{if(!M||!M.fkEdit)return;const w=pt(e);let best=null,bd=3.2;for(const p of M.pl){if(p.team!==M.fkEdit.tm)continue;const d=hyp(p.x-w.x,p.y-w.y);if(d<bd){bd=d;best=p}}if(best){M.fkEdit.drag=best;e.preventDefault();e.stopPropagation();try{c.setPointerCapture(e.pointerId)}catch(_){}}},true);
+ c.addEventListener('pointermove',e=>{const E=M&&M.fkEdit;if(!E||!E.drag)return;const w=pt(e),b=M.ball,R=fkDist(),p=E.drag;let x=clamp(w.x,-.5,FL+.5),y=clamp(w.y,-.5,FW+.5);const d=hyp(x-b.x,y-b.y);if(d<R){x=b.x+(x-b.x)/(d||1)*R;y=b.y+(y-b.y)/(d||1)*R}p.x=x;p.y=y;p.vx=p.vy=0;p.fkPos={x,y};e.preventDefault()},true);
+ const up=()=>{if(M&&M.fkEdit)M.fkEdit.drag=null};c.addEventListener('pointerup',up,true);c.addEventListener('pointercancel',up,true)})();
+{const U=upd3;upd3=function(dt){if(M&&M.fkEdit){try{M.time=M.time}catch(_){}return}const r=U.apply(this,arguments);try{if(M.sp&&M.sp.kind==='free'){for(const p of M.pl)if(p.fkHold&&p.fkPos){p.x=p.fkPos.x;p.y=p.fkPos.y;p.vx=p.vy=0}}else for(const p of M.pl){if(p.fkPos){p.fkPos=null;p.fkHold=false}}}catch(_){}return r}}
+{const H3=hud3;hud3=function(){H3.apply(this,arguments);try{if(!M.fkEdit)return;const E=M.fkEdit;g.save();for(const p of M.pl){if(p.team!==E.tm)continue;const q=ws(p.x,p.y);g.strokeStyle=E.drag===p?'#ffd84a':'rgba(255,216,74,.55)';g.lineWidth=2;g.setLineDash([4,3]);g.beginPath();g.ellipse(q.x,q.y+V.k*.5,V.k*1.2,V.k*.5,0,0,TAU);g.stroke()}g.setLineDash([]);
+  const b=ws(M.ball.x,M.ball.y);g.strokeStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(b.x,b.y,fkDist()*V.k,fkDist()*V.k*(V.port?1:1),0,0,TAU);g.stroke();g.restore()}catch(_){}}}
+document.head.insertAdjacentHTML('beforeend',`<style>#fkBar{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:30;display:none;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:min(92vw,720px);padding:10px 14px;border-radius:14px;background:rgba(7,22,50,.94);border:2px solid #ffd84a;color:#fff;font:600 13px Inter,sans-serif;text-align:center}#fkBar b{color:#ffd84a}#fkBar button{border:0;border-radius:10px;padding:8px 14px;background:#91E51C;color:#071632;font:800 13px Inter,sans-serif;cursor:pointer}</style>`);
 
 /* ---------------- ciclo ---------------- */
 let tNow=0,last=performance.now();
