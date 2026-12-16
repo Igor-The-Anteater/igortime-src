@@ -636,8 +636,8 @@ function ballPhys(dt,inGoal){const b=M.ball;const n=3;
   if(b.curl&&tNow-b.kt<.7&&b.dir){b.vx+=-b.dir.y*b.curl*h;b.vy+=b.dir.x*b.curl*h}
   if(WIND.s&&!inGoal&&b.z>.4){const gs=(.7+.6*Math.sin(tNow*.6+WIND.ph))*Math.min(1,b.z/2.5);b.vx+=WIND.x*gs*h;b.vy+=WIND.y*gs*h}
   const px0=b.x;b.x+=b.vx*h;b.y+=b.vy*h;b.z+=b.vz*h;b.vz-=GRAV*h;b.rot+=hyp(b.vx,b.vy)*h*1.6;
-  if(b.z<0){b.z=0;if(b.vz<-3){b.vz=-b.vz*.45*(M.rain?.7:1);if(M.rain)splash(b.x,b.y,1)}else b.vz=0}
-  const f=Math.exp((b.z<.05?(M.rain?-.72:M.snow?-1.4:-1.0):-.1)*h);b.vx*=f;b.vy*=f;
+  if(b.z<0){b.z=0;if(b.vz<-3){b.vz=-b.vz*.45*wxBounce();if(M.rain)splash(b.x,b.y,1)}else b.vz=0}
+  const f=Math.exp((b.z<.05?(-wxRoll()):-.1)*h);b.vx*=f;b.vy*=f;
   for(const gx of[0,FL])for(const py of[GM0,GM1]){if(b.z>GH3)continue;const dx=b.x-gx,dy=b.y-py,d=hyp(dx,dy);if(d<BRr+.2&&d>0){const ux=dx/d,uy=dy/d,vn=b.vx*ux+b.vy*uy;if(vn<0){b.vx-=1.8*vn*ux;b.vy-=1.8*vn*uy;SFX.post()}b.x=gx+ux*(BRr+.2);b.y=py+uy*(BRr+.2)}}
   for(const gx of[0,FL]){if((px0-gx)*(b.x-gx)<=0&&b.y>GM0&&b.y<GM1&&b.z>GH3-.25&&b.z<GH3+.35&&!inGoal){b.vx=-b.vx*.5;b.x=px0;b.vz=Math.abs(b.vz)*.5+1;SFX.post()}}
   if(inGoal){if(b.x<-GD+BRr){b.x=-GD+BRr;b.vx=Math.abs(b.vx)*.1}if(b.x>FL+GD-BRr){b.x=FL+GD-BRr;b.vx=-Math.abs(b.vx)*.1}
@@ -1306,7 +1306,7 @@ function subRender(){const tm=SUBTM,C=$('subC'),left=M.maxSubs-M.subs[tm],ord={g
 function drawIntro(){const I=M.intro,a=Math.min(1,I.t*4,(I.dur-I.t)*3);g.save();g.globalAlpha=Math.max(0,a);g.fillStyle='rgba(4,8,24,.86)';g.fillRect(0,0,W,H);
  const pw=Math.min(W-16,820),px=(W-pw)/2,tall=H>W*1.05,top=tall?100:56;
  g.textAlign='center';g.textBaseline='top';g.fillStyle='#ffe08a';g.font=`900 ${tall?18:22}px Inter,"Trebuchet MS",sans-serif`;
- const info=I.info;g.fillText(info&&info.comp?info.comp:(t('friendly')+' · '+(INDOOR?t('fIn'):NP+(LANG==='it'?' contro ':' vs ')+NP)+(M.rain?' · '+(LANG==='it'?'pioggia':'rain'):'')),W/2,top);
+ const info=I.info;g.fillText(info&&info.comp?info.comp:(t('friendly')+' · '+(INDOOR?t('fIn'):NP+(LANG==='it'?' contro ':' vs ')+NP)+(M.rain?' · '+rainWord():'')),W/2,top);
  const ord={gk:0,def:1,mid:2,wing:3,att:4},cw=pw/2-10,lines=NP+4,fs=Math.max(10,Math.min(16,(H-top-70)/(lines+3)));
  for(const tm of[0,1]){const x0=px+tm*(pw/2)+6,y0=top+(tall?34:40);g.textAlign='left';
   g.fillStyle=TC(tm);rr(x0,y0,cw,fs*2.1,8);g.fill();g.fillStyle='#10152e';g.font=`900 ${fs*1.15}px Inter,"Trebuchet MS",sans-serif`;g.fillText(M.tn[tm]+(M.p2?' · P'+(tm+1):''),x0+8,y0+fs*.45);
@@ -6030,7 +6030,7 @@ const AN={e:{l:0,r:0,u:0,d:0},last:0};
   C.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{DEV.on=b.dataset.dev==='1';try{localStorage.setItem('igs_dev',DEV.on?'1':'0')}catch(_){}if(!DEV.on){DEV.gk=0;DEV.shot=1;DEV.analog=false;DEV.noGK=false}cfgRender()})}}catch(_){}return r}}
 
 /* EXTRA 49 (13 dic): numero di versione in alto a sinistra nelle schermate iniziali */
-const APPVER='56';
+const APPVER='57';
 (()=>{const d=document.createElement('div');d.id='appVer';d.textContent='Igor Soccer Stars · v'+APPVER;d.style.cssText='position:fixed;left:8px;top:6px;z-index:9999;font:700 11px Inter,sans-serif;color:#91E51C;background:rgba(7,22,50,.7);padding:3px 8px;border-radius:8px;pointer-events:none;display:none';
  const add=()=>{document.body.appendChild(d);(function tick(){d.style.display=MENUST.includes(state)?'block':'none';requestAnimationFrame(tick)})()};document.body?add():addEventListener('load',add)})();
 
@@ -6249,6 +6249,40 @@ IGS.celeb.camFollow=true;IGS.celeb.camK=2.4;IGS.celeb.camMates=.35;
  if(mt.length){const ax=mt.reduce((s,q)=>s+q.x,0)/mt.length,ay=mt.reduce((s,q)=>s+q.y,0)/mt.length,w=IGS.celeb.camMates;fx=fx*(1-w)+ax*w;fy=fy*(1-w)+ay*w}
  const hx=(V.port?(H-90):W)/2/V.k,hy=(V.port?W:(H-50))/2/V.k,cl=(v,h,L,m)=>h*2>L+2*m?L/2:clamp(v,h-m,L-h+m),gx=cl(fx,hx,FL,5),gy=cl(fy,hy,FW,4.5),k=Math.min(1,(dt||0)*IGS.celeb.camK);
  M.cam.x=px+(gx-px)*k;M.cam.y=py+(gy-py)*k}catch(_){}return r}}
+
+/* ============================================================
+   EXTRA 56 (16 dic): quarto giro — SEZIONE F (fisica e cori)
+   ============================================================ */
+/* ---------- F1. palla e meteo: tutti i coefficienti qui ----------
+   rimbalzo = vz in uscita / vz in entrata (asciutto .45 × bounce)
+   rotolamento = attrito a terra (più alto = si ferma prima; asciutto 1.0)
+   pioggia: intensità I fra rainMin e rainMax, estratta a ogni partita; rimbalzo × (1 − rainBounce·I), attrito 1 − rainSlide·I (il prato bagnato fa scivolare un po') */
+IGS.ballWx={dry:{bounce:1,roll:1.0},snow:{bounce:.42,roll:2.1},rainBounce:.6,rainSlide:.35,rainMin:.35,rainMax:1,indoor:{bounce:1.08,roll:.95}};
+function wxBounce(){const B=IGS.ballWx;if(M.snow)return B.snow.bounce;if(M.rain)return 1-B.rainBounce*(M.rainI==null?.8:M.rainI);if(INDOOR)return B.indoor.bounce;return B.dry.bounce}
+function wxRoll(){const B=IGS.ballWx;if(M.snow)return B.snow.roll;if(M.rain)return 1-B.rainSlide*(M.rainI==null?.8:M.rainI);if(INDOOR)return B.indoor.roll;return B.dry.roll}
+{const S3=start3;start3=function(){const r=S3.apply(this,arguments);try{const B=IGS.ballWx;M.rainI=M.rain?rnd(B.rainMin,B.rainMax):0}catch(_){}return r}}
+function rainWord(){const I=M.rainI||0;return LANG==='it'?(I>.75?'pioggia forte':I<.5?'pioggerella':'pioggia'):(I>.75?'heavy rain':I<.5?'drizzle':'rain')}
+// la pioggia che si vede segue l'intensità
+function drawRain(){g.save();const I=M.rainI==null?.8:M.rainI,a=ws(M.cam.x,M.cam.y),c=ws(M.cam.x+WIND.x,M.cam.y+WIND.y),sx=(c.x-a.x)*.25,n=Math.round(50+190*I);g.strokeStyle=`rgba(200,220,255,${(.22+.2*I).toFixed(2)})`;g.lineWidth=1+.5*I;g.beginPath();
+ for(let i=0;i<n;i++){const x=((i*137.51+tNow*sx*40)%W+W)%W,y=((i*71.3*7+tNow*(700+300*I)+i*13)%(H+40))-20;g.moveTo(x,y);g.lineTo(x-sx*.6-2,y-12-8*I)}g.stroke();g.fillStyle=`rgba(10,20,50,${(.04+.07*I).toFixed(3)})`;g.fillRect(0,0,W,H);g.restore()}
+/* ---------- F2. cori meno professionali ----------
+   Ogni voce appartiene a uno di due gruppi (sorteggio per voce):
+   · "vicini" (near, 50%): a OGNI nota si scostano dalla nota giusta di un valore nuovo fra −1 e +1 semitono
+   · "larghi" (wide, 50%): a OGNI nota pescano un intervallo nuovo entro una quarta (±5 semitoni), più spesso terze (3/4) e quarte (5), a volte una seconda, con qualche centesimo di sbavatura
+   Le deviazioni sono indipendenti nota per nota, quindi le voci non vanno mai in parallelo.
+   Registro: 20% un'ottava sotto, 25% un'ottava sopra con timbro femminile (formanti più alte), il resto all'altezza normale. */
+IGS.audio.crowd.det={near:.5,nearSemi:1,wideSet:[-5,-4,-3,-2,2,3,4,5],wideW:[2,3,3,1,1,3,3,2],wideCents:30,low:.2,high:.25,femaleTract:[1.14,1.24],voiceCents:15,glideNear:.04,glideWide:.07};
+renderCrowd=(function(RC){return async function(kind,opt){if(kind!=='chant')return RC.call(this,kind,opt);const C=IGS.audio.crowd,D=C.det,sr=C.sr,len=opt.len,O=new OfflineAudioContext(2,Math.ceil(sr*len),sr),bus=O.createGain();bus.connect(O.destination);const N=opt.n;
+ const gauss2=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v)};
+ const wsum=D.wideW.reduce((a,b)=>a+b,0),pickWide=()=>{let r=Math.random()*wsum;for(let i=0;i<D.wideSet.length;i++){if((r-=D.wideW[i])<0)return D.wideSet[i]}return D.wideSet[0]};
+ for(let k=0;k<N;k++){const near=Math.random()<D.near,rg=Math.random(),high=rg<D.high,low=!high&&rg<D.high+D.low,oct=high?2:low?.5:1;
+  const tr=high?D.femaleTract[0]+Math.random()*(D.femaleTract[1]-D.femaleTract[0]):1+gauss2()*.06,pan=Math.random()*1.8-.9;
+  const late=Math.random()<C.lagOffP,lag=Math.abs(gauss2())*(late?C.lagOff:C.lagOn),f0=(opt.base||130)*Math.pow(2,C.transpose/12)*oct*Math.pow(2,gauss2()*D.voiceCents/1200);
+  const V=voiceInto(O,bus,{tract:tr,pan,vib:f0*(.006+Math.random()*.016),vibHz:4.2+Math.random()*2});let t=.05+lag;V.amp.gain.setValueAtTime(0,0);
+  for(const[st,d,v]of opt.notes){const dev=near?(Math.random()*2-1)*D.nearSemi:pickWide()+gauss2()*D.wideCents/100;
+   V.s.frequency.setTargetAtTime(f0*Math.pow(2,(st+dev)/12),t,near?D.glideNear:D.glideWide);V.setV(v,t,.04);const a=(.55+Math.random()*.45)/Math.sqrt(N)*(high?.85:1);V.amp.gain.setTargetAtTime(a,t,.04);V.amp.gain.setTargetAtTime(a*.7,t+d*.8,.05);t+=d*(1+gauss2()*(late?.05:.015))}
+  V.amp.gain.setTargetAtTime(0,t,.12);V.start(0,Math.min(len,t+.8))}
+ const b=await O.startRendering();let e=0;for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=4)e+=d[i]*d[i]}const rms=Math.sqrt(e/(b.length/2))||1,gk=.12/rms;for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]*=gk}return b}})(renderCrowd);
 
 /* ---------------- ciclo ---------------- */
 let tNow=0,last=performance.now();
