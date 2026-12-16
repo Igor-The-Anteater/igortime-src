@@ -2685,7 +2685,7 @@ function tabSquad(C){const n=NPL(),T=CAR.teams[CAR.club],S=slotDefs(CAR.form,n);
  const ps=T.squad.map(i=>CAR.players[i]).filter(Boolean),xi=CAR.lineup.map(i=>CAR.players[i]),bench=ps.filter(p=>!CAR.lineup.includes(p.id)).sort((a,b)=>ROLES.indexOf(a.pos)-ROLES.indexOf(b.pos)||ovr(b)-ovr(a));
  const isSel=(t,k)=>SQSEL&&SQSEL.t===t&&String(SQSEL.k)===String(k);
  const tok=(p,sp,attr,sel)=>{const oop=p&&p.pos!==sp,ov=st99(slotOvr(p,sp));return`<div class="tok ${oop?'oop':''} ${sel?'sel':''} ${available(p)?'':'na'}" ${attr}><div class="sh" style="background:${p.pos==='POR'?'#7fe3ef':T.col}">${p.pos}</div><b>${p.name}</b><small>${sp}${oop?' · '+L2('fuori ruolo','out of position'):''} · ${ov}</small></div>`};
- const pitch=xi.map((p,i)=>{const s=S[i];return p?tok(p,ROLEPOS[s.r],`data-slot="${i}" style="left:${(8+s.y*84).toFixed(1)}%;top:${(93-s.x*(n===11?120:118)).toFixed(1)}%"`,isSel('s',i)):''}).join('');
+ const pitch=xi.map((p,i)=>{const s=S[i];return p?tok(p,ROLEPOS[s.r],`data-slot="${i}" style="left:${(8+s.y*84).toFixed(1)}%;top:${(ZP0-s.x*ZPK).toFixed(1)}%"`,isSel('s',i)):''}).join('');
  C.innerHTML=`<div class="box"><div class="row" style="justify-content:space-between"><div>${n===11?`<span class="muted">${L2('Modulo','Formation')}</span><div class="chips" style="margin-top:4px">${Object.keys(FORMS11).map(f=>`<button data-fm="${f}" class="${(CAR.form||'4-4-2')===f?'sel':''}">${f}</button>`).join('')}</div>`:`<b>${n===3?L2('Triangolo 1-1-1','Triangle 1-1-1'):L2('Rombo 1-2-1','Diamond 1-2-1')}</b>`}</div><button class="btn sm alt" id="cAuto">${L2('Formazione migliore','Best line-up')}</button></div>
  <div class="muted" style="margin-top:6px">${L2('Tocca due giocatori per scambiarli (anche tra campo e panchina), oppure tienine premuto uno e trascinalo. Fuori ruolo un giocatore rende meno: il numero diventa rosso.','Tap two players to swap them (also pitch ↔ bench), or press and hold one and drag it. Out of position a player is weaker: the number turns red.')}</div></div>
  <div class="sqgrid"><div class="pitch2" id="pitch"><div class="ln hl"></div><div class="ln cc"></div><div class="ln bx"></div><div class="ln bx2"></div>${pitch}</div>
@@ -5261,7 +5261,7 @@ function roleZone(s){const side=s.y<.5?0:1,fl=Math.abs(s.y-.5)>.24;let x0,x1,y0,
  else if(s.r==='mid'){x0=s.x-.13;x1=s.x+.18;y0=Math.max(.18,s.y-.17);y1=Math.min(.82,s.y+.17)}
  else if(s.r==='att'){x0=s.x-.16;x1=Math.min(.75,s.x+.1);y0=Math.max(.12,s.y-.22);y1=Math.min(.88,s.y+.22)}
  else return null;return{x0:Math.max(.02,x0),x1:Math.min(.75,x1),y0,y1}}
-function zoneDiv(z,cls){return`<div class="${cls||'zone2'}" style="left:${(8+z.y0*84).toFixed(1)}%;top:${(93-z.x1*120).toFixed(1)}%;width:${((z.y1-z.y0)*84).toFixed(1)}%;height:${((z.x1-z.x0)*120).toFixed(1)}%"></div>`}
+function zoneDiv(z,cls){return`<div class="${cls||'zone2'}" style="left:${(8+z.y0*84).toFixed(1)}%;top:${(ZP0-z.x1*ZPK).toFixed(1)}%;width:${((z.y1-z.y0)*84).toFixed(1)}%;height:${((z.x1-z.x0)*ZPK).toFixed(1)}%"></div>`}
 /* ---------- tabella e liste ---------- */
 function formArrow(p){const f=p.form==null?.5:p.form;return f>.62?'<span class="fa up" title="forma">▲</span>':f>.38?'<span class="fa mid" title="forma">●</span>':'<span class="fa dn" title="forma">▼</span>'}
 function twoLines(n){const i=n.indexOf(' ');return i>0?`${n.slice(0,i)}<br><span class="ln2">${n.slice(i+1)}</span>`:n}
@@ -5287,7 +5287,7 @@ squadTable=squadTable2;
   const hide=()=>{clearTimeout(tm);tm=null;if(shown){shown.remove();shown=null}};
   el.addEventListener('pointerdown',()=>{tm=setTimeout(()=>{pitch.insertAdjacentHTML('afterbegin',zoneDiv(z));shown=pitch.querySelector('.zone2');pitch.classList.add('zshow')},260)});
   el.addEventListener('pointerup',e=>{const was=!!shown;hide();pitch.classList.remove('zshow');if(!was)return;const R=pitch.getBoundingClientRect(),tg=document.elementFromPoint(e.clientX,e.clientY),t2=tg&&tg.closest('.tok');if(t2&&t2!==el)return;
-   if(e.clientX<R.left||e.clientX>R.right||e.clientY<R.top||e.clientY>R.bottom)return;const yy=((e.clientX-R.left)/R.width*100-8)/84,xx=(93-(e.clientY-R.top)/R.height*100)/120;
+   if(e.clientX<R.left||e.clientX>R.right||e.clientY<R.top||e.clientY>R.bottom)return;const yy=((e.clientX-R.left)/R.width*100-8)/84,xx=(ZP0-(e.clientY-R.top)/R.height*100)/ZPK;
    const X=clamp(xx,z.x0,z.x1),Y=clamp(yy,z.y0,z.y1);off[i]={dx:X-s.x,dy:Y-s.y};carSave();setTimeout(()=>carRender(),60)});
   el.addEventListener('pointercancel',()=>{hide();pitch.classList.remove('zshow')})})}catch(err){console.warn('SQ',err.stack)}return r}}
 // gettoni in campo: posizione con lo spostamento salvato anche fuori dalla modalità "Sposta le posizioni"
@@ -5475,9 +5475,9 @@ function slotsFor(n,form){return n===11?(FORMS11[form]||FORMS11['4-4-2']):(n===3
 function zoneDrag(pitch,el,s,z,onDone){let tm=null,shown=null,drag=false,down=false,sx=0,sy=0;const R=()=>pitch.getBoundingClientRect();
  const show=()=>{if(shown)return;pitch.insertAdjacentHTML('afterbegin',zoneDiv(z));shown=pitch.querySelector('.zone2')};
  const hide=()=>{clearTimeout(tm);if(shown){shown.remove();shown=null}};
- const toXY=e=>{const r=R(),yy=((e.clientX-r.left)/r.width*100-8)/84,xx=(93-(e.clientY-r.top)/r.height*100)/120;return{X:clamp(xx,z.x0,z.x1),Y:clamp(yy,z.y0,z.y1)}};
+ const toXY=e=>{const r=R(),yy=((e.clientX-r.left)/r.width*100-8)/84,xx=(ZP0-(e.clientY-r.top)/r.height*100)/ZPK;return{X:clamp(xx,z.x0,z.x1),Y:clamp(yy,z.y0,z.y1)}};
  el.addEventListener('pointerdown',e=>{if(e.button!=null&&e.button>0)return;e.preventDefault();e.stopPropagation();pitch.querySelectorAll('.zsel').forEach(x=>x.classList.remove('zsel'));el.classList.add('zsel');down=true;sx=e.clientX;sy=e.clientY;drag=false;try{el.setPointerCapture(e.pointerId)}catch(_){}tm=setTimeout(()=>{show();drag=true;el.classList.add('zdrag')},240)},true);
- el.addEventListener('pointermove',e=>{if(!down||(e.pointerType==='mouse'&&!(e.buttons&1)))return;if(!drag){if(Math.hypot(e.clientX-sx,e.clientY-sy)>8){clearTimeout(tm);show();drag=true;el.classList.add('zdrag')}else return}const{X,Y}=toXY(e);el.style.left=(8+Y*84)+'%';el.style.top=(93-X*120)+'%'},true);
+ el.addEventListener('pointermove',e=>{if(!down||(e.pointerType==='mouse'&&!(e.buttons&1)))return;if(!drag){if(Math.hypot(e.clientX-sx,e.clientY-sy)>8){clearTimeout(tm);show();drag=true;el.classList.add('zdrag')}else return}const{X,Y}=toXY(e);el.style.left=(8+Y*84)+'%';el.style.top=(ZP0-X*ZPK)+'%'},true);
  el.addEventListener('pointerup',e=>{const was=drag&&down;down=false;hide();el.classList.remove('zdrag');el.classList.remove('zsel');drag=false;try{el.releasePointerCapture(e.pointerId)}catch(_){}if(!was)return;e.stopPropagation();const{X,Y}=toXY(e);onDone({dx:X-s.x,dy:Y-s.y})},true);
  el.addEventListener('pointercancel',()=>{down=false;hide();drag=false;el.classList.remove('zdrag');el.classList.remove('zsel')},true);el.addEventListener('lostpointercapture',()=>{if(down&&!drag){down=false;hide();el.classList.remove('zsel')}},true)}
 /* ---------- carriera: calcetto e modalità "Sposta le posizioni" ---------- */
@@ -5490,7 +5490,7 @@ function zoneDrag(pitch,el,s,z,onDone){let tm=null,shown=null,drag=false,down=fa
 /* ---------- in partita: gli spostamenti valgono anche in amichevole e nel calcetto ---------- */
 function baseForm(f){return String(f||'4-4-2').replace(/^[cz]:/,'')}
 function applyOff11(){if(NP!==11||!M.form)return;const f=baseForm(M.form[0]),off=offStore(f);if(!Object.keys(off).length){M.form[0]=f;return}const base=FORMS11[f]||SLOT11;
- FORMS11['z:'+f]=base.map((s,i)=>{const o=off[i];return o?Object.assign({},s,{x:clamp(s.x+o.dx,.02,.75),y:clamp(s.y+o.dy,.03,.97)}):s});M.form[0]='z:'+f;try{applyRoles()}catch(_){}}
+ Object.defineProperty(FORMS11,'z:'+f,{value:base.map((s,i)=>{const o=off[i];return o?Object.assign({},s,{x:clamp(s.x+o.dx,.02,.75),y:clamp(s.y+o.dy,.03,.97)}):s}),enumerable:false,configurable:true,writable:true});M.form[0]='z:'+f;try{applyRoles()}catch(_){}}
 {const S3=start3;start3=function(train,car){const r=S3.apply(this,arguments);try{if(!train&&NP===11&&!(car&&!car.ex))applyOff11();M.offS=NP!==11?offStore(zoneKey(M.v3?3:5)):null}catch(err){console.warn(err)}return r}}
 // calcetto: il motore posiziona per ruolo; aggiungo lo spostamento scelto quando il giocatore non va sulla palla
 {const AT2=aiThink;aiThink=function(p,dt){const r=AT2.apply(this,arguments);try{if(NP===11||!M.offS||p.team!==0||p.gk||M.sp)return r;const o=M.offS[p.i];if(!o)return r;const b=M.ball;if(b.owner&&b.owner.team===p.team&&b.owner===p)return r;if(hyp(p.tx-b.x,p.ty-b.y)<3)return r;
@@ -5498,7 +5498,7 @@ function applyOff11(){if(NP!==11||!M.form)return;const f=baseForm(M.form[0]),off
 // tattica in partita: campo con i tuoi giocatori
 {const TR=tacRender;tacRender=function(){TR.apply(this,arguments);try{if(TRAIN)return;const C=$('tacC'),n=NP===11?11:(M.v3?3:5),form=n===11?baseForm(M.form&&M.form[0]):'',S=slotsFor(n,form),key=zoneKey(n,form),off=offStore(key);
  const pl=M.pl.filter(p=>p.team===0&&!p.gk);let h=`<h4>${L2('Posizioni','Positions')}</h4><div class="muted2">${L2('Tieni premuto un giocatore: compare la zona dove può giocare. Trascinalo dentro la zona.','Hold a player: his playable area appears. Drag him inside it.')}</div><div class="zpitch" id="zpitch"><i class="zl"></i><i class="zc"></i>`;
- for(const p of pl){const s=S[p.i];if(!s||s.r==='gk')continue;const o=off[p.i]||{dx:0,dy:0};h+=`<div class="tok ztok" data-zi="${p.i}" style="left:${(8+(s.y+o.dy)*84).toFixed(1)}%;top:${(93-(s.x+o.dx)*120).toFixed(1)}%"><b>${p.ch.name}</b></div>`}
+ for(const p of pl){const s=S[p.i];if(!s||s.r==='gk')continue;const o=off[p.i]||{dx:0,dy:0};h+=`<div class="tok ztok" data-zi="${p.i}" style="left:${(8+(s.y+o.dy)*84).toFixed(1)}%;top:${(ZP0-(s.x+o.dx)*ZPK).toFixed(1)}%"><b>${p.ch.name}</b></div>`}
  h+='</div>';const anchor=C.querySelector('h4')||C.lastElementChild;C.insertAdjacentHTML('beforeend',h);const zp=$('zpitch');
  zp.querySelectorAll('[data-zi]').forEach(el=>{const i=+el.dataset.zi,s=S[i],z=roleZone(s);if(!z)return;zoneDrag(zp,el,s,z,d=>{off[i]=d;if(M.car&&!M.car.ex)carSave();else cfgSave();if(n===11)applyOff11();else M.offS=off;tacRender()})})}catch(err){console.warn('tac',err)}}}
 document.head.insertAdjacentHTML('beforeend',`<style>.zpitch{position:relative;width:100%;max-width:360px;aspect-ratio:.66;margin:8px auto;border-radius:10px;background:repeating-linear-gradient(0deg,#2f7d3a 0 10%,#2a7334 10% 20%);border:2px solid #ffffff55;overflow:hidden;touch-action:none}
@@ -6027,7 +6027,7 @@ const AN={e:{l:0,r:0,u:0,d:0},last:0};
   C.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{DEV.on=b.dataset.dev==='1';try{localStorage.setItem('igs_dev',DEV.on?'1':'0')}catch(_){}if(!DEV.on){DEV.gk=0;DEV.shot=1;DEV.analog=false;DEV.noGK=false}cfgRender()})}}catch(_){}return r}}
 
 /* EXTRA 49 (13 dic): numero di versione in alto a sinistra nelle schermate iniziali */
-const APPVER='52';
+const APPVER='53';
 (()=>{const d=document.createElement('div');d.id='appVer';d.textContent='Igor Soccer Stars · v'+APPVER;d.style.cssText='position:fixed;left:8px;top:6px;z-index:9999;font:700 11px Inter,sans-serif;color:#91E51C;background:rgba(7,22,50,.7);padding:3px 8px;border-radius:8px;pointer-events:none;display:none';
  const add=()=>{document.body.appendChild(d);(function tick(){d.style.display=MENUST.includes(state)?'block':'none';requestAnimationFrame(tick)})()};document.body?add():addEventListener('load',add)})();
 
@@ -6107,6 +6107,61 @@ halfTime=function(){SFX.whistle(2);bigText(t('ht'),'#ffffff');say(t('ht2'),2.4);
   const set=e=>{const R=el.getBoundingClientRect();TAC.w=clamp((e.clientX-R.left)/R.width,0,1);TAC.d=clamp(1-2*(e.clientY-R.top)/R.height,-1,1);draw();try{drawTac();saveTac()}catch(_){}};let dn=false;
   el.addEventListener('pointerdown',e=>{e.preventDefault();dn=true;try{el.setPointerCapture(e.pointerId)}catch(_){}set(e)});el.addEventListener('pointermove',e=>{if(dn)set(e)});const off=()=>{dn=false};el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off)}catch(err){console.warn(err)}return r}}
 (()=>{const st=document.createElement('style');st.textContent='.zsel{outline:3px solid #ffd84a;outline-offset:2px;z-index:3}';document.head.appendChild(st)})();
+
+/* ============================================================
+   EXTRA 52 (16 dic): quarto giro di Alessandro — SEZIONE B (tattica e formazione)
+   ============================================================ */
+/* ---------- B1. campetto della tattica: tutto il campo, con porte, aree, dischetti e freccia d'attacco ---------- */
+var ZP0=96,ZPK=92;// x del campo (0 = propria porta, 1 = porta avversaria) → top% = ZP0 - x*ZPK
+function zMarks(){const X=f=>8+f*84,Y=x=>ZP0-x*ZPK,bx=16.5/105,bw=40.32/68/2,ax=5.5/105,aw=18.32/68/2,sp=11/105,gw=7.32/68/2,rx=9.15/68*84,ry=9.15/105*ZPK;
+ const half=(o)=>{const y0=o?Y(1):Y(0),s=o?1:-1,yb=o?Y(1-bx):Y(bx),ya=o?Y(1-ax):Y(ax),ys=o?Y(1-sp):Y(sp);
+  return`<rect x="${X(.5-bw)}" y="${Math.min(y0,yb)}" width="${X(.5+bw)-X(.5-bw)}" height="${Math.abs(yb-y0)}"/><rect x="${X(.5-aw)}" y="${Math.min(y0,ya)}" width="${X(.5+aw)-X(.5-aw)}" height="${Math.abs(ya-y0)}"/>
+  <circle cx="50" cy="${ys}" r=".9" fill="#ffffffcc" stroke="none"/><rect x="${X(.5-gw)}" y="${o?y0-2.6:y0}" width="${X(.5+gw)-X(.5-gw)}" height="2.6" fill="#ffffff44" stroke="#fff"/>`};
+ return`<svg class="zmk" viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="none" stroke="#ffffffaa" stroke-width=".45" vector-effect="non-scaling-stroke">
+ <rect x="8" y="${Y(1)}" width="84" height="${Y(0)-Y(1)}"/><line x1="8" y1="${Y(.5)}" x2="92" y2="${Y(.5)}"/><ellipse cx="50" cy="${Y(.5)}" rx="${rx}" ry="${ry}"/><circle cx="50" cy="${Y(.5)}" r=".7" fill="#ffffffcc"/>${half(0)}${half(1)}</g>
+ <g fill="#ffd84a" stroke="none"><path d="M96.2 22 L98.6 27 L97 27 L97 70 L95.4 70 L95.4 27 L93.8 27 Z"/></g></svg><div class="zatt">${L2('ATTACCO','ATTACK')}</div><div class="zown">${L2('la tua porta','your goal')}</div>`}
+setInterval(()=>{try{document.querySelectorAll('#zpitch,.zpitch,#pitch').forEach(p=>{if(p.querySelector(':scope>.zmk'))return;p.insertAdjacentHTML('afterbegin',zMarks());p.querySelectorAll(':scope>.zl,:scope>.zc').forEach(e=>e.style.display='none')})}catch(_){}},250);
+document.head.insertAdjacentHTML('beforeend',`<style>.zmk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}.zatt{position:absolute;right:1%;top:47%;transform:rotate(90deg);transform-origin:right top;font:800 9px Inter,sans-serif;letter-spacing:.12em;color:#ffd84a;pointer-events:none}.zown{position:absolute;left:0;right:0;bottom:.5%;text-align:center;font:700 9px Inter,sans-serif;color:#ffffffaa;pointer-events:none}
+#subC .sg{display:grid;grid-template-columns:44px minmax(80px,1fr) repeat(4,38px) 58px;gap:0 4px;align-items:center}#subC .sg>.h{font:800 10px Inter,sans-serif;color:#9fb3d9;text-align:center;padding:2px 0}#subC .sg>.h.l{text-align:left}
+#subC .srow{display:contents}#subC .srow>*{padding:7px 3px;border-top:1px solid #ffffff14;cursor:pointer}#subC .srow:hover>*{background:#ffffff0d}#subC .srow.sel>*{background:#91e51c33}#subC .srow.cand>*{background:#ffd84a45}#subC .srow.cand>.nm::after{content:' ★';color:#ffd84a}#subC .srow.dis>*{opacity:.45;cursor:default}
+#subC .srow .rl{font:800 12px Inter,sans-serif;color:#7fe3ef}#subC .srow .nm{font:700 13px Inter,sans-serif}#subC .srow .v{text-align:center;font:800 12px Inter,sans-serif}.sv0{color:#8a93a6}.sv1{color:#ffffff}.sv2{color:#7ee07a}.sv3{color:#ffd84a}.sv4{color:#ff6b5a}#subC .ebar{display:inline-block;width:52px;height:6px;border-radius:3px;background:#ffffff22;overflow:hidden;vertical-align:middle}#subC .ebar i{display:block;height:100%}</style>`);
+/* ---------- B2. moduli personalizzati: 5 posti (A–E), salva e carica ---------- */
+const CFORM={get(){try{return JSON.parse(localStorage.getItem('igs_cforms')||'{}')}catch(_){return{}}},set(o){try{localStorage.setItem('igs_cforms',JSON.stringify(o))}catch(_){}}};
+function cfCur(){const n=NP===11?11:NP,f=NP===11?baseForm(M.form?M.form[0]:'4-4-2'):'';const key=zoneKey(n,f);return{n,f,key,off:JSON.parse(JSON.stringify(offStore(key)||{}))}}
+function cfLoad(slot){const S=CFORM.get()[slot];if(!S)return false;const n=NP===11?11:NP;if(S.n!==n){say(L2('Questo modulo è per '+S.n+' giocatori','This line-up is for '+S.n+' players'),2.2);return false}
+ if(n===11){M.form[0]=S.f;try{TAC.form=S.f;saveTac()}catch(_){}}const st=offStore(zoneKey(n,S.f));for(const k of Object.keys(st))delete st[k];Object.assign(st,S.off||{});try{if(M.car)carSave();else cfgSave()}catch(_){}
+ try{if(n===11)applyOff11()}catch(_){}return true}
+{const TR=tacRender;tacRender=function(){const r=TR.apply(this,arguments);try{const C=$('tacC');if(!C||TRAIN||C.querySelector('#cfRow'))return r;const F=CFORM.get();
+  const box=document.createElement('div');box.id='cfRow';box.innerHTML=`<h4 style="margin:12px 0 4px">${L2('Moduli personalizzati','Custom line-ups')}</h4><div class="muted2" style="margin-bottom:6px">${L2('Salva qui il modulo con le posizioni che hai spostato, e richiamalo quando vuoi.','Save the line-up with the positions you moved, and load it whenever you like.')}</div>`+
+   ['A','B','C','D','E'].map(k=>{const S=F[k];return`<div style="display:flex;gap:6px;align-items:center;margin:4px 0"><b style="width:18px;color:#ffd84a">${k}</b><span style="flex:1;font:700 13px Inter,sans-serif;color:${S?'#fff':'#8a93a6'}">${S?S.name+' <small style="color:#9fb3d9">('+(S.n===11?S.f:S.n+' '+L2('giocatori','players'))+')</small>':L2('vuoto','empty')}</span>${S?`<button class="chip" data-cfl="${k}">${L2('Carica','Load')}</button>`:''}<button class="chip" data-cfs="${k}">💾 ${L2('Salva','Save')}</button></div><div data-cfin="${k}" style="display:none;gap:6px;margin:0 0 6px 24px"><input maxlength="24" placeholder="${L2('Nome del modulo','Line-up name')}" style="flex:1;padding:6px 8px;border-radius:8px;border:1px solid #ffffff44;background:#0b1233;color:#fff;font:700 13px Inter,sans-serif"><button class="chip sel" data-cfok="${k}">OK</button></div>`}).join('');
+  C.insertBefore(box,C.querySelector('#tacAD')||C.querySelector('#tacClose'));
+  box.querySelectorAll('[data-cfl]').forEach(b=>b.onclick=()=>{if(cfLoad(b.dataset.cfl)){say(L2('Modulo caricato','Line-up loaded'),1.6);box.remove();tacRender()}});
+  box.querySelectorAll('[data-cfs]').forEach(b=>b.onclick=()=>{const k=b.dataset.cfs,row=box.querySelector(`[data-cfin="${k}"]`);row.style.display='flex';const inp=row.querySelector('input');inp.value=(F[k]&&F[k].name)||'';inp.focus()});
+  box.querySelectorAll('[data-cfok]').forEach(b=>b.onclick=()=>{const k=b.dataset.cfok,inp=box.querySelector(`[data-cfin="${k}"] input`),nm=(inp.value||'').trim()||L2('Modulo ','Line-up ')+k;const all=CFORM.get();all[k]=Object.assign(cfCur(),{name:nm});CFORM.set(all);box.remove();tacRender()});
+  box.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){const k=i.parentNode.dataset.cfin;box.querySelector(`[data-cfok="${k}"]`).click()}}))}catch(err){console.warn(err)}return r}}
+/* ---------- B4–B5. formazione e cambi: tabella unica, valori in colonna e colorati, sostituti adatti illuminati ---------- */
+IGS.stats={cut:[20,40,60,80]};// sotto 20 grigio, 20–39 bianco, 40–59 verde, 60–79 giallo, da 80 rosso (scala 1–99)
+const s99=v=>Math.round(clamp(((v==null?1:v)-.5)/.8*99,1,99)),svc=n=>{const c=IGS.stats.cut;return n<c[0]?0:n<c[1]?1:n<c[2]?2:n<c[3]?3:4};
+const ROLEL={gk:'POR',def:'DIF',mid:'CEN',wing:'ALA',att:'ATT'};
+subRender=function(){const tm=SUBTM,C=$('subC'),pre=M.preTac===2,left=pre?99:M.maxSubs-M.subs[tm],ord={gk:0,def:1,mid:2,wing:3,att:4};
+ const on=M.pl.filter(p=>p.team===tm).sort((a,b)=>(ord[a.role]-ord[b.role])||(a.i-b.i)),bn=M.bench[tm]||[];const sel=SUBSEL&&M.pl.includes(SUBSEL)?SUBSEL:null;
+ const want=sel?ROLEL[sel.role]:null,offL=(M.offList||[]).filter(o=>o.team===tm);
+ const v=(x,show)=>show?`<span class="v sv${svc(s99(x))}">${s99(x)}</span>`:'<span class="v" style="color:#5b6680">–</span>';
+ const bar=e=>{e=e==null?1:e;return`<span><span class="ebar"><i style="width:${Math.round(e*100)}%;background:${e>.5?'#9be38a':e>.25?'#ffd84a':'#ff6b5a'}"></i></span></span>`};
+ const row=(attr,cls,rl,nm,o,isGk,en)=>`<div class="srow ${cls}" ${attr}><span class="rl">${rl}</span><span class="nm">${nm}</span>${v(o.spd,true)}${v(o.sht,true)}${v(o.ctl,true)}${v(o.gks,isGk)}${bar(en)}</div>`;
+ const head=`<span class="h l">${L2('Ruolo','Role')}</span><span class="h l">${L2('Nome','Name')}</span><span class="h">⚡${L2('VEL','SPD')}</span><span class="h">💥${L2('TIR','SHO')}</span><span class="h">🎯${L2('CON','CTL')}</span><span class="h">🧤POR</span><span class="h">${L2('Fiato','Stamina')}</span>`;
+ C.innerHTML=`<h3>🔁 ${pre?L2('Formazione','Line-up'):t('subsT')} · ${M.tn[tm]}</h3>${M.p2?`<div>${[0,1].map(x=>`<button class="chip ${x===tm?'sel':''}" data-stm="${x}">${M.tn[x]}</button>`).join(' ')}</div>`:''}
+ <div class="muted2">${sel?L2(`Hai scelto ${sel.ch.name} (${ROLEL[sel.role]}). Le righe gialle con ★ sono adatte al suo posto: tocca un compagno in campo per scambiarli di posto, o uno in panchina per farlo entrare.`,`You picked ${sel.ch.name} (${ROLEL[sel.role]}). Yellow rows with ★ suit his position: tap a teammate on the pitch to swap places, or a substitute to bring him on.`):L2('Tocca un giocatore in campo: si illuminano in giallo quelli adatti a prendere il suo posto.','Tap a player on the pitch: the ones suited to his position light up in yellow.')}${pre?' · '+L2('Prima del calcio d\'inizio i cambi sono liberi.','Before kick-off changes are free.'):' · '+(left>0?left+' '+t('subsLeft'):t('noSubs'))}</div>
+ <h4>${t('onPitch')}</h4><div class="sg">${head}${on.map(p=>{const cand=sel&&p!==sel&&!p.gk&&!sel.gk&&p.pos&&p.pos===want&&p.role!==sel.role;return row(`data-on="${M.pl.indexOf(p)}"`,(sel===p?'sel ':'')+(cand?'cand':''),ROLEL[p.role]||'',p.ch.name+(p.hurt?' '+(typeof redCross!=='undefined'?redCross:'🤕'):'')+(p.yc?' 🟨':''),p,!!p.gk,p.gk?1:p.en)}).join('')}</div>
+ <h4>${t('bench')}</h4><div class="sg">${head}${bn.map((q,k)=>{const cand=sel&&q.pos===want,dis=!sel||left<=0;return row(`data-bn="${k}"`,(cand?'cand ':'')+(dis?'dis':''),q.pos||'',q.ch.name,q,q.pos==='POR',q.en)}).join('')||'<span class="muted2">—</span>'}</div>
+ ${offL.length?`<div class="muted2" style="margin-top:6px">${offL.map(o=>'🟥 '+o.name).join(' · ')}</div>`:''}
+ <button class="go" id="subClose">${t('close')}</button>`;
+ C.querySelectorAll('[data-stm]').forEach(b=>b.onclick=()=>{SUBTM=+b.dataset.stm;SUBSEL=null;subRender()});
+ C.querySelectorAll('[data-on]').forEach(b=>b.onclick=()=>{const p=M.pl[+b.dataset.on];if(sel&&p!==sel&&!p.gk&&!sel.gk){try{moveToSlot(sel,p.i)}catch(_){}SUBSEL=null}else SUBSEL=sel===p?null:p;subRender()});
+ C.querySelectorAll('[data-bn]').forEach(b=>b.onclick=()=>{if(sel&&left>0&&doSub(tm,sel,+b.dataset.bn)){SUBSEL=null}subRender()});
+ $('subClose').onclick=()=>$('subOv').classList.remove('on')};
+/* ---------- B2. "Come si gioca": tattica e moduli ---------- */
+{const OH=openHelp;openHelp=function(){const r=OH.apply(this,arguments);try{const X=$('hX');if(X&&!X.querySelector('.hTac'))X.insertAdjacentHTML('beforeend',`<div class="hTac"><h4>${L2('Tattica e formazione','Tactics and line-up')}</h4><p>${L2('Prima di ogni partita puoi scegliere modulo, stile, attacco e difesa, e la formazione. Nel campetto tieni premuto un giocatore e trascinalo dentro la sua zona. In "Moduli personalizzati" salvi fino a 5 moduli (A–E) con un nome e li richiami quando vuoi. In "Formazione e cambi" tocchi un giocatore: le righe gialle con ★ sono adatte al suo posto; tocchi un compagno per scambiarli di posto o un panchinaro per farlo entrare.','Before every match you can choose formation, style, attack and defence, and the line-up. On the small pitch, hold a player and drag him inside his zone. In "Custom line-ups" you save up to 5 line-ups (A–E) with a name and load them whenever you like. In "Line-up and subs" tap a player: yellow rows with ★ suit his position; tap a teammate to swap places or a substitute to bring him on.')}</p></div>`)}catch(_){}return r}}
 
 /* ---------------- ciclo ---------------- */
 let tNow=0,last=performance.now();
