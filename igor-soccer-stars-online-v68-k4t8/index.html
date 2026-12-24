@@ -8033,7 +8033,7 @@ function netClose(){try{netSlow({k:'bye'})}catch(_){}const p=NWK.peer;NWK.peer=N
 function netLost(s){const was=NWK.on;netOff();netClose();if(was&&state!=='menu')toMenu();netOpen();netSay(s)}
 {const T=toMenu;toMenu=function(){const on=NWK.on;if(on){netOff();netClose()}return T.apply(this,arguments)}}
 /* ---------- collegamento ---------- */
-const NICE={iceServers:[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]};
+const NICE={iceServers:[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478','turn:eu-0.turn.peerjs.com:3478?transport=tcp'],username:'peerjs',credential:'peerjsp'}]};
 const NPRE='igss68-',netCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(5));return[...r].map(x=>A[x%A.length]).join('')};
 function netLib(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=()=>no(new Error('lib'));document.head.appendChild(s)})}
 const netPeer=id=>new Peer(id,Object.assign({debug:0,config:NICE},window.NETSRV||{}));
