@@ -6058,7 +6058,7 @@ const AN={e:{l:0,r:0,u:0,d:0},last:0};
   C.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{DEV.on=b.dataset.dev==='1';try{localStorage.setItem('igs_dev',DEV.on?'1':'0')}catch(_){}if(!DEV.on){DEV.gk=4;DEV.shot=2;DEV.analog=true;DEV.noGK=false}cfgRender()})}}catch(_){}return r}}
 
 /* EXTRA 49 (13 dic): numero di versione in alto a sinistra nelle schermate iniziali */
-const APPVER='68';
+const APPVER='69';
 (()=>{const d=document.createElement('div');d.id='appVer';d.textContent='Igor Soccer Stars · v'+APPVER;d.style.cssText='position:fixed;left:8px;top:6px;z-index:9999;font:700 11px Inter,sans-serif;color:#91E51C;background:rgba(7,22,50,.7);padding:3px 8px;border-radius:8px;pointer-events:none;display:none';
  const add=()=>{document.body.appendChild(d);(function tick(){d.style.display=MENUST.includes(state)?'block':'none';requestAnimationFrame(tick)})()};document.body?add():addEventListener('load',add)})();
 
@@ -7778,7 +7778,7 @@ function legTxt(){try{const k=a=>keyName((CFG.keys[a]||[])[0]||'');return L2(`Fr
    Conta quanto il guanto arriva vicino al punto in cui passa la palla. Tutte le variabili si regolano dal pannello.
    Distanze in metri sulla porta (larga 7,32 e alta 2,44), velocità in metri al secondo.
    ============================================================ */
-const PMK='igs_pen',PMD={who:'alt',skT:'auto',skTv:60,skK:'auto',skKv:55,
+const DUEL=/inseguimento/.test(location.pathname+location.search),PMK=DUEL?'igs_pen2':'igs_pen',PMD={who:'alt',skT:'auto',skTv:60,skK:'auto',skKv:55,
  ring:.42,dot:.09,vMin:2.6,vMax:8,acc:9,wobW:.5,wobS:.14,wobF:1.2,wobP:.7,out:.9,
  chT:.8,v0:14,v1:33,errW:.34,errS:.1,errP:1.9,run:.26,
  kMin:3,kMax:6.4,dMin:3.4,dMax:6.4,lagW:.46,lagS:.22,follow:.42,mem:.5,reaW:.3,reaS:.19,read:.5,disL:.3,disR:.16,disV:6,
@@ -7786,6 +7786,7 @@ const PMK='igs_pen',PMD={who:'alt',skT:'auto',skTv:60,skK:'auto',skKv:55,
  swN:3,swS:.45,
  cFly:.9,cW0:1.4,cW1:3.6,cHide:1,
  fx:0,fxS:1,fxC:1,fxT:1,seeK:1,info:1};
+Object.assign(PMD,{aW:4.2,aS:8.6,aAcc:11,slW:.35,slS:.65,gW:3.8,gS:7.6,gH:1.45,shW:.4,shS:.07,laW:.3,laS:.1,dFull:.3,dZero:1.8,wEnd:.5,tEnd:.5,tOk:.08,tWid:.2,tNone:.25,tcW:.17,tcS:.05,sTop:.95,sEx:1.15,sPow:.2,wT:1.3,tMax:7,cT0:1.6,cT1:4});if(DUEL)Object.assign(PMD,{errP:1.2,errW:.3,errS:.08,run:.3,out:.4});
 const PM=Object.assign({},PMD,(()=>{try{return JSON.parse(localStorage.getItem(PMK)||'{}')}catch(_){return{}}})());
 const pmSave=()=>{try{localStorage.setItem(PMK,JSON.stringify(PM))}catch(_){}};
 const PMS={mem:[[],[]],ptr:null,last:null};
@@ -7813,7 +7814,7 @@ function m3Kick(){const m=PK.m,b=PK.ball,v=m.fx.chip?9.5:lerp(PM.v0,PM.v1,m.p),T
  m.rt=lerp(PM.reaW,PM.reaS,m.sK)+m.disS*PM.disR;m.rd={x:clamp(gauss(),-2,2)*PM.read*(.5+m.disS)*(1.3-.6*m.sK),y:clamp(gauss(),-2,2)*PM.read*.6*(.5+m.disS)};m.guess=m.fx.chip&&Math.random()<.35+.5*m.disS?{x:pick([-1,1])*rnd(1.4,2.8),y:rnd(.4,1.5)}:null}
 function m3Body(dt,sp){const k=PK.kp,K=PK.m.K,dx=K.x,dy=K.y-.85,d=hyp(dx,dy),u=d>.05?{x:dx/d,y:dy/d}:{x:0,y:0},go=PK.m.div,ex=go?u.x*Math.max(0,d-.85):K.x*.3,ey=go?.85+u.y*Math.max(0,d-.85):.85+Math.abs(Math.sin(PK.T*2.6))*.05,q=1-Math.exp(-dt*(go?22:9));k.x+=(ex-k.x)*q;k.y+=(clamp(ey,.35,2.2)-k.y)*q;k.dive+=((go?Math.min(1,d):0)-k.dive)*q;k.moving=!!go}
 function m3Upd(dt){const m=PK.m,b=PK.ball,hs=PK.hs,hk=PK.hk;m.t+=dt;PK.T+=dt;PK.tm+=dt;m.noise.x+=(gauss()-m.noise.x)*Math.min(1,dt*5);m.noise.y+=(gauss()-m.noise.y)*Math.min(1,dt*5);
- const A=m.A,K=m.K,vT=lerp(PM.vMin,PM.vMax,m.sT);
+ const A=m.A,K=m.K,vT=lerp(PM.vMin,PM.vMax,m.sT);if(DUEL)duelStep(dt);else{
  /* --- chi tira --- */
  if(PK.phase==='aim'){
   if(hs){m3Move(A,m3In(hs),vT,PM.acc,dt);const f=m3Fire(hs);if(!f)m.arm=true;if(f&&m.arm&&!m.held){m.held=true;m.pt=0}if(m.held){const q=m.p;m.pt+=dt;const u=(m.pt/PM.chT)%2;m.p=u<1?u:2-u;if(Math.floor(q*8)!==Math.floor(m.p*8))SFX.charge(m.p);if(!f){m.held=false;m3Shoot()}}}
@@ -7831,7 +7832,7 @@ function m3Upd(dt){const m=PK.m,b=PK.ball,hs=PK.hs,hk=PK.hk;m.t+=dt;PK.T+=dt;PK.
   else{let tx,ty,sp;if(fly&&el>=m.rt){m.div=true;const pr=sk01(el/m.F),off=m.ax?-m.ax*m.F*m.F*.5*(1-pr):0,G2=m.guess||{x:m.T.x+m.rd.x+off,y:m.T.y+m.rd.y};tx=G2.x;ty=G2.y;sp=lerp(PM.dMin,PM.dMax,m.sK)}
    else{const lag=lerp(PM.lagW,PM.lagS,m.sK)+m.dis*PM.disL,H=m.hist;let q=H[0]||A;for(const h of H)if(h.t<=m.t-lag)q=h;else break;const M0=PMS.mem[PK.turn],mb=M0.length?M0.reduce((a,x)=>a+x,0)/M0.length:0;tx=q.x*PM.follow+mb*PM.mem*.5;ty=1+(q.y-1)*PM.follow*.7;sp=lerp(PM.kMin,PM.kMax,m.sK)}
    const dx=clamp(tx,-GW,GW)-K.x,dy=clamp(ty,.25,GH-.1)-K.y,d=hyp(dx,dy)||1,v=Math.min(sp,d*(m.div?30:9)),k=1-Math.exp(-(m.div?26:PM.acc)*dt);K.vx+=(dx/d*v-K.vx)*k;K.vy+=(dy/d*v-K.vy)*k;K.x+=K.vx*dt;K.y+=K.vy*dt}}
- m3Body(dt);
+ }m3Body(dt);
  /* --- palla --- */
  if(b.caught){const P=keeperParts();b.x=(P.gl[0].x+P.gl[1].x)/2;b.y=(P.gl[0].y+P.gl[1].y)/2;b.z=GOAL_Z-.3}
  else if(b.live){const n=4;for(let i=0;i<n;i++){const h=dt/n;if(PK.phase==='fly'&&m.ax&&!PK.result)b.vx+=m.ax*h;b.x+=b.vx*h;b.y+=b.vy*h;b.z+=b.vz*h;b.vy-=G*h;b.rot+=hyp(b.vx,b.vz)*h*2;if(m.fx.t&&!PK.result&&PK.phase==='fly')b.x+=Math.cos(m.t*38)*h*4.2;
@@ -7895,13 +7896,13 @@ function penPanel(){const L=$('penL'),y=L.scrollTop;let h='',sec=0;for(const[hd,
  L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{b.blur();const k=b.dataset.k,v=PUI.find(r=>r[2]===k)[3].find(x=>String(x[0])===b.dataset.v)[0];PM[k]=v;upd();if(k==='who'){PMS.st=null;if(PK.S&&PK.S.home&&!PK.S.duo&&state==='pk2'){PK.sc=[[],[]];PK.idx=[0,0];PK.turn=v==='keep'?1:0;pkSetup()}}penPanel()});
  L.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{PM[b.dataset.rs]=PMD[b.dataset.rs];upd();penPanel()});
  L.querySelectorAll('[data-rg]').forEach(i=>{i.oninput=()=>{PM[i.dataset.rg]=+i.value;i.parentNode.querySelector('output').textContent=pNum(PUI.find(r=>r[2]===i.dataset.rg)[3],i.value);upd()};i.onchange=()=>{i.blur();penPanel()}})}
-function penText(){return'Laboratorio rigori · le mie scelte\n'+PUI.filter(r=>r[0]!=='#'&&pShow(r[4])).map(r=>r[0]+': '+(Array.isArray(r[3])?r[3].find(x=>x[0]===PM[r[2]])[1]:pNum(r[3],PM[r[2]]))).join('\n')}
+function penText(){return(DUEL?'Rigori a inseguimento':'Laboratorio rigori')+' · le mie scelte\n'+PUI.filter(r=>r[0]!=='#'&&pShow(r[4])).map(r=>r[0]+': '+(Array.isArray(r[3])?r[3].find(x=>x[0]===PM[r[2]])[1]:pNum(r[3],PM[r[2]]))).join('\n')}
 $('penCopy').onclick=async e=>{const b=e.target;b.blur();const s=penText();let ok=false;try{await navigator.clipboard.writeText(s);ok=true}catch(_){const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}b.textContent=ok?'Copiate':'Non riuscito';setTimeout(()=>b.textContent='Copia le scelte',1600)};
 $('penDef').onclick=e=>{e.target.blur();Object.assign(PM,PMD);pmSave();if(PK.m)m3Skills();penPanel()};$('penP').addEventListener('pointerdown',e=>e.stopPropagation());
 const penMin=v=>{document.body.classList.toggle('penmin',v);penSize()};$('penMin').onclick=()=>penMin(true);$('penOpen').onclick=()=>penMin(false);
 function penSize(){const w=document.body.classList.contains('pen')&&!document.body.classList.contains('penmin')&&innerWidth>760?318:0;window.LABW=w;cv.style.width=w?(innerWidth-w)+'px':'';resize()}
 addEventListener('resize',()=>{if(document.body.classList.contains('pen'))penSize()});
-let penT=0;setInterval(()=>{if(LAB.on)return;const on=FINAL&&(state==='pk2'||state==='pkWait')&&PK.S&&PK.S.m3&&PK.S.home,was=document.body.classList.contains('pen');if(on!==was){document.body.classList.toggle('pen',on);if(on){if(innerWidth<=760)document.body.classList.add('penmin');penPanel()}penSize()}if(!on)return;const m=PK.m,L=PMS.last,S=PMS.st,f=(v,d)=>v.toFixed(d==null?2:d).replace('.',',');let h=S?`<b>Gol ${S.g} su ${S.n}</b> (${Math.round(S.g/S.n*100)}%)`:'<b>Ancora nessun tiro</b>';if(m)h+=`<br>Chi tira ${Math.round(m.sT*100)} · portiere ${Math.round(m.sK*100)}`;if(L)h+=`<br>Ultimo: forza ${Math.round(L.p*100)}%, volo ${f(L.F)} s<br>errore ${f(L.e)} m, disorientato ${Math.round(L.dis*100)}%<br>guanto a ${f(L.d)} m, parata al ${Math.round(L.q*100)}%`;const e=$('penR');if(e.innerHTML!==h)e.innerHTML=h},150);
+let penT=0;setInterval(()=>{if(LAB.on)return;const on=FINAL&&(state==='pk2'||state==='pkWait')&&PK.S&&PK.S.m3&&PK.S.home,was=document.body.classList.contains('pen');if(on!==was){document.body.classList.toggle('pen',on);if(on){if(innerWidth<=760)document.body.classList.add('penmin');penPanel()}penSize()}if(!on)return;const m=PK.m,L=PMS.last,S=PMS.st,f=(v,d)=>v.toFixed(d==null?2:d).replace('.',',');let h=S?`<b>Gol ${S.g} su ${S.n}</b> (${Math.round(S.g/S.n*100)}%)`:'<b>Ancora nessun tiro</b>';if(m)h+=`<br>Chi tira ${Math.round(m.sT*100)} · portiere ${Math.round(m.sK*100)}`;if(L)h+=`<br>Ultimo: forza ${Math.round(L.p*100)}%, volo ${f(L.F)} s<br>errore ${f(L.e)} m, ${DUEL?`vicinanza dal fischio ${dPc(L.nA)}, alla fine ${dPc(L.nE)}<br>${dMs(L.dt)}, parata al ${dPc(L.q)}`:`disorientato ${Math.round(L.dis*100)}%<br>guanto a ${f(L.d)} m, parata al ${Math.round(L.q*100)}%`}`;const e=$('penR');if(e.innerHTML!==h)e.innerHTML=h},150);
 /* <<<V67P */
 
 /* telefono: il dito sposta il mirino, il pulsante a destra tira (o si tuffa) */
@@ -8033,7 +8034,7 @@ function netClose(){try{netSlow({k:'bye'})}catch(_){}const p=NWK.peer;NWK.peer=N
 function netLost(s){const was=NWK.on;netOff();netClose();if(was&&state!=='menu')toMenu();netOpen();netSay(s)}
 {const T=toMenu;toMenu=function(){const on=NWK.on;if(on){netOff();netClose()}return T.apply(this,arguments)}}
 /* ---------- collegamento ---------- */
-const NICE={iceServers:[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]};
+const NICE={iceServers:[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478','turn:eu-0.turn.peerjs.com:3478?transport=tcp'],username:'peerjs',credential:'peerjsp'}]};
 const NPRE='igss68-',netCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(5));return[...r].map(x=>A[x%A.length]).join('')};
 function netLib(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=()=>no(new Error('lib'));document.head.appendChild(s)})}
 const netPeer=id=>new Peer(id,Object.assign({debug:0,config:NICE},window.NETSRV||{}));
@@ -8064,7 +8065,75 @@ function netPanel(){const C=$('netC'),conn=NWK.slow&&NWK.slow.open&&NWK.fast&&NW
 setInterval(()=>{const e=$('netP'),on=NWK.on&&state==='3v3';e.classList.toggle('on',on);if(on){const st=netG()?performance.now()-NWK.snT:performance.now()-NWK.rT;e.textContent=st>1500&&NWK.live?L2('Aspetto l’altro…','Waiting for the other…'):Math.round(NWK.ping||0)+' ms'}},300);
 {const RH=renderHome;renderHome=function(){const r=RH.apply(this,arguments);try{const f=document.querySelector('#sHome .mfoot');if(FINAL&&f&&!$('hNet')){f.insertAdjacentHTML('afterbegin',`<button class="sb b3d" id="hNet">${svgI('duo',18)}${L2('1 contro 1 online','1 v 1 online')}</button>`);$('hNet').onclick=()=>{au();netOpen()}}}catch(err){console.warn(err)}return r}}
 {const q=/[?&]stanza=([A-Za-z0-9]{5})/.exec(location.search);if(q&&FINAL)setTimeout(()=>{NWK.pre=q[1].toUpperCase();netOpen()},600)}
-/* <<<V68 */
+/* ============================================================
+   EXTRA 69 — RIGORI A INSEGUIMENTO (pagina a parte)
+   L'arbitro fischia: da lì chi tira porta in giro il mirino e il portiere deve stargli addosso.
+   Parare dipende da quanto gli è stato vicino e da quanto preme nel momento in cui parte la palla.
+   ============================================================ */
+const dSk=(a,b,s)=>lerp(PM[a],PM[b],s);
+const dNear=()=>{const m=PK.m;return clamp(1-(hyp(m.A.x-m.K.x,m.A.y-m.K.y)-PM.dFull)/Math.max(.1,PM.dZero-PM.dFull),0,1)};
+/* probabilità di parata adesso, con un tuffo dato a tempo */
+const dTrack=m=>clamp(lerp(m.nA,m.nE,PM.wEnd),0,1);
+const dTime=dt=>dt==null?PM.tNone:PM.tNone+(1-PM.tNone)*Math.exp(-Math.pow(Math.max(0,Math.abs(dt)-PM.tOk)/PM.tWid,2));
+const dProb=(m,dt)=>clamp(PM.sTop*Math.pow(dTrack(m),PM.sEx)*dTime(dt)*(1-PM.sPow*m.p),0,PM.sTop);
+{const S=m3Setup;m3Setup=function(){const r=S.apply(this,arguments);if(!DUEL)return r;const m=PK.m;Object.assign(m.A,{x:-.25,y:1.1,vx:0,vy:0});Object.assign(m.K,{x:.25,y:1.1,vx:0,vy:0});m.go=0;m.tw=0;m.nA=.5;m.nE=.5;m.nT=0;m.sh={x:0,y:0,t:0};m.press=null;m.ref={x:GW+4,ph:0};m.dur=rnd(PM.cT0,PM.cT1);const o=PK.S,T=o.teams,nm=o.duo?(PK.hs?T[PK.turn].name:T[1-PK.turn].name)+': ':'';
+ say(nm+(PK.hs?L2('dopo il fischio scappa col mirino, poi tieni premuto e lascia per tirare','after the whistle run away with the reticle, then hold and let go to shoot'):L2('dopo il fischio resta addosso al mirino, e premi quando parte la palla','after the whistle stay on the reticle, and press when the ball leaves')),3.2);return r}}
+/* arbitro: arriva da destra, fischia, se ne va */
+function dRef(dt){const m=PK.m,R=m.ref,X=GW+.95;m.tw+=dt;if(R.ph===0){R.x+=(X-R.x)*Math.min(1,dt*5);if(m.tw>PM.wT){R.ph=1;R.w=.55;m.go=1;m.t0=m.t;SFX.whistle(1)}}else{R.w-=dt;if(R.w<0)R.x+=dt*4.2}}
+/* il mirino di chi tira rallenta quando quello del portiere gli è vicino; se è scarso, di più */
+const dSlow=m=>lerp(1,dSk('slW','slS',m.sT),dNear());
+function duelStep(dt){const m=PK.m,A=m.A,K=m.K,hs=PK.hs,hk=PK.hk;if(!PK.result)dRef(dt);if(!m.go){m3Fire(hs||hk);return}
+ const vA=dSk('aW','aS',m.sT)*dSlow(m),tl=m.t-m.t0;
+ if(PK.phase==='aim'){
+  if(hs){m3Move(A,m3In(hs),vA,PM.aAcc,dt);const f=m3Fire(hs);if(!f)m.arm=true;if(f&&m.arm&&!m.held){m.held=true;m.pt=0}if(m.held){m.pt+=dt;const q=m.p,u=(m.pt/PM.chT)%2;m.p=u<1?u:2-u;if(Math.floor(q*8)!==Math.floor(m.p*8))SFX.charge(m.p)}if(m.held&&!f||tl>PM.tMax){m.held=false;if(m.p<.1)m.p=.1;m3Shoot()}}
+  else{/* computer: traiettorie veloci, sempre lontano dai guanti; tira quando ha preso spazio */
+   m.wt-=dt;const near=hyp(m.wp?m.wp.x-A.x:0,m.wp?m.wp.y-A.y:0)<.35;if(!m.wp||m.wt<=0||near){let best=null,bs=-9;for(let i=0;i<4;i++){const w={x:rnd(-GW+.2,GW-.2),y:rnd(.25,GH-.2)},s=hyp(w.x-K.x,(w.y-K.y)*1.2)*lerp(.3,1,m.sT)+hyp(w.x-A.x,w.y-A.y)*.35+rnd(0,2);if(s>bs){bs=s;best=w}}m.wp=best;m.wt=rnd(.25,.7)}
+   const dx=m.wp.x-A.x,dy=m.wp.y-A.y,d=hyp(dx,dy)||1,v=Math.min(vA,d*12),k=1-Math.exp(-PM.aAcc*dt);A.vx+=(dx/d*v-A.vx)*k;A.vy+=(dy/d*v-A.vy)*k;m3Adv(A,dt);
+   if(!m.cg&&(tl>m.dur+1.4||tl>m.dur&&dNear()<.45&&Math.abs(A.x)<GW-.2&&A.y<GH-.15)){m.cg=1;m.cp=clamp(rnd(.35,.9),.2,1);m.fin=true;m.cq=0}if(m.cg){m.cq+=dt;m.p=m.cp*sk01(m.cq/.35);if(m.cq>=.35)m3Shoot()}}
+  A.x=clamp(A.x,-GW-PM.out,GW+PM.out);m3Dis(dt)}
+ else if(PK.phase==='run'){PK.run+=dt/PM.run;if(PK.run>=1){PK.run=1;m3Kick();m.press0=m.press}}
+ /* vicinanza: media dal fischio e ultimo mezzo secondo */
+ if(PK.phase==='aim'){const n=dNear();m.nT+=dt;m.nA+=(n-m.nA)*(m.nT<.25?.2:dt/m.nT);m.nE+=(n-m.nE)*Math.min(1,dt/PM.tEnd)}
+ /* portiere */
+ if(PK.result)return;const S=m.sh;S.t-=dt;if(S.t<=0){S.t=rnd(.05,.13);const a=dSk('shW','shS',m.sK);S.gx=gauss()*a;S.gy=gauss()*a*.7}S.x+=((S.gx||0)-S.x)*Math.min(1,dt*14);S.y+=((S.gy||0)-S.y)*Math.min(1,dt*14);
+ const vK=dSk('gW','gS',m.sK);
+ if(!m.div){if(hk){m3Move(K,m3In(hk),vK*PM.gH,PM.aAcc*1.2,dt);const f=m3Fire(hk);if(!f)m.armK=true;if(f&&m.armK){m.press=m.t;m.div=true;PK.dived={t:PK.T}}}
+  else{m.hist.push({x:A.x,y:A.y,t:m.t});while(m.hist.length>2&&m.t-m.hist[0].t>1.6)m.hist.shift();const lag=dSk('laW','laS',m.sK);let q=m.hist[0];for(const e of m.hist)if(e.t<=m.t-lag)q=e;else break;const dx=clamp(q.x+S.x*2,-GW,GW)-K.x,dy=clamp(q.y+S.y*2,.2,GH)-K.y,d=hyp(dx,dy)||1,v=Math.min(vK,d*11),k=1-Math.exp(-PM.aAcc*1.2*dt);K.vx+=(dx/d*v-K.vx)*k;K.vy+=(dy/d*v-K.vy)*k;K.x+=K.vx*dt;K.y+=K.vy*dt;
+   if(PK.phase==='fly'){if(m.pd==null)m.pd=Math.max(0,.03+Math.abs(gauss())*dSk('tcW','tcS',m.sK));if(m.t-m.kt>=m.pd){m.press=m.t;m.div=true}}}}
+ else if(PK.phase==='fly'){/* il tuffo va verso la palla: ci arriva se la parata riesce */const D=duelDec(),tx=m.T.x+D.ox,ty=m.T.y+D.oy,dx=tx-K.x,dy=ty-K.y,d=hyp(dx,dy),left=Math.max(.03,m.F*.92-(m.t-m.kt)),s=Math.max(3,d/left)*dt;if(d>s){K.x+=dx/d*s;K.y+=dy/d*s}else{K.x=tx;K.y=ty}}}
+function duelDec(){const m=PK.m;if(m.dd)return m.dd;const dt=m.press==null?null:m.press-m.kt,q=dProb(m,dt),save=Math.random()<q,a=rnd(0,TAU),w=save?0:rnd(.6,1.1);return m.dd={dt,q,save,ox:Math.cos(a)*w,oy:Math.abs(Math.sin(a))*w*.6}}
+{const P=m3Prob;m3Prob=function(T,K,m){if(!DUEL)return P.apply(this,arguments);const D=duelDec();return{d:hyp(T.x-K.x,T.y-K.y),R:1,q:D.q}}}
+{const D=m3Decide;m3Decide=function(){if(!DUEL)return D.apply(this,arguments);const q=duelDec(),R=Math.random;Math.random=()=>q.save?0:.999999;try{D.apply(this,arguments)}finally{Math.random=R}PMS.last.nA=PK.m.nA;PMS.last.nE=PK.m.nE;PMS.last.dt=q.dt;PMS.last.q=q.q}}
+const dPc=v=>Math.round(v*100)+'%',dMs=v=>v==null?L2('nessun tuffo','no dive'):Math.abs(v)<=PM.tOk?L2('tuffo a tempo','dive on time'):L2(`tuffo ${Math.abs(v).toFixed(2).replace('.',',')} s ${v<0?'troppo presto':'in ritardo'}`,`dive ${Math.abs(v).toFixed(2)} s ${v<0?'too early':'late'}`);
+const duelTxt=L=>L.r==='goal'||L.r==='save'?L2('Vicinanza ','Closeness ')+dPc(lerp(L.nA,L.nE,PM.wEnd))+' · '+dMs(L.dt)+' · '+L2('parata al ','save chance ')+dPc(L.q):'';
+/* disegno */
+function dDrawRef(){const m=PK.m,R=m.ref;if(!R||R.x>GW+7||PK.result)return;mkRefCh();if(!refCh)return;const p=proj(R.x,0,GOAL_Z+.2),S=p.s*1.15,K={shirt:'#ff3fa4',dark:'#7a0f49',collar:'#fff'},mv=R.ph===0&&m.tw<PM.wT*.6||R.w<0,hop=mv?Math.abs(Math.sin(tNow*11))*S*.07:0,x=p.x,y=p.y-S*.42-hop,f=R.w<0?1:-1;g.save();g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x,p.y,S*.36,S*.1,0,0,TAU);g.fill();g.fillStyle=K.shirt;g.strokeStyle='#111';g.lineWidth=Math.max(1,S*.03);g.beginPath();g.ellipse(x,y+S*.2,S*.36,S*.27,0,0,TAU);g.fill();g.stroke();blink(refCh,tNow*1.3);drawHead(refCh,x,y-S*.12,S*.95,f,0);
+ const mx=x+f*S*.32,my=y-S*.06,w=R.w>0?1.3:1;g.fillStyle='#e9edf4';g.strokeStyle='#5b6070';g.beginPath();g.ellipse(mx,my,S*.09*w,S*.055*w,0,0,TAU);g.fill();g.stroke();if(R.w>0){g.strokeStyle='#fff';g.lineWidth=2.5;for(let k=1;k<=3;k++){g.beginPath();g.arc(mx+f*S*.1,my,S*.09*k,f>0?-.6:Math.PI-.6,f>0?.6:Math.PI+.6);g.stroke()}}g.restore()}
+function dDraw(){const m=PK.m;if(!m)return;dDrawRef();const live=m.go&&!PK.result;
+ /* filo tra i due mirini: più è corto, più è verde per chi para */
+ if(live&&PK.phase==='aim'){const n=dNear(),a=proj(m.A.x,m.A.y,GOAL_Z),b=proj(m.K.x+m.sh.x,m.K.y+m.sh.y,GOAL_Z);g.save();g.globalAlpha=.25+.6*n;g.strokeStyle=`hsl(${lerp(0,110,n)},95%,60%)`;g.lineWidth=2+5*n;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();g.restore()}
+ if(!PK.result&&PK.phase==='aim')m3Ret(m.A.x,m.A.y,PM.ring,m.held||m.fin?`hsl(${lerp(110,0,m.p)},95%,60%)`:PK.hs?'#ffffff':'#ff9a3c',false,m.go?1:.45);
+ else if(!PK.result&&m.R&&PK.hs)m3Ret(m.R.x,m.R.y,PM.ring,'#ffffff',true,.7);
+ if(PK.result&&m.T&&PM.info)m3Ret(m.T.x,m.T.y,.13,PK.result==='goal'?'#91E51C':'#ff5a47');
+ if(!PK.result&&!m.div)m3Ret(m.K.x+m.sh.x,m.K.y+m.sh.y,PM.ring*.8,'#7fe3ef',false,m.go?.95:.45);
+ if(live&&PK.phase!=='fly'){const bw=Math.min(W*.5,300),bx=W/2-bw/2,by=H-U()*.07-26,v=dTrack(m);g.save();g.fillStyle='rgba(7,22,50,.75)';rr(bx-4,by-4,bw+8,24,12);g.fill();const good=PK.hs?1-v:v;g.fillStyle=`hsl(${lerp(0,110,good)},90%,55%)`;rr(bx,by,Math.max(16,bw*v),16,8);g.fill();g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=1.5;rr(bx,by,bw,16,8);g.stroke();
+  if(PK.hs&&m.p>0){g.fillStyle='rgba(7,22,50,.75)';rr(bx-4,by-54,bw+8,20,10);g.fill();g.fillStyle=`hsl(${lerp(110,0,m.p)},95%,60%)`;rr(bx,by-50,Math.max(12,bw*m.p),12,6);g.fill()}
+  g.font='700 13px Inter,sans-serif';g.textAlign='center';g.textBaseline='bottom';g.fillStyle='#fff';g.strokeStyle='#071632';g.lineWidth=4;const s=(PK.hs?L2('Il portiere ti sta addosso ','The keeper is on you '):L2('Gli stai addosso ','You are on it '))+dPc(v);g.strokeText(s,W/2,by-8);g.fillText(s,W/2,by-8);g.restore()}
+ const L=PMS.last;if(PK.result&&L&&PM.info){const s=duelTxt(L);if(s){g.save();g.font='800 17px Inter,sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#071632';g.fillStyle='#fff';const q=proj(0,0,GOAL_Z);g.strokeText(s,W/2,q.y+30);g.fillText(s,W/2,q.y+30);g.restore()}}}
+{const D=m3Draw;m3Draw=function(){return DUEL?dDraw():D.apply(this,arguments)}}
+{const W0=m3Wob;m3Wob=function(){return DUEL?{x:0,y:0}:W0.apply(this,arguments)}}
+if(DUEL){PUI.length=0;PUI.push(['#','Che cosa provi'],['Turni','','who',[['alt','Una volta per uno'],['shoot','Solo tiri'],['keep','Solo parate']]],['Bravura di chi tira','','skT',[['auto','Del personaggio'],['man','La scelgo io']]],['Quanto è bravo a tirare','Più scarso: mirino più lento, e il portiere vicino lo frena di più.','skTv',P_(0,100,5),'t'],['Bravura del portiere','','skK',[['auto','Del personaggio'],['man','La scelgo io']]],['Quanto è bravo a parare','Più scarso: i suoi guanti tremano e restano indietro.','skKv',P_(0,100,5),'k'],
+ ['#','Mirino di chi tira'],['Velocità, scarso','','aW',P_(1,14,.2,' m/s')],['Velocità, forte','','aS',P_(2,20,.2,' m/s')],['Prontezza','Più bassa: scivola.','aAcc',P_(2,30,.5)],['Quanto resta della velocità col portiere addosso, scarso','Più basso: il portiere lo frena di più.','slW',P_(.05,1,.05,'%')],['Quanto resta della velocità col portiere addosso, forte','','slS',P_(.05,1,.05,'%')],['Grandezza del cerchio','','ring',P_(.15,1.2,.03,' m')],['Quanto può uscire dalla porta','','out',P_(0,2.5,.1,' m')],
+ ['#','Guanti del portiere'],['Velocità, scarso','','gW',P_(1,14,.2,' m/s')],['Velocità, forte','','gS',P_(2,20,.2,' m/s')],['Aiuto quando pari tu','','gH',P_(.5,2,.05,'×')],['Tremolio, scarso','','shW',P_(0,1.5,.02,' m')],['Tremolio, forte','','shS',P_(0,1,.02,' m')],['Ritardo del computer, scarso','','laW',P_(0,1,.02,' s')],['Ritardo del computer, forte','','laS',P_(0,.8,.02,' s')],
+ ['#','Vicinanza'],['Attaccato fino a','Sotto questa distanza la vicinanza è piena.','dFull',P_(0,1.5,.05,' m')],['Lontano da','Oltre questa distanza vale zero.','dZero',P_(.6,6,.1,' m')],['Peso dell’ultimo momento','Zero: conta tutto il tempo dal fischio. Pieno: conta solo la fine.','wEnd',P_(0,1,.05,'%')],['Quanto dura l’ultimo momento','','tEnd',P_(.1,2,.05,' s')],
+ ['#','Tuffo'],['Margine per essere a tempo','','tOk',P_(0,.3,.01,' s')],['Quanto perdona fuori tempo','','tWid',P_(.03,.8,.01,' s')],['Se sbagli del tutto il tempo','Quanto resta della probabilità.','tNone',P_(0,1,.05,'%')],['Errore di tempo del computer, scarso','','tcW',P_(0,.6,.01,' s')],['Errore di tempo del computer, forte','','tcS',P_(0,.4,.01,' s')],
+ ['#','Parata'],['Probabilità massima','','sTop',P_(.4,1,.01,'%')],['Forma','Più alta: serve stare molto vicini.','sEx',P_(.4,4,.1)],['La forza del tiro la abbassa','','sPow',P_(0,.8,.05,'%')],
+ ['#','Tiro'],['Tempo per la forza piena','Se tieni ancora premuto, scende e risale.','chT',P_(.3,2.5,.05,' s')],['Velocità palla, forza minima','','v0',P_(7,25,.5,' m/s')],['Velocità palla, forza piena','','v1',P_(15,50,.5,' m/s')],['Errore, scarso','','errW',P_(0,1.2,.02,' m')],['Errore, forte','','errS',P_(0,.8,.02,' m')],['La forza aumenta l’errore','','errP',P_(0,4,.1,'×')],['Rincorsa','','run',P_(.05,1,.02,' s')],
+ ['#','Tempi'],['Fischio dopo','','wT',P_(.4,4,.1,' s')],['Tempo massimo per tirare','Poi il tiro parte da solo.','tMax',P_(2,15,.5,' s')],['Il computer tira dopo almeno','','cT0',P_(.5,8,.1,' s')],['Il computer tira entro circa','','cT1',P_(1,10,.1,' s')],
+ ['#','Che cosa si vede'],['Punto esatto e probabilità dopo il tiro','','info',[[1,'Sì'],[0,'No']]]);
+ document.querySelector('#penP header b').textContent='Rigori a inseguimento';
+ setTimeout(()=>{if(state==='menu'){MN.mode='pk';playMode('pk')}},500)}
+/* <<<V69 */
 if(FINAL)appApply();renderHome();
 /* ---------------- ciclo ---------------- */
 let tNow=0,last=performance.now();
