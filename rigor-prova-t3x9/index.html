@@ -5818,7 +5818,7 @@ function mkSynth(O,KIT){const sr=O.sampleRate,dry=O.createGain(),wet=O.createGai
  const osc=(type,f,t,end)=>{const o=O.createOscillator();o.type=type;o.frequency.value=f;o.start(t);o.stop(end);return o};
  const noise=(t,end)=>{const s=O.createBufferSource();s.buffer=NZ;s.loop=true;s.start(t,Math.random()*1.5);s.stop(end);return s};
  const filt=(type,f,q)=>{const x=O.createBiquadFilter();x.type=type;x.frequency.value=f;if(q!=null)x.Q.value=q;return x};
- const S={sr,out,
+ const S={O,sr,out,
   kick(t,v=1){const o=osc('sine',140,t,t+.4),g=O.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.11);g.gain.setValueAtTime(v*.95,t);g.gain.exponentialRampToValueAtTime(.001,t+.34);o.connect(g);out(g,0,0);
    const n=noise(t,t+.02),f=filt('lowpass',2500),g2=O.createGain();g2.gain.setValueAtTime(v*.25,t);g2.gain.exponentialRampToValueAtTime(.001,t+.015);n.connect(f);f.connect(g2);out(g2,0,0)},
   snare(t,v=1,pan=0){const n=noise(t,t+.3),f=filt('bandpass',1900,.7),h=filt('highpass',700),g=O.createGain();g.gain.setValueAtTime(v*.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);n.connect(h);h.connect(f);f.connect(g);out(g,pan,.35);
@@ -5898,24 +5898,43 @@ const PIECES2={
    if(b>=4)for(const[st,l,n]of line){if(Math.floor(st/16)!==ph)continue;S.reese(t+(st%16)*s16,l*s16*.95,m2f(NOTE(n)),1)}
    if(b%2===1)S.sparkle(t+12*s16,bar*.5,.8,b%4===1?-.5:.5);if(b%4===3)S.sparkle(t+6*s16,bar*.3,.5,0);
    if(b===31||b===7)S.riser(t,bar,1)}}},
- jazz:{bpm:152,bars:32,render(S,T0){const bt=60/152,bar=4*bt,sw=bt*2/3;// rhythm changes in si bemolle, forma AABA
-   const A=['Bb6 G7','Cm7 F7','Bb6 G7','Cm7 F7','Fm7 Bb7','Eb6','Bb6 G7','Cm7 F7'],Br=['D7','D7','G7','G7','C7','C7','F7','F7'],CH=[...A,...A,...Br,...A];
-   const root={Bb:NOTE('Bb1'),C:NOTE('C2'),D:NOTE('D2'),Eb:NOTE('Eb2'),F:NOTE('F2'),G:NOTE('G1')};
-   const chord=x=>{const m=x.match(/^([A-G]b?)(.*)$/),r=root[m[1]],q=m[2];return{r,third:q==='m7'?3:4,top:q==='6'?9:10}};
-   const sing=[[[0,1,'F4'],[1,.667,'G4'],[1.667,1.333,'Bb4'],[3,1,'D5']],[[0,1,'C5'],[1,1,'Bb4'],[2,1.6,'A4']],[[0,1,'F4'],[1,.667,'G4'],[1.667,1.333,'Bb4'],[3,1,'D5']],[[0,1,'Eb5'],[1,1,'D5'],[2,1.6,'C5']],
-    [[0,1,'C5'],[1,.667,'Eb5'],[1.667,1.333,'F5'],[3,1,'Ab5']],[[0,2,'G5'],[2,1,'F5'],[3,1,'Eb5']],[[0,1,'D5'],[1,.667,'F5'],[1.667,1.333,'D5'],[3,1,'B4']],[[0,1,'C5'],[1,1,'D5'],[2,1,'C5'],[3,.667,'A4']]];
-   const end=[[0,1,'C5'],[1,1,'A4'],[2,1.8,'Bb4']];
-   const mid=[[[0,1.667,'F#5'],[1.667,1.333,'E5'],[3,1,'D5']],[[0,3,'A4']],[[0,1.667,'B4'],[1.667,1.333,'D5'],[3,1,'F5']],[[0,3,'D5']],[[0,1.667,'E5'],[1.667,1.333,'D5'],[3,1,'C5']],[[0,3,'G4']],[[0,1.667,'A4'],[1.667,1.333,'C5'],[3,1,'Eb5']],[[0,2,'D5'],[2,1.5,'C5']]];
-   const head=[...sing,...sing.slice(0,7),end,...mid,...sing.slice(0,7),end];
-   for(let b=0;b<32;b++){const t=T0+b*bar,C=CH[b].split(' ').map(chord),N=chord(CH[(b+1)%32].split(' ')[0]);
-    for(let q=0;q<4;q++){S.ride(t+q*bt,q%2?.8:.62);if(q%2){S.ride(t+q*bt+sw,.42);S.hhFoot(t+q*bt,.9)}S.kick(t+q*bt,.1)}
-    if(b%4===3)S.snare(t+3*bt+sw,.2,.1);if(b%8===7){S.snare(t+3*bt,.26);S.snare(t+3*bt+bt/3,.24)}
-    const ap=ref=>[N.r-1,N.r+1,N.r+11,N.r+13].sort((a,c)=>Math.abs(a-ref)-Math.abs(c-ref))[0];
-    const X=C[0],Y=C[1],pts=Y?[X.r,X.r+X.third,Y.r,ap(Y.r+7)]:[X.r,X.r+X.third,X.r+7,ap(X.r+7)];
-    pts.forEach((m,q)=>S.upright(t+q*bt,bt*.92,m2f(m),q===0?1:.85));
-    const sh=c=>[c.r+12+c.third,c.r+12+c.top].map(m=>m<NOTE('D3')?m+12:m);
-    sh(X).forEach(m=>{S.rhodes(t,bt*.9,m2f(m),.55,.25);if(!Y)S.rhodes(t+bt+sw,bt*1.2,m2f(m),.5,.25)});if(Y)sh(Y).forEach(m=>S.rhodes(t+2*bt,bt*1.2,m2f(m),.5,.25));
-    for(const[o,d,n]of head[b])S.sax(t+(o%1>.6?Math.floor(o)*bt+sw:o*bt),d*bt*.95,m2f(NOTE(n)),1)}}},
+ jazz:{bpm:138,bars:32,render(S,T0){const O=S.O,bt=60/138,bar=4*bt,OFF=.65;// swing medio in fa, AABA, armonia diatonica
+   const TM=E=>{const b=Math.floor(E/8),e=E-b*8;return T0+b*bar+Math.floor(e/2)*bt+(e%2?OFF*bt:0)};
+   // [ottavo nella battuta, durata in ottavi, nota, pronuncia]: > accento, . corta, - tenuta, g nota fantasma, s scivolata d'attacco, f caduta, v vibrato, l legata alla precedente
+   const A=[[[1,1,'C5','>'],[2,1,'A4','l'],[3,1,'G4','g'],[4,3,'A4','-s']],[[3,1,'D5','>'],[4,1,'C5','.'],[6,2,'A4','-']],[[1,1,'Bb4','>'],[2,1,'D5','l'],[3,1,'F5','>'],[4,1,'D5','l'],[5,1,'Bb4','g'],[6,2,'G4','-']],[[3,1,'G4',''],[4,1,'A4','l'],[5,1,'Bb4','l'],[6,1,'G4','.'],[7,3,'A4','>s']],
+    [[3,1,'C5','>'],[4,1,'D5','l'],[5,1,'C5','l'],[6,1,'A4','.']],[[1,1,'F4','g'],[2,1,'A4','l'],[3,1,'C5','>'],[4,3,'D5','-s']],[[1,1,'D5','>'],[2,1,'Bb4','l'],[3,1,'G4','g'],[4,1,'E4',''],[5,1,'G4','l'],[6,1,'Bb4','l'],[7,6,'F4','>v']],[]];
+   const B=[[[0,3,'D5','-s'],[3,1,'F5','>'],[4,2,'D5','.'],[6,1,'Bb4',''],[7,3,'C5','>']],[[4,1,'D5',''],[5,1,'C5','l'],[6,1,'Bb4','l']],[[0,4,'A4','-v'],[5,1,'C5','g'],[6,1,'D5','l'],[7,2,'C5','>']],[[3,1,'A4','.'],[5,1,'F4','.']],
+    [[0,3,'B4','-s'],[3,1,'D5','>'],[4,2,'B4','.'],[6,1,'G4',''],[7,3,'A4','>']],[[4,1,'B4',''],[5,1,'A4','l'],[6,1,'G4','l']],[[1,1,'G4',''],[2,1,'Bb4','l'],[3,1,'C5','>'],[4,3,'E5','-sv']],[[1,1,'D5','>'],[2,1,'C5','l'],[3,1,'Bb4','g'],[4,3,'G4','-f']]];
+   const notes=[];[A,A,B,A].forEach((sec,si)=>sec.forEach((m,b)=>m.forEach(([e,d,n,a])=>notes.push({E:(si*8+b)*8+e,d,f:m2f(NOTE(n)),a}))));
+   const G=[];for(const n of notes){const g=G[G.length-1];if(g&&n.a.includes('l')&&n.E-(g[g.length-1].E+g[g.length-1].d)<=0)g.push(n);else G.push([n])}
+   const nz=O.createBuffer(1,S.sr,S.sr);{const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+   for(const g of G){const lay=.012+Math.random()*.008,t0=TM(g[0].E)+lay,last=g[g.length-1],tEnd=TM(last.E+last.d)+lay;
+    const o=O.createOscillator(),o2=O.createOscillator(),og=O.createGain(),lp=O.createBiquadFilter(),pk=O.createBiquadFilter(),am=O.createGain(),vib=O.createOscillator(),vg=O.createGain();
+    o.type='sawtooth';o2.type='square';og.gain.value=.3;lp.type='lowpass';lp.Q.value=1.6;pk.type='peaking';pk.frequency.value=1150;pk.gain.value=6;vib.frequency.value=5.1;vg.gain.setValueAtTime(0,0);am.gain.setValueAtTime(0,0);
+    o.connect(lp);o2.connect(og);og.connect(lp);lp.connect(pk);pk.connect(am);S.out(am,-.15,.4);vib.connect(vg);vg.connect(o.detune);vg.connect(o2.detune);
+    g.forEach((n,i)=>{const t=TM(n.E)+lay,nx=g[i+1],te=nx?TM(nx.E)+lay:tEnd,a=n.a,off=n.E%2===1,ghost=a.includes('g');
+     const vel=ghost?.026:a.includes('>')?.125:off?.1:.082,bright=ghost?800:a.includes('>')?3200:2000;
+     for(const x of[o,o2]){if(!i){x.frequency.setValueAtTime(a.includes('s')?n.f*.92:n.f,t);if(a.includes('s'))x.frequency.exponentialRampToValueAtTime(n.f,t+.085)}else x.frequency.setTargetAtTime(n.f,t,.008)}
+     am.gain.setTargetAtTime(vel,t,i?.012:(a.includes('>')?.008:.018));lp.frequency.setTargetAtTime(bright,t,.012);lp.frequency.setTargetAtTime(bright*.62,t+.07,.12);
+     if(a.includes('>'))am.gain.setTargetAtTime(vel*.62,t+.06,.09);
+     if(a.includes('v')){vg.gain.setValueAtTime(0,t+.22);vg.gain.linearRampToValueAtTime(22,t+.55);vg.gain.setValueAtTime(0,te)}
+     if(!nx){const short=a.includes('.'),stop=short?t+Math.min(.11,(te-t)*.55):te-(a.includes('-')?.01:.04);
+      if(a.includes('f'))for(const x of[o,o2]){x.frequency.setValueAtTime(n.f,stop-.2);x.frequency.exponentialRampToValueAtTime(n.f*.72,stop+.06)}
+      am.gain.setTargetAtTime(0,stop,a.includes('f')?.07:.022)}});
+    const end=tEnd+.5;for(const x of[o,o2,vib]){x.start(t0-.002);x.stop(end)}
+    const br=O.createBufferSource(),bf=O.createBiquadFilter(),bg=O.createGain();br.buffer=nz;br.loop=true;bf.type='bandpass';bf.frequency.value=2500;bf.Q.value=1.2;bg.gain.setValueAtTime(0,t0);bg.gain.linearRampToValueAtTime(.016,t0+.012);bg.gain.setTargetAtTime(.004,t0+.03,.04);bg.gain.setTargetAtTime(0,tEnd-.04,.03);br.connect(bf);bf.connect(bg);S.out(bg,-.15,.35);br.start(t0,Math.random()*.5);br.stop(end)}
+   // accordi: terza e sesta/settima, pochi colpi; basso che cammina sulle note della tonalità
+   const CA=['F','Dm','Gm','C','F','Dm','Gm C','F'],CB=['Bb','Bb','F','F','G','G','C','C'],CH=[...CA,...CA,...CB,...CA];
+   const SH={F:['A3','D4'],Dm:['F3','C4'],Gm:['F3','Bb3'],C:['E3','Bb3'],Bb:['D3','G3'],G:['F3','B3']};
+   const W={F:['F2','G2','A2','C3'],Dm:['D2','E2','F2','A2'],Gm:['G2','A2','Bb2','D3'],C:['C2','E2','G2','Bb2'],Bb:['Bb1','C2','D2','F2'],G:['G1','A1','B1','D2']};
+   for(let b=0;b<32;b++){const t=T0+b*bar,cs=CH[b].split(' '),nx=CH[(b+1)%32].split(' ')[0];
+    for(let q=0;q<4;q++){S.ride(t+q*bt,q%2?.82:.58);if(q%2){S.ride(t+q*bt+OFF*bt,.4);S.hhFoot(t+q*bt,.85)}S.kick(t+q*bt,.08)}
+    if(b%4===1)S.snare(t+bt+OFF*bt,.14,.1);if(b%8===7){S.snare(t+2*bt+OFF*bt,.2);S.snare(t+3*bt+OFF*bt,.28)}
+    let line=cs.length>1?[W[cs[0]][0],W[cs[0]][2],W[cs[1]][0],W[cs[1]][2]]:(b%2?[W[cs[0]][0],W[cs[0]][2],W[cs[0]][3],W[cs[0]][1]]:W[cs[0]].slice());
+    if(cs[0]!==nx){const r=NOTE(W[nx][0]),la=NOTE(line[2]),scale=[0,2,4,5,7,9,10];const c=[r-2,r-1,r+1,r+2].filter(m=>scale.includes((m-NOTE('F1')+120)%12));c.sort((x,y)=>Math.abs(x-la)-Math.abs(y-la));line=line.map(NOTE);line[3]=c[0]}else line=line.map(NOTE);
+    line.forEach((m,q)=>S.upright(t+q*bt,bt*.9,m2f(m),q%2?1:.88));
+    const hit=(c,at,d,v)=>SH[c].forEach(n=>S.rhodes(t+at,d,m2f(NOTE(n)),v,.25));
+    if(cs.length>1){hit(cs[0],0,bt*.8,.42);hit(cs[1],bt+OFF*bt,bt,.4)}else if(b%2){hit(cs[0],bt+OFF*bt,bt*.35,.38)}else{hit(cs[0],0,bt*.8,.42);hit(cs[0],bt+OFF*bt,bt*1.1,.36)}}}},
  calypso:{bpm:116,bars:24,render(S,T0){const s16=60/116/4,bar=16*s16;
   const prog=['C','F','G7','C','C','F','G7','C','Am','Dm','G7','C','F','C','G7','C','C','F','G7','C','C','F','G7','C'];
   const CHM={C:[48,52,55,60],F:[53,57,60,65],G7:[55,59,62,65],Am:[57,60,64,69],Dm:[50,53,57,62]};const RT={C:36,F:41,G7:43,Am:45,Dm:38};
@@ -6033,7 +6052,7 @@ const AN={e:{l:0,r:0,u:0,d:0},last:0};
   C.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{DEV.on=b.dataset.dev==='1';try{localStorage.setItem('igs_dev',DEV.on?'1':'0')}catch(_){}if(!DEV.on){DEV.gk=0;DEV.shot=1;DEV.analog=false;DEV.noGK=false}cfgRender()})}}catch(_){}return r}}
 
 /* EXTRA 49 (13 dic): numero di versione in alto a sinistra nelle schermate iniziali */
-const APPVER='59';
+const APPVER='60';
 (()=>{const d=document.createElement('div');d.id='appVer';d.textContent='Igor Soccer Stars · v'+APPVER;d.style.cssText='position:fixed;left:8px;top:6px;z-index:9999;font:700 11px Inter,sans-serif;color:#91E51C;background:rgba(7,22,50,.7);padding:3px 8px;border-radius:8px;pointer-events:none;display:none';
  const add=()=>{document.body.appendChild(d);(function tick(){d.style.display=MENUST.includes(state)?'block':'none';requestAnimationFrame(tick)})()};document.body?add():addEventListener('load',add)})();
 
@@ -6398,7 +6417,7 @@ function koInit(S){if(S.sel)return;const p=S.p,q=koMates(p).sort((a,c)=>hyp(a.x-
 function onPitch(){try{if(state==='pk2')return true;if(state==='3v3'){const ht=$('htOv');return!(M&&M.paused)&&!(ht&&ht.classList.contains('on'))}return state==='3v3End'&&!!(M&&M.cupS)}catch(_){return false}}
 // i brani sono file già pronti (cartella music/); se mancano si sintetizzano come prima
 {const R=musRender;musRender=async function(id){if(MUS2.buf[id]||MUS2.busy[id])return MUS2.buf[id];MUS2.busy[id]=true;
- try{if(!(window.IGSMUS&&IGSMUS[id]))await new Promise((ok,no)=>{const s=document.createElement('script');s.src='music/'+id+'.js?v=59';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+ try{if(!(window.IGSMUS&&IGSMUS[id]))await new Promise((ok,no)=>{const s=document.createElement('script');s.src='music/'+id+'.js?v=60';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
   const u=Uint8Array.from(atob(IGSMUS[id]),c=>c.charCodeAt(0)),O=new OfflineAudioContext(2,2,44100),d=await O.decodeAudioData(u.buffer),P=PIECES2[id],n=Math.min(d.length,Math.round(P.bars*240/P.bpm*d.sampleRate)),out=new AudioBuffer({length:n,numberOfChannels:2,sampleRate:d.sampleRate});
   for(let c=0;c<2;c++)out.copyToChannel(d.getChannelData(c).subarray(0,n),c);MUS2.buf[id]=out;delete IGSMUS[id];MUS2.busy[id]=false;return out}catch(e){console.warn('musica da file',id,e);MUS2.busy[id]=false;return R(id)}}}
 // il primo brano si prepara subito, mentre la pagina si apre; il suono parte al primo tocco o tasto (lo impone il browser)
