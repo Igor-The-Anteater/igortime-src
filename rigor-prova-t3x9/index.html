@@ -6058,7 +6058,7 @@ const AN={e:{l:0,r:0,u:0,d:0},last:0};
   C.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{DEV.on=b.dataset.dev==='1';try{localStorage.setItem('igs_dev',DEV.on?'1':'0')}catch(_){}if(!DEV.on){DEV.gk=4;DEV.shot=2;DEV.analog=true;DEV.noGK=false}cfgRender()})}}catch(_){}return r}}
 
 /* EXTRA 49 (13 dic): numero di versione in alto a sinistra nelle schermate iniziali */
-const APPVER='70';
+const APPVER='71';
 (()=>{const d=document.createElement('div');d.id='appVer';d.textContent='Igor Soccer Stars · v'+APPVER;d.style.cssText='position:fixed;left:8px;top:6px;z-index:9999;font:700 11px Inter,sans-serif;color:#91E51C;background:rgba(7,22,50,.7);padding:3px 8px;border-radius:8px;pointer-events:none;display:none';
  const add=()=>{document.body.appendChild(d);(function tick(){d.style.display=MENUST.includes(state)?'block':'none';requestAnimationFrame(tick)})()};document.body?add():addEventListener('load',add)})();
 
@@ -7086,7 +7086,7 @@ function outBehind(b,p){const G0=p.team?FL:0,s=G0?1:-1,side=b.y>FW/2?1:-1,vx=rnd
 /* anche i tiri respinti dai difensori finiscono più spesso in angolo */
 {const DB=deflectBall;deflectBall=function(b,p){const o=b.kickBy,v=hyp(b.vx,b.vy),r=DB.apply(this,arguments);try{if(!INDOOR&&!M.v3&&!TRAIN&&!p.gk&&o&&o.team!==p.team&&v>11&&Math.abs((p.team?FL:0)-p.x)<18&&Math.random()<.42)outBehind(b,p)}catch(_){}return r}}
 /* seconda conclusione ravvicinata del computer: cambia idea */
-{const AS=aiShoot;aiShoot=function(p){try{const L=M.lastSh&&M.lastSh[p.team],G0=p.team?0:FL,dG=hyp(G0-p.x,FW/2-p.y);M.lastSh=M.lastSh||[0,0];if(L&&tNow-L<5&&dG<16&&!M.sp){const u=Math.random(),q=freeMate(p,(m)=>-hyp(G0-m.x,FW/2-m.y));if(u<.4&&q){p.ai=.3;passBall(p,norm(q.x-p.x,q.y-p.y),q);return}if(u<.65&&!p.drib){p.drib={t:tNow+.6,side:Math.random()<.5?-1:1};p.ai=.45;return}if(u<.82&&dG>5){M.lastSh[p.team]=tNow;const y=(p.y<FW/2?GM1-.7:GM0+.7);kickBall(p,norm(G0-p.x,y-p.y),.34,false);M.ball.vz=Math.max(M.ball.vz,6.2);return}}M.lastSh[p.team]=tNow}catch(_){}return AS.apply(this,arguments)}}
+{const AS=aiShoot;aiShoot=function(p){try{const L=M.lastSh&&M.lastSh[p.team],G0=p.team?0:FL,dG=hyp(G0-p.x,FW/2-p.y);M.lastSh=M.lastSh||[0,0];if(L&&tNow-L<5&&dG<16&&!M.sp){const u=Math.random(),q=freeMate(p,(m)=>-hyp(G0-m.x,FW/2-m.y));if(u<.4&&q&&Math.abs(q.y-FW/2)<FW*.2){p.ai=.3;passBall(p,norm(q.x-p.x,q.y-p.y),q);return}if(u<.65&&!p.drib){p.drib={t:tNow+.6,side:Math.random()<.5?-1:1};p.ai=.45;return}if(u<.82&&dG>5){M.lastSh[p.team]=tNow;const y=(p.y<FW/2?GM1-.7:GM0+.7);kickBall(p,norm(G0-p.x,y-p.y),.34,false);M.ball.vz=Math.max(M.ball.vz,6.2);return}}M.lastSh[p.team]=tNow}catch(_){}return AS.apply(this,arguments)}}
 /* il portiere battuto ci prova sempre: tuffo e guanti verso la palla */
 {const U=upd3;upd3=function(dt){const r=U.apply(this,arguments);try{if(state==='3v3'&&M.pl&&!M.ball.owner){const b=M.ball,v=hyp(b.vx,b.vy);if(v>9)for(const p of M.pl){if(!p.gk||p.state!=='run'||p.tryK===b.kt||!b.kickBy||b.kickBy.team===p.team)continue;const G0=p.team?FL:0;if(b.vx*(G0-b.x)<=0)continue;const t=(p.x-b.x)/(b.vx||1e-3);if(t<.16&&t>-.12&&hyp(b.x-p.x,b.y-p.y)<5.5){p.tryK=b.kt;p.tryT=tNow+.5;const y=b.y+b.vy*Math.max(0,t);p.trySd=y>=p.y?1:-1;p.vy+=p.trySd*2.2}}}}catch(_){}return r}}
 function gkTry(p,q,S){const k=p.gk&&p.tryT>tNow?Math.sin(clamp((p.tryT-tNow)/.5,0,1)*Math.PI):0;if(!k)return null;const a=ws(p.x,p.y+(p.trySd||1)),dx=a.x-q.x,dy=a.y-q.y,l=hyp(dx,dy)||1;return{k,x:dx/l*S*.42*k,y:dy/l*S*.42*k,r:(Math.abs(dx)>Math.abs(dy)?Math.sign(dx):Math.sign(dy)*(p.face||1))*1.05*k}}
@@ -8192,7 +8192,7 @@ function fanDraw(q,y0,ang,half,len,col){g.save();g.globalAlpha=.28;g.fillStyle=c
 /* ---------- computer: metà delle azioni passa dalle fasce e finisce con un cross ---------- */
 IGS.wing={p11:.72,p:.4,cut:.2,maxT:15};
 {const AW=aiWithBall;aiWithBall=function(p,dt){try{if(!M.sp&&!p.gk&&!TRAIN&&!M.v3&&!p.wind&&!M.drill){const tm=p.team,sg=tm?-1:1,W=M.wg||(M.wg=[{},{}]),w=W[tm],G0=tm?0:FL,adv=(p.x-(tm?FL:0))*sg/FL,X=IGS.wing;
-   if(w.k!==M.ownT||w.o!==M.ownTeam){w.k=M.ownT;w.o=M.ownTeam;w.on=Math.random()<(NP===11?X.p11:X.p);const up=opps(p).filter(o=>!o.gk&&o.y<FW/2).length,dn=opps(p).filter(o=>!o.gk&&o.y>=FW/2).length;w.side=Math.abs(p.y-FW/2)>FW*.2?Math.sign(p.y-FW/2):(Math.random()<.5+(dn-up)*.06?-1:1);w.t=0}
+   if(w.k!==M.ownT||w.o!==M.ownTeam){w.k=M.ownT;w.o=M.ownTeam;w.sw=0;w.on=adv<.72&&Math.random()<(NP===11?X.p11:X.p);const up=opps(p).filter(o=>!o.gk&&o.y<FW/2).length,dn=opps(p).filter(o=>!o.gk&&o.y>=FW/2).length;w.side=Math.abs(p.y-FW/2)>FW*.2?Math.sign(p.y-FW/2):(Math.random()<.5+(dn-up)*.06?-1:1);w.t=0}
    w.t+=dt;if(w.on&&w.t<X.maxT&&adv>.12){const dE=Math.abs(G0-p.x),near=o=>hyp(o.x-p.x,o.y-p.y),O=opps(p).filter(o=>!o.gk),pr=O.some(o=>near(o)<3.2),onW=Math.sign(p.y-FW/2)===w.side&&Math.abs(p.y-FW/2)>FW*.24,line=w.side<0?FW*.1:FW*.9,ms=mates(p).filter(m=>!m.gk);
     if(onW&&dE<FL*(NP===11?.42:.27)){const box=ms.filter(m=>Math.abs(G0-m.x)<(NP===11?24:BOXD+6)&&Math.abs(m.y-FW/2)<BOXW+2&&(m.x-p.x)*sg>-3);if(box.length&&(dE<(NP===11?12:8)||pr||Math.random()<dt*(NP===11?(dE<FL*.28?3:1.3):1.4))){p.ai=.3;w.on=false;
       if(Math.random()<X.cut){const q=freeMate(p,m=>{const x=Math.abs(G0-m.x);return x>6&&x<18&&Math.abs(m.y-FW/2)<10?20-Math.abs(x-12):-99});if(q&&Math.abs(G0-q.x)>6&&Math.abs(q.y-FW/2)<10){FTOK=true;passBall(p,norm(q.x-p.x,q.y-p.y),q);return}}
@@ -8241,7 +8241,31 @@ const drillEnd=(D,w)=>{if(!D.w)D.w=w};
   const r=U.apply(this,arguments);if(!M.drill)return r;M.time=MATCHT*.75;if(D.w){D.w-=dt;if(D.w<=0)drillNext()}else if(!M.sp&&!(M.pause>0)){D.t+=dt;const o=M.ball.owner;if(M.outT!=null)drillEnd(D,.8);else if(o&&o.team===1){D.own+=dt;if(o.gk||D.own>.7)drillEnd(D,.7)}else D.own=0;if(D.t>10)drillEnd(D,.1)}return r}}
 {const H=hud3;hud3=function(){const r=H.apply(this,arguments);try{const D=M.drill;if(D&&state==='3v3'){const s=L2('Prova ','Try ')+D.n+' · '+L2('gol ','goals ')+D.g;g.save();g.font='800 17px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';const w=g.measureText(s).width+28;g.fillStyle='rgba(7,22,50,.88)';rr(W/2-w/2,12,w,32,10);g.fill();g.fillStyle='#fff';g.fillText(s,W/2,20);g.restore()}}catch(_){}return r}}
 {const S3=start3;start3=function(){if(M){M.drill=null;M.door=0;M.wg=null;M.fr=null;M.wl=null}return S3.apply(this,arguments)}}
-/* <<<V70 */
+/* ============================================================
+   EXTRA 71 — feedback del 24 dic, 22:35
+   ============================================================ */
+/* ---------- cartellini: meno gialli, stessa regola per te e per il computer ---------- */
+Object.assign(IGS.fouls,{yBehind:.1,yPromising:.06,yFast:.04,cpuCardAdd:0});IGS.foul61.y=.1;
+{const FQ=foulLen;foulLen=function(){const r=FQ.apply(this,arguments);IGS.fouls.yBase=IGS.foul61.y;return r}}
+/* ---------- in area si tira: niente palla di nuovo in fascia, se non è marcato stretto ---------- */
+IGS.box={d11:19,d5:13,d3:11,tight:1.5};
+function boxPos(p){const G=p.team?0:FL,B=IGS.box,D=M.v3?B.d3:NP===11?B.d11:B.d5,dx=Math.abs(G-p.x),dy=Math.abs(p.y-FW/2);if(dx>D||dy>(GM1-FW/2)+2+dx*.8||dy>BOXW)return null;const sg=p.team?-1:1,O=opps(p).filter(o=>!o.gk),n=Math.min(99,...O.map(o=>hyp(o.x-p.x,o.y-p.y)));/* strada chiusa: un difensore attaccato, tra lui e la porta */return{dx,tight:O.some(o=>hyp(o.x-p.x,o.y-p.y)<IGS.box.tight&&(o.x-p.x)*sg>-.2),n}}
+const cpuCar=p=>!M.sp&&!p.gk&&!TRAIN&&!(isC(p)&&!window.BOT);
+let BOXS=0;
+function boxShoot(p){const G=p.team?0:FL,near=Math.min(99,...opps(p).map(o=>hyp(o.x-p.x,o.y-p.y)));p.ai=.4;M.lastPick='area';BOXS++;try{if(near<5&&!relaxK(p.team)){const y=cpuShotY(p);kickBall(p,norm(G-p.x,y-p.y),rnd(.42,.62),false)}else aiShoot(p)}finally{BOXS--}}
+{const AW=aiWithBall;aiWithBall=function(p,dt){try{if(cpuCar(p)&&!p.wind){const B=boxPos(p);if(!B)p.bxT=0;else{const W=M.wg&&M.wg[p.team];if(W)W.on=false;p.bxT=(p.bxT||0)+dt;p.tx=p.x+(p.team?-1:1)*5;p.ty=lerp(p.y,FW/2,.35);
+   if(!B.tight&&(p.bxT>.12||opps(p).some(o=>hyp(o.x-p.x,o.y-p.y)<4))){boxShoot(p);return}
+   if(B.tight&&p.bxT<.9){/* si sposta la palla sul lato libero per tirare */const o=nearestTo(opps(p).filter(q=>!q.gk),p.x,p.y);p.ty=clamp(p.y+(p.y>=o.y?3:-3),2,FW-2);if(p.bxT>.2&&Math.random()<dt*7)boxShoot(p);return}}}}catch(err){console.warn(err)}return AW.apply(this,arguments)}}
+/* dal centro dell'attacco non si torna sulla fascia: si tira o si gioca dentro */
+{const PB=passBall;passBall=function(p,dir,q){try{if(q&&!BOXS&&cpuCar(p)&&M.ball.owner===p&&q.team===p.team){const G=p.team?0:FL,dx=Math.abs(G-p.x),far=Math.abs(q.y-FW/2)>FW*.24&&Math.abs(q.y-FW/2)>Math.abs(p.y-FW/2)+3;if(dx<FL*.27&&Math.abs(p.y-FW/2)<FW*.22&&far&&!opps(p).some(o=>!o.gk&&hyp(o.x-p.x,o.y-p.y)<1.6)){const inn=freeMate(p,m=>Math.abs(m.y-FW/2)<FW*.2&&Math.abs(G-m.x)<dx+2?20-Math.abs(G-m.x)*.5:-99);if(boxPos(p)||dx<(NP===11?25:16)&&Math.random()<.6){BOXS++;try{p.ai=.4;aiShoot(p)}finally{BOXS--}return}if(inn&&Math.abs(inn.y-FW/2)<FW*.2&&Math.abs(G-inn.x)<dx+2)return PB.call(this,p,norm(inn.x-p.x,inn.y-p.y),inn);p.ai=.5;p.tx=p.x+(p.team?-1:1)*7;p.ty=lerp(p.y,FW/2,.4);return}}}catch(err){console.warn(err)}return PB.apply(this,arguments)}}
+/* ---------- la fascia si sceglie a centrocampo: apertura o lancio sull'esterno, poi si scende e si crossa ---------- */
+{const AW=aiWithBall;aiWithBall=function(p,dt){try{if(cpuCar(p)&&!p.wind&&!M.v3&&!M.drill&&NP>=5){const tm=p.team,sg=tm?-1:1,adv=(p.x-(tm?FL:0))*sg/FL,w=M.wg&&M.wg[tm];
+   if(w&&w.on&&w.k===M.ownT){const ce=Math.abs(p.y-FW/2)<FW*.24;
+    if(ce&&adv>.73)w.on=false;/* già ai trequarti per vie centrali: si va in porta */
+    else if(ce&&adv>.3&&adv<.62&&!w.sw&&p.ai-dt<=0){const L=mates(p).filter(m=>!m.gk&&Math.abs(m.y-FW/2)>FW*.2&&(m.x-p.x)*sg>2&&Math.min(99,...opps(p).filter(o=>!o.gk).map(o=>hyp(o.x-m.x,o.y-m.y)))>3).sort((a,b)=>(b.x-a.x)*sg)[0];
+     if(L){const d=hyp(L.x-p.x,L.y-p.y);const free=Math.min(99,...opps(p).filter(o=>!o.gk).map(o=>hyp(o.x-L.x,o.y-L.y))),gr=d<(NP===11?30:20)&&lane(p,L.x,L.y,1.4);if(gr||free>6&&Math.random()<.5){w.sw=1;w.side=Math.sign(L.y-FW/2);p.ai=.3;M.lastPick='apertura';if(!gr)lobTo(p,L);else{FTOK=true;passBall(p,norm(L.x+sg*2-p.x,L.y-p.y),L)}return}}}}}}catch(err){console.warn(err)}return AW.apply(this,arguments)}}
+{const S3=start3;start3=function(){BOXS=0;return S3.apply(this,arguments)}}
+/* <<<V71 */
 if(FINAL)appApply();renderHome();
 /* ---------------- ciclo ---------------- */
 let tNow=0,last=performance.now();
