@@ -26,17 +26,25 @@ function team(L, i, R, used) {
   return { id: 't' + i, name: pick(R, PREF) + c, short: c.slice(0, 10), nat: NAZ[i % 8], hue: hue - 75, col: `hsl(${hue},80%,58%)`, uid: null, un: '', bot: true, miss: 0, money: 300, squad: ROSA.map(([p, q]) => player(L, p, q, R)), lineup: null, keep: [], min: {}, seen: 0 }
 }
 export const clean = (s, n) => String(s == null ? '' : s).normalize('NFC').replace(/[^\p{L}\p{N} .'’-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, n);
+// squadra del mondo nuovo: identità (nome, stemma, colori, giocatori) mandata dal gioco e ripulita qui; la qualità resta uguale per tutti
+function dress(L, t, w) {
+  if (!Array.isArray(w) || !/^w\d{1,2}$/.test(w[2]) || !/^#[0-9a-f]{6}$/i.test(w[3]) || !(Math.abs(w[4]) < 999) || !Array.isArray(w[5])) return false;
+  const name = clean(w[0], 28), short = clean(w[1], 16), N = w[5].slice(0, 16).map(x => clean(x, 26)); if (!name || !short || N.length < 16 || N.some(x => !x) || L.teams.some(x => x !== t && x.name === name)) return false;
+  Object.assign(t, { name, short, nat: w[2], col: w[3], hue: w[4] - 75 }); t.squad.forEach((p, i) => { p.name = N[i]; L.names[N[i]] = 1 }); return true
+}
 const SIZES = { lg: [4, 6, 8, 10, 12, 16], cup: [4, 8, 16] }, RIT = [1, 2, 3, 7];
 export function create(o, now, R) {
   const kind = o.kind === 'cup' ? 'cup' : 'lg', L = { v: 1, code: o.code, name: clean(o.name, 24) || (kind === 'cup' ? 'Coppa' : 'Lega') + ' ' + o.code, kind, fmt: ['5', '11', 'in'].includes(o.fmt) ? o.fmt : '5', mins: [2, 4, 6].includes(+o.mins) ? +o.mins : 4, days: RIT.includes(+o.days) ? +o.days : 1, legs: kind === 'lg' && +o.legs === 2 ? 2 : 1, market: o.market !== false, size: SIZES[kind].includes(+o.size) ? +o.size : 8, owner: null, state: 'open', season: 1, round: 0, deadline: 0, teams: [], rounds: [], news: [], offers: [], free: [], pid: 0, oid: 0, names: {}, made: now, past: [] };
   const used = new Set(); for (let i = 0; i < L.size; i++) L.teams.push(team(L, i, R, used));
+  if (Array.isArray(o.tms) && o.tms.length === L.size) { L.w = 1; L.teams.forEach((t, i) => dress(L, t, o.tms[i])) }
   for (let i = 0; i < 14; i++) L.free.push(player(L, ['POR', 'DIF', 'DIF', 'CEN', 'ALA', 'ATT', 'ATT'][i % 7], .84 + R() * .2, R)); return L
 }
 const T = (L, id) => L.teams.find(t => t.id === id), mineT = (L, uid) => L.teams.find(t => t.uid === uid);
 const news = (L, now, it, en) => { L.news.unshift({ t: now, it, en }); L.news.length = Math.min(L.news.length, 40) };
-export function join(L, uid, un, tname, now) {
+export function join(L, uid, un, tname, now, tm) {
   let t = mineT(L, uid); if (t) { back(L, t, now); return t } t = L.teams.find(x => !x.uid); if (!t) err('La lega è al completo', 'The league is full'); if (L.state === 'done') err('Questa lega è finita', 'This league is over');
-  t.uid = uid; t.un = clean(un, 14) || 'Mister'; const n = clean(tname, 18); if (n && !L.teams.some(x => x !== t && x.name.toLowerCase() === n.toLowerCase())) { t.name = n; t.short = n.slice(0, 10) } t.bot = false; t.miss = 0; t.seen = now; if (!L.owner) L.owner = uid; news(L, now, `${t.un} guida ${t.name}`, `${t.un} is in charge of ${t.name}`); return t
+  t.uid = uid; t.un = clean(un, 14) || 'Mister'; if (L.w && L.state === 'open' && tm) dress(L, t, tm);
+  const n = L.w ? '' : clean(tname, 18); if (n && !L.teams.some(x => x !== t && x.name.toLowerCase() === n.toLowerCase())) { t.name = n; t.short = n.slice(0, 10) } t.bot = false; t.miss = 0; t.seen = now; if (!L.owner) L.owner = uid; news(L, now, `${t.un} guida ${t.name}`, `${t.un} is in charge of ${t.name}`); return t
 }
 function back(L, t, now) { t.seen = now; if (t.bot) { t.bot = false; t.miss = 0; news(L, now, `${t.un} è tornato a guidare ${t.name}`, `${t.un} is back in charge of ${t.name}`) } }
 export function leave(L, uid, now) { const t = mineT(L, uid); if (!t) return; news(L, now, `${t.un} ha lasciato ${t.name}`, `${t.un} left ${t.name}`); t.uid = null; t.un = ''; t.bot = true; L.offers = L.offers.filter(o => o.from !== t.id && o.to !== t.id); if (L.owner === uid) { const n = L.teams.find(x => x.uid); L.owner = n ? n.uid : null } }
