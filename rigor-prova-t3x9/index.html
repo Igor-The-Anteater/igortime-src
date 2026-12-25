@@ -2888,17 +2888,17 @@ function pkBackToMatch(r,team,tk,gk){mode='3v3';state='3v3';M.sp=null;M.F=[null,
 /* ============================================================
    COPPA
    ============================================================ */
-Object.assign(TX,{cupT:['Coppa','Cup'],cupCL:['Stile Champions','Champions style'],cupCLd:['16 club, 4 gironi, poi quarti, semifinali e finale','16 clubs, 4 groups, then quarters, semis and final'],
+Object.assign(TX,{cupT:['Coppa','Cup'],cupCL:['Supergirone','Big Table'],cupCLd:['36 squadre in una sola classifica, 8 partite a testa. Le prime 8 vanno agli ottavi, quelle dalla 9ª alla 24ª si giocano il posto agli spareggi. Poi incroci fino alla finale.','36 teams in one table, 8 matches each. The top 8 reach the round of 16, 9th to 24th meet in the play-offs. Then knockouts up to the final.'],
  cupWC:['Stile Mondiale','World Cup style'],cupWCd:['8 nazionali, 2 gironi, semifinali e finale','8 national teams, 2 groups, semis and final'],cupKO:['Solo eliminazione','Knockout only'],cupKOd:['tabellone diretto','straight bracket'],
  cupLegs:['Andata e ritorno','Two legs'],cupSize:['Squadre','Teams'],cupFmt:['Formato','Format'],cupCont:['Continua la coppa in corso','Continue the current cup'],cupPick:['Scegli la tua squadra','Pick your team']});
 const CUPK='rigor_cup';let CUP=null;try{CUP=JSON.parse(localStorage.getItem(CUPK))}catch(_){CUP=null}
 function cupSave(){try{localStorage.setItem(CUPK,JSON.stringify(CUP))}catch(_){}}
-function cupCfg(){CFG.cup=CFG.cup||{f:'cl',n:16,legs:1};return CFG.cup}
+function cupCfg(){CFG.cup=CFG.cup||{f:'cl',n:16,legs:2,sg:1};if(!CFG.cup.sg){CFG.cup.sg=1;CFG.cup.legs=2}return CFG.cup}
 function cupPlayer(pos,q,used,nat,id){const j=()=>rr2(-.12,.12);return{id,name:pName(used,nat),pos,nat,form:rr2(.45,.75),
  spd:clamp(q+j()+(pos==='ALA'?.12:pos==='DIF'?-.03:0),.6,1.35),sht:clamp(q+j()+(pos==='ATT'?.14:pos==='DIF'?-.1:0)-(pos==='POR'?.25:0),.5,1.4),ctl:clamp(q+j()+(pos==='CEN'?.07:0),.6,1.3),sta:rr2(.85,1.15),gks:pos==='POR'?clamp(q+.05+j(),.6,1.32):rr2(.35,.5)}}
 function cupNew(){const c=cupCfg(),used=new Set(),teams=[];let pid=1;
  if(c.f==='wc'){for(const n of NATIONS){const q=.8+n.big*.28;teams.push({id:'n'+n.id,name:natName(n.id),short:natShort(n.id),nat:n.id,isNat:1,col:`hsl(${n.h},80%,58%)`,hue:n.h-75,squad:SQUAD16.map(pos=>cupPlayer(pos,q+rr2(-.05,.05),used,n.id,'c'+pid++))})}}
- else{const N=c.f==='cl'?16:c.n,cu=new Set();for(let i=0;i<N;i++){const nat=NATIONS[i%8].id;let city;for(let k=0;k<30;k++){city=cityName(nat);if(!cu.has(city)&&nameOk(city))break}cu.add(city);const h=Math.floor(rr2(0,360)),q=.78+rr2(0,.3);
+ else{const N=c.f==='cl'?36:c.n,cu=new Set();for(let i=0;i<N;i++){const nat=NATIONS[i%8].id;let city;for(let k=0;k<30;k++){city=cityName(nat);if(!cu.has(city)&&nameOk(city))break}cu.add(city);const h=Math.floor(rr2(0,360)),q=.78+rr2(0,.3);
   teams.push({id:'t'+i,name:pk(TNAME)(city),short:city,nat,col:`hsl(${h},80%,58%)`,hue:h-75,squad:SQUAD16.map(pos=>cupPlayer(pos,q+rr2(-.05,.05),used,nat,'c'+pid++))})}}
  CUP={v:1,f:c.f,legs:c.f==='wc'?1:c.legs,fmt:FMT,mins:CFG.mins||4,diff:DIFF,teams,me:null,stage:'pick',res:[],hist:[]};cupPick()}
 const cupT=id=>CUP.teams.find(t=>t.id===id);
@@ -2935,20 +2935,20 @@ function cupMatchday(mine,score,afterMine){const lines=[];
 function cupAdvanceKO(){const K=CUP.ko;if(K.leg<K.legs||K.ties.some(t=>!t.w))return;CUP.hist.push({k:'ko',n:K.n,ties:K.ties.map(t=>({...t}))});
  if(K.n===2){CUP.stage='done';CUP.winner=K.ties[0].w;return}cupKO(K.ties.map(t=>t.w))}
 /* ---------- schermate ---------- */
-function cupHeader(){const me=cupT(CUP.me);return`<header>${cupCrest(me,54)}<div><h2>${me.name}</h2><small>${t('cupT')} · ${t(CUP.f==='cl'?'cupCL':CUP.f==='wc'?'cupWC':'cupKO')}${CUP.legs>1?' · '+t('cupLegs'):''} · ${fmtName(CUP.fmt)}</small></div><div class="money"><button class="btn sm ghost" id="cuMenu">${ci('home')} ${L2('Menù','Menu')}</button></div></header>`}
+function cupHeader(){const me=cupT(CUP.me);return`<header>${cupCrest(me,54)}<div><h2>${me.name}</h2><small>${t('cupT')} · ${cupMode()}${CUP.legs>1?' · '+t('cupLegs'):''} · ${fmtName(CUP.fmt)}</small></div><div class="money"><button class="btn sm ghost" id="cuMenu">${ci('home')} ${L2('Menù','Menu')}</button></div></header>`}
 function groupHTML(g){const T=CUP.gtab[g];return`<div class="box scroll"><b>${L2('Girone','Group')} ${'ABCD'[g]}</b> <span class="muted">${L2('passano le prime 2','top 2 go through')}</span><table><tr><th>#</th><th></th><th>${L2('Squadra','Team')}</th><th class="n">${L2('G','P')}</th><th class="n">${L2('Gol','Goals')}</th><th class="n">Pt</th></tr>${gSorted(g).map((id,i)=>{const X=cupT(id),r=T[id];return`<tr class="${id===CUP.me?'me':''}"><td>${i+1}${i<2?' ⬆️':''}</td><td>${cupCrest(X,22)}</td><td>${X.name}</td><td class="n">${r.p}</td><td class="n">${r.gf}-${r.ga}</td><td class="n"><b>${r.pts}</b></td></tr>`}).join('')}</table></div>`}
 function koHTML(){const cols=[];const R=CUP.hist.filter(h=>h.k==='ko');const nm=id=>{const X=cupT(id);return X?`${cupCrest(X,16)} ${X.short}`:'?'};
  const tie=t=>`<div class="tie ${t.a===CUP.me||t.b===CUP.me?'me':''}">${[t.a,t.b].map((id,i)=>`<div class="${t.w?(t.w===id?'w':'l'):''}">${nm(id)} <span class="muted">${t.g.map(g=>g[i]).join(' / ')}${t.pens&&t.w===id?' '+L2('(rig.)','(pens)'):''}</span></div>`).join('')}</div>`;
- for(const h of R)cols.push(`<div class="col"><h5>${koName(h.n)}</h5>${h.ties.map(tie).join('')}</div>`);
- if(CUP.stage==='ko'){cols.push(`<div class="col cur"><h5>${koName(CUP.ko.n)}${CUP.ko.legs>1?' · '+L2('gara','leg')+' '+(Math.min(CUP.ko.leg,1)+1):''}</h5>${CUP.ko.ties.map(tie).join('')}</div>`);for(let n=CUP.ko.n/2;n>=2;n/=2)cols.push(`<div class="col"><h5>${koName(n)}</h5>${Array.from({length:n/2},()=>'<div class="tie"><div>?</div><div>?</div></div>').join('')}</div>`)}
+ for(const h of R)cols.push(`<div class="col"><h5>${cupKoName(h)}</h5>${h.ties.map(tie).join('')}</div>`);
+ if(CUP.stage==='ko'){cols.push(`<div class="col cur"><h5>${cupKoName(CUP.ko)}${CUP.ko.legs>1?' · '+L2('gara','leg')+' '+(Math.min(CUP.ko.leg,1)+1):''}</h5>${CUP.ko.ties.map(tie).join('')}</div>`);if(CUP.ko.po)cols.push(`<div class="col"><h5>${koName(16)}</h5>${CUP.slots.map((s,i)=>{const t=CUP.ko.ties[i];return`<div class="tie ${s.s===CUP.me?'me':''}"><div>${nm(s.s)}</div><div class="muted">${cupT(t.a).short} / ${cupT(t.b).short}</div></div>`}).join('')}</div>`);for(let n=CUP.ko.po?8:CUP.ko.n/2;n>=2;n/=2)cols.push(`<div class="col"><h5>${koName(n)}</h5>${Array.from({length:n/2},()=>'<div class="tie"><div>?</div><div>?</div></div>').join('')}</div>`)}
  return`<div class="box"><b>${ci('cup')} ${L2('Tabellone','Bracket')}</b><div class="brk" style="margin-top:8px">${cols.join('')}</div></div>`}
 function cupHub(){cupOpenShell();const W=$('carW'),m=cupMyMatch();let main='';
  if(CUP.stage==='done'){const w=cupT(CUP.winner),won=CUP.winner===CUP.me;main=`<div class="box hero">${cupCrest(w,90)}<div class="big">${won?L2('Coppa vinta!','Cup won!'):L2('Vince ','Winner: ')+w.name}</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="cuNew">${L2('Nuova coppa','New cup')}</button></div></div>`}
- else if(m){const A=cupT(m.h),B=cupT(m.a),title=CUP.stage==='groups'?L2('Girone, giornata','Group, matchday')+' '+(CUP.md+1)+'/3':koName(CUP.ko.n)+(CUP.ko.legs>1?' · '+(CUP.ko.leg?L2('ritorno','second leg'):L2('andata','first leg')):'');
+ else if(m){const A=cupT(m.h),B=cupT(m.a),title=CUP.stage==='groups'?L2('Girone, giornata','Group, matchday')+' '+(CUP.md+1)+'/3':CUP.stage==='league'?t('cupCL')+' · '+L2('giornata','matchday')+' '+(CUP.lg.md+1)+'/8':cupKoName(CUP.ko)+(CUP.ko.legs>1?' · '+(CUP.ko.leg?L2('ritorno','second leg'):L2('andata','first leg')):'');
   main=`<div class="box"><div class="muted" style="text-align:center">${title}${m.k==='ko'&&(CUP.ko.leg===CUP.ko.legs-1)?' · '+L2('se finisce pari, rigori','a draw goes to penalties'):''}</div><div class="vs"><div class="tm">${cupCrest(A,64)}<span>${A.name}</span><small>${L2('forza','strength')} ${st99(cupStr(A))}</small></div><div class="x">${L2('contro','vs')}</div><div class="tm">${cupCrest(B,64)}<span>${B.name}</span><small>${L2('forza','strength')} ${st99(cupStr(B))}</small></div></div>
   <div class="row" style="justify-content:center"><button class="btn" id="cuPlay">${ci('play')} ${L2('Gioca','Play')}</button><button class="btn ghost" id="cuSim">${ci('fast')} ${L2('Simula','Simulate')}</button></div></div>`}
  else main=`<div class="box"><div class="big">${L2('Siamo fuori','We are out')}</div><p class="muted">${L2('La coppa continua senza di noi.','The cup goes on without us.')}</p><button class="btn" id="cuRest">${ci('fast')} ${L2('Simula fino alla fine','Simulate to the end')}</button></div>`;
- W.innerHTML=cupHeader()+main+(CUP.stage==='groups'?`<div class="sqgrid" style="grid-template-columns:repeat(auto-fit,minmax(360px,1fr))">${CUP.groups.map((g,i)=>groupHTML(i)).join('')}</div>`:'')+(CUP.stage!=='groups'?koHTML():'')+
+ W.innerHTML=cupHeader()+main+(CUP.stage==='groups'?`<div class="sqgrid" style="grid-template-columns:repeat(auto-fit,minmax(360px,1fr))">${CUP.groups.map((g,i)=>groupHTML(i)).join('')}</div>`:'')+(CUP.stage!=='groups'&&CUP.stage!=='league'?koHTML():'')+
   (CUP.res.length?`<div class="box"><b>${L2('Ultimi risultati','Latest results')}</b><table>${CUP.res.slice(0,8).map(r=>`<tr><td>${cupT(r[0]).name}</td><td class="n"><b>${r[2][0]}-${r[2][1]}</b></td><td>${cupT(r[1]).name}</td></tr>`).join('')}</table></div>`:'');
  $('cuMenu').onclick=()=>{$('car').classList.remove('on');toMenu()};
  if($('cuNew'))$('cuNew').onclick=()=>{CUP=null;cupSave();$('car').classList.remove('on');toMenu();openMode('cup')};
@@ -2959,7 +2959,7 @@ function cupPlay(m){const n=CUP.fmt==='11'?11:5,A=cupT(m.h),B=cupT(m.a),mineHome
  if(Math.abs((((h0-h1)%360)+540)%360-180)<70){h1=h0+170;c1=`hsl(${(h1+75+720)%360},80%,58%)`}
  const bench=(T,used)=>T.squad.filter(p=>!used.includes(p)).sort((a,b)=>ovr(b)-ovr(a)).map(p=>({id:p.id,name:p.name,spd:p.spd,sht:p.sht,ctl:p.ctl,gks:p.gks,sta:p.sta,form:p.form,pos:p.pos}));
  const xm=bestXI(me.squad,n),xo=bestXI(op.squad,n);DIFF=CUP.diff||DIFF;
- const car={kit:[me,op,mineHome],cup:true,m,mineHome,ev:{k:'cup'},home:toEngine(xm),away:toEngine(xo),hue:[h0,h1],col:[me.col,c1],names:[me.short.slice(0,10),op.short.slice(0,10)],bench:[bench(me,xm),bench(op,xo)],intro:{comp:t('cupT')+' · '+(CUP.stage==='groups'?L2('Girone','Group'):koName(CUP.ko.n)),lines:[me.name,op.name]},indoor:CUP.fmt==='in',mins:CUP.mins||4};
+ const car={kit:[me,op,mineHome],cup:true,m,mineHome,ev:{k:'cup'},home:toEngine(xm),away:toEngine(xo),hue:[h0,h1],col:[me.col,c1],names:[me.short.slice(0,10),op.short.slice(0,10)],bench:[bench(me,xm),bench(op,xo)],intro:{comp:t('cupT')+' · '+(CUP.stage==='groups'?L2('Girone','Group'):CUP.stage==='league'?t('cupCL')+' '+(CUP.lg.md+1)+'/8':cupKoName(CUP.ko)),lines:[me.name,op.name]},indoor:CUP.fmt==='in',mins:CUP.mins||4};
  $('car').classList.remove('on');start3(false,car)}
 {const C2=carAfterMatch;carAfterMatch=function(f){if(M.car&&M.car.cup){const c=M.car,s=f?[0,3]:M.score.slice(),sc=c.mineHome?s:[s[1],s[0]];M.car=null;cupFinish(c.m,sc,true);return}return C2.apply(this,arguments)}}
 function cupFinish(m,score,played){const r=cupMatchday(m,score);let lines=Array.isArray(r)?r:r.lines;CUP.res=lines.concat(CUP.res).slice(0,24);
@@ -6060,7 +6060,7 @@ const AN={e:{l:0,r:0,u:0,d:0},last:0};
   C.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{DEV.on=b.dataset.dev==='1';try{localStorage.setItem('igs_dev',DEV.on?'1':'0')}catch(_){}if(!DEV.on){DEV.gk=4;DEV.shot=2;DEV.analog=true;DEV.noGK=false}cfgRender()})}}catch(_){}return r}}
 
 /* EXTRA 49 (13 dic): numero di versione in alto a sinistra nelle schermate iniziali */
-const APPVER='73';
+const APPVER='74';
 (()=>{const d=document.createElement('div');d.id='appVer';d.textContent='Igor Soccer Stars · v'+APPVER;d.style.cssText='position:fixed;left:8px;top:6px;z-index:9999;font:700 11px Inter,sans-serif;color:#91E51C;background:rgba(7,22,50,.7);padding:3px 8px;border-radius:8px;pointer-events:none;display:none';
  const add=()=>{document.body.appendChild(d);(function tick(){d.style.display=MENUST.includes(state)?'block':'none';requestAnimationFrame(tick)})()};document.body?add():addEventListener('load',add)})();
 
@@ -8464,7 +8464,46 @@ if(LSRV)try{const q=JSON.parse(localStorage.getItem('igs_lgres')||'null');if(q&&
 /* ---------- pulsante nel menu e link ---------- */
 {const RH=renderHome;renderHome=function(){const r=RH.apply(this,arguments);try{const f=$('hNet');if(FINAL&&f&&!$('hLg')){f.insertAdjacentHTML('afterend',`<button class="sb b3d" id="hLg">${svgI('duo',18)}${L2('Leghe online','Online leagues')}</button>`);$('hLg').onclick=()=>{au();lgOpen()}}}catch(err){console.warn(err)}return r}}
 {const q=/[?&]lega=([A-Za-z0-9]{6})/.exec(location.search);if(q&&FINAL)setTimeout(()=>lgOpen(q[1].toUpperCase()),700)}
-/* <<<V73 */
+
+/* ============================================================
+   EXTRA 74 — SUPERGIRONE: 36 squadre in una sola classifica, 8 partite a testa, spareggi e incroci
+   ============================================================ */
+/* calendario: 4 fasce da 9; ognuna trova 2 squadre per fascia, una in casa e una fuori */
+const SGT="n4hcuelsz1ary8mktg7qx90bd3op6wi25jfv,ourl9z2nbakx0thmqg1dsf483y5cvj6piwe7,vr24f5d9q0ckglpmnezbah7x613ijtwo8suy,c6yi9jewkhx5t2vafqo3snmzgu10r4ldbp87,aos6l1qr5ujbhtzx7ged02i9pym8nv3fwc4k,u09gywqjdnp51r73xsh4zkfb6atmce8lio2v,ofyhdxeib1knuqa2pcw70mst56rzg8v3jl49,wv2erd4z8hnq1o90k6j7gfcsbyxplima35tu".split(',').map(d=>d.match(/../g).map(x=>[parseInt(x[0],36),parseInt(x[1],36)]));
+{const D=cupDraw;cupDraw=function(){if(CUP.f!=='cl'||CUP.teams.length!==36)return D.apply(this,arguments);
+ const S=CUP.teams.slice().sort((a,b)=>cupStr(b)-cupStr(a)).map(t=>t.id),nat=id=>cupT(id).nat;let best=null;
+ /* sorteggio dentro le fasce, evitando finché si può due squadre della stessa nazione */
+ const E=SGT.flat(),clash=o=>E.reduce((n,[h,a])=>n+(nat(o[h])===nat(o[a])?1:0),0);
+ for(let k=0;k<12&&!(best&&best.c===0);k++){const o=[0,1,2,3].flatMap(p=>shuffle(S.slice(p*9,p*9+9)));let c=clash(o);for(let i=0;i<500&&c;i++){const p=Math.floor(Math.random()*4)*9,x=p+Math.floor(Math.random()*9),y=p+Math.floor(Math.random()*9);[o[x],o[y]]=[o[y],o[x]];const d=clash(o);if(d<=c)c=d;else[o[x],o[y]]=[o[y],o[x]]}if(!best||c<best.c)best={c,o}}
+ const o=best.o;CUP.lg={days:SGT.map(d=>shuffle(d.map(([h,a])=>[o[h],o[a],null]))),md:0};CUP.stage='league'}}
+/* a pari punti: differenza reti, gol fatti, gol fuori casa, vittorie, vittorie fuori casa */
+function sgTab(){const T={};for(const t of CUP.teams)T[t.id]={id:t.id,p:0,w:0,d:0,l:0,gf:0,ga:0,af:0,aw:0,pts:0};for(const d of CUP.lg.days)for(const[h,a,s]of d){if(!s)continue;const H=T[h],A=T[a];H.p++;A.p++;H.gf+=s[0];H.ga+=s[1];A.gf+=s[1];A.ga+=s[0];A.af+=s[1];if(s[0]>s[1]){H.w++;H.pts+=3;A.l++}else if(s[0]<s[1]){A.w++;A.aw++;A.pts+=3;H.l++}else{H.d++;A.d++;H.pts++;A.pts++}}
+ const i0={};CUP.teams.forEach((t,i)=>i0[t.id]=i);return Object.values(T).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||b.af-a.af||b.w-a.w||b.aw-a.aw||i0[a.id]-i0[b.id])}
+/* chi è messo meglio gioca il ritorno in casa; in gara secca gioca in casa */
+const sgTie=(top,low,sl)=>CUP.legs>1?{a:low,b:top,g:[],w:null,sl}:{a:top,b:low,g:[],w:null,sl};
+function sgPlayoffs(){const R=CUP.rank=sgTab().map(r=>r.id),h=[[],[]];
+ /* 1ª/2ª con chi vince fra 15ª/16ª e 17ª/18ª, 7ª/8ª con 9ª/10ª e 23ª/24ª, 5ª/6ª con 11ª/12ª e 21ª/22ª, 3ª/4ª con 13ª/14ª e 19ª/20ª */
+ for(const[s,p]of[[0,14],[6,8],[4,10],[2,12]]){const S=shuffle([s,s+1]),A=shuffle([p,p+1]),B=shuffle([30-p,31-p]);for(let i=0;i<2;i++)h[i].push({s:R[S[i]],sl:S[i]+1,t:sgTie(R[A[i]],R[B[i]],A[i]+1)})}
+ const X=h[0].concat(h[1]);CUP.slots=X.map(x=>({s:x.s,sl:x.sl}));CUP.stage='ko';CUP.ko={n:16,po:1,leg:0,legs:CUP.legs,ties:X.map(x=>x.t)}}
+{const A=cupAdvanceKO;cupAdvanceKO=function(){const K=CUP.ko;if(!CUP.lg)return A.apply(this,arguments);if(K.leg<K.legs||K.ties.some(t=>!t.w))return;CUP.hist.push({k:'ko',n:K.n,po:K.po,ties:K.ties.map(t=>({...t}))});
+ if(K.n===2){CUP.stage='done';CUP.winner=K.ties[0].w;return}
+ if(K.po){CUP.ko={n:16,leg:0,legs:CUP.legs,ties:CUP.slots.map((s,i)=>sgTie(s.s,K.ties[i].w,s.sl))};return}
+ /* chi elimina una testa di serie ne eredita il posto */
+ const n=K.n/2,T=[];for(let i=0;i<K.ties.length;i+=2){const x=K.ties[i],y=K.ties[i+1],u=x.sl<=y.sl;T.push(sgTie(u?x.w:y.w,u?y.w:x.w,Math.min(x.sl,y.sl)))}if(n===2){const f=T[0];if(CUP.legs>1)[f.a,f.b]=[f.b,f.a]}CUP.ko={n,leg:0,legs:n===2?1:CUP.legs,ties:T}}}
+{const M0=cupMyMatch;cupMyMatch=function(){if(CUP.stage!=='league')return M0.apply(this,arguments);const m=CUP.lg.days[CUP.lg.md].find(x=>x[0]===CUP.me||x[1]===CUP.me);return m?{k:'l',h:m[0],a:m[1]}:null}}
+{const D=cupMatchday;cupMatchday=function(mine,score){if(CUP.stage!=='league')return D.apply(this,arguments);const L=CUP.lg,lines=[];for(const m of L.days[L.md]){m[2]=mine&&mine.h===m[0]&&mine.a===m[1]?score.slice():simPair(m[0],m[1]);const l=[m[0],m[1],m[2]];m[0]===CUP.me||m[1]===CUP.me?lines.unshift(l):lines.push(l)}L.md++;if(L.md>=L.days.length)sgPlayoffs();return lines}}
+const cupKoName=K=>K.po?L2('Spareggi','Play-offs'):koName(K.n),cupMode=()=>CUP.f==='cl'?(CUP.lg||CUP.stage==='pick'?t('cupCL'):L2('Coppa a gironi','Group cup')):t(CUP.f==='wc'?'cupWC':'cupKO');
+/* ---------- schermate ---------- */
+function sgHTML(){const R=sgTab(),zone=i=>i<8?'z1':i<24?'z2':'z3',me=R.findIndex(r=>r.id===CUP.me);return`<div class="box scroll sg"><b>${L2('Classifica','Table')}</b><p class="sgk"><span class="z1">${L2('1ª–8ª: agli ottavi','1st–8th: round of 16')}</span><span class="z2">${L2('9ª–24ª: spareggi','9th–24th: play-offs')}</span><span class="z3">${L2('25ª–36ª: fuori','25th–36th: out')}</span></p><table><tr><th>#</th><th></th><th>${L2('Squadra','Team')}</th><th class="n">${L2('G','P')}</th><th class="n">${L2('Gol','Goals')}</th><th class="n">Pt</th></tr>${R.map((r,i)=>{const X=cupT(r.id);return`<tr class="${zone(i)} ${i===me?'me':''} ${i===7||i===23?'cut':''}"><td>${i+1}</td><td>${cupCrest(X,20)}</td><td>${X.name}</td><td class="n">${r.p}</td><td class="n">${r.gf}-${r.ga}</td><td class="n"><b>${r.pts}</b></td></tr>`}).join('')}</table></div>`}
+function sgMine(){return`<div class="box"><b>${L2('Le tue 8 partite','Your 8 matches')}</b><table>${CUP.lg.days.map((d,i)=>{const m=d.find(x=>x[0]===CUP.me||x[1]===CUP.me),h=m[0]===CUP.me,X=cupT(h?m[1]:m[0]),s=m[2];return`<tr class="${i===CUP.lg.md&&CUP.stage==='league'?'me':''}"><td>${i+1}</td><td>${cupCrest(X,20)}</td><td>${X.name}</td><td class="muted">${h?L2('casa','home'):L2('fuori','away')}</td><td class="n"><b>${s?(h?s[0]+'-'+s[1]:s[1]+'-'+s[0]):'–'}</b></td></tr>`}).join('')}</table><p class="muted">${L2('Nei risultati i tuoi gol sono i primi.','Your goals come first in the scores.')}</p></div>`}
+document.head.insertAdjacentHTML('beforeend',`<style>.sg td:first-child{border-left:4px solid transparent}.sg .z1 td:first-child{border-left-color:#91E51C}.sg .z2 td:first-child{border-left-color:#ffd84a}.sg .z3 td:first-child{border-left-color:#ff8a7a}.sg tr.cut td{border-bottom:2px dashed #ffffff66}.sgk{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0;font:700 13px Inter,sans-serif}.sgk span{border-left:4px solid;padding-left:7px}.sgk .z1{border-color:#91E51C}.sgk .z2{border-color:#ffd84a}.sgk .z3{border-color:#ff8a7a}</style>`);
+{const H=cupHub;cupHub=function(){const r=H.apply(this,arguments);if(!CUP||!CUP.lg)return r;const W=$('carW'),pos=CUP.rank?CUP.rank.indexOf(CUP.me)+1:0;
+ if(CUP.stage==='league')W.insertAdjacentHTML('beforeend',`<div class="sqgrid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:start">${sgMine()}${sgHTML()}</div>`);
+ else W.insertAdjacentHTML('beforeend',`<details class="box"><summary><b>${L2('Classifica del supergirone','Big table standings')} · ${L2('sei arrivato ','you finished ')}${pos}${L2('º','')}</b></summary>${sgHTML()}</details>`);
+ /* le prime 8 saltano gli spareggi */
+ const b=$('cuRest');if(b&&CUP.ko&&CUP.ko.po&&CUP.stage==='ko'&&pos<=8){const x=b.closest('.box');x.innerHTML=`<div class="big">${L2('Sei agli ottavi!','You are in the round of 16!')}</div><p>${L2('Sei arrivato ','You finished ')}${pos}${L2('º: gli spareggi li giocano le altre.',': the others play the play-offs.')}</p><button class="btn" id="cuBye">${ci('fast')} ${L2('Vai agli ottavi','On to the round of 16')}</button>`;$('cuBye').onclick=()=>{au();while(CUP.ko.po){const l=cupMatchday(null,null);CUP.res=l.concat(CUP.res).slice(0,24)}cupSave();cupHub()}}
+ return r}}
+/* <<<V74 */
 if(FINAL)appApply();renderHome();
 /* ---------------- ciclo ---------------- */
 let tNow=0,last=performance.now();
