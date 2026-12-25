@@ -60,7 +60,7 @@ def palm(m,c,k):
     for u in range(4,38,5): x,y=tr[u]; w=8-4*u/40; o+=f'<path d="M{x-w:.1f} {y-2:.1f}Q{x:.1f} {y+3:.1f} {x+w:.1f} {y-2:.1f}" fill="none" stroke="{k}" stroke-width="1.600"/>'
     return o
 def conarch(neg=0,sig='CONARCH'):
-    G,A,L='#b8321b','#f3a02f','#ffffff'; M='#fbd06a'; V='#0c4a36'; T=L if neg else G; R=205; cy=262
+    G,A,L='#f04e23','#ffc21a','#ffffff'; M='#ffe373'; V='#0a7a45'; Z_='#0fb5c9'; T=L if neg else G; R=205; cy=262
     o=circ(C,cy,R+34,G)+circ(C,cy,R+25,L)+circ(C,cy,R+19,G)
     o+=put('CONFEDERATION ARCHIPELAGIAN SOCCER','montserrat',(R-6)*math.radians(262),21,L,arc(C,cy,R-6,1),3.4)
     for i in range(12):
@@ -73,8 +73,8 @@ def conarch(neg=0,sig='CONARCH'):
     o+=palm(-1,V,L)+palm(1,V,L)
     for m in(1,-1): o+=P([(C+m*x,y) for x,y in((200,hz+4),(182,hz-16),(160,hz-10),(136,hz-27),(112,hz-10),(92,hz-7),(70,hz+4))],V,sk)
     X=np.linspace(C-r,C+r,120); f=lambda x:6*math.sin((x-C)/(2*r)*2*math.pi*5+math.pi/2)
-    o+=P([(x,hz+f(x)) for x in X]+[(C+r,hz+200),(C-r,hz+200)],G,sk)
-    for q,y in enumerate((20,39,58,77)): o+=wave(C-r,C+r,hz+y,5,5,7-q*1.3,L if q%2==0 else M)
+    o+=P([(x,hz+f(x)) for x in X]+[(C+r,hz+200),(C-r,hz+200)],Z_,sk)
+    for q,y in enumerate((20,39,58,77)): o+=wave(C-r,C+r,hz+y,5,5,7-q*1.3,L if q%2==0 else '#a8f0ea')
     o+='</g>'
     return o+word(sig,'montserrat',T,592,474,82,7)
 R_=lambda x,y,w,h,c:f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="{c}"/>'
