@@ -71,7 +71,7 @@ def make(name,code,c1,c2,ic,comp,sh,dv,f,low,cid,small=False):
     if comp=='M': return B_()+put(code,f,146 if sh!='dia' else 120,78,a,line(100,96),3 if DK else 1,OL)+I(100,170,48)
     if comp=='L': return B_(bot)+put(name[0],f,120,104,a,line(100,88),0,OL)+put(n,f,106 if sh in('flat','hex','octa','spade') else 122,22 if not low else 28,tc,line(100,170))
     if comp=='l': return B_()+put(name[0],f,130,140,a,line(100,116),0,OL)
-    if comp=='F': return I(100,86,150,ol=38,oc=K+'')+I(100,86,150,ol=28,oc=c1 if abs(lum(c1)-lum(a))>.12 else W)+I(100,86,150,ol=10)+put(n,f,200,40 if not low else 50,c1 if lum(c1)<.8 else c2,line(100,202),1,18,oc=K)+put(n,f,200,40 if not low else 50,W if lum(c1)<.8 else c1,line(100,202),1,0)
+    if comp=='F': return I(100,92,134,ol=38,oc=K+'')+I(100,92,134,ol=28,oc=c1 if abs(lum(c1)-lum(a))>.12 else W)+I(100,92,134,ol=10)+put(n,f,200,40 if not low else 50,c1 if lum(c1)<.8 else c2,line(100,204),1,18,oc=K)+put(n,f,200,40 if not low else 50,W if lum(c1)<.8 else c1,line(100,204),1,0)
     if comp=='R': return B_(top)+put(n,f,136,27 if not low else 33,tc,line(100,ty))+I(62,112,66,rot=-16)+I(138,112,66,rot=16,flip=-1)+ball(100,170,34)
     if comp=='W': # nome in diagonale
         ang=-28; r=math.radians(ang); at=lambda d:(100+d*math.cos(r),116+d*math.sin(r),ang)
@@ -93,6 +93,34 @@ SPEC={
 'Pistachia':'g:hexagonal-nut|L g:almond|B g:butter|I g:cubes|M g:cupcake|F f:teapot|I f:diamond-with-a-dot|W g:chestnut-leaf|I g:gingerbread-man|S g:crystal-growth|I f:pancakes|H f:chestnut|R',
 'Lemonia':'g:cut-lemon|B g:shiny-apple|I f:kiwi-fruit|I g:grapes|H g:orange-slice|W g:cherry|R f:beans|L g:pineapple|F f:avocado|I g:coconuts|S f:strawberry|I f:eye|M',
 'Riceland':'g:bowl-of-rice|I f:sheaf-of-rice|R g:stairs|H f:rice-ball|M g:monstera-leaf|I f:dango|W g:noodles|S f:burrito|L g:brick-pile|l g:pestle-mortar|I g:high-grass|B g:shrimp|F'}
+
+SPEC.update({
+'Corallia':'g:coral|I f:rock|M g:coral|L g:tropical-fish|F f:fish|H g:fish-monster|I g:pipes|W f:fish|R g:sea-urchin|I f:coral|I g:fishbone|S g:ring|B',
+'Kelpia':'g:algae|I g:vine-leaf|R g:monstera-leaf|W g:lotus|I f:herb|H g:drop|M g:fern|F g:solid-leaf|L g:oak-leaf|S f:four-leaf-clover|I g:snowflake-1|B g:raft|I',
+'Pearlia':'g:oyster-pearl|I g:scallop|F f:oyster|S g:mussel|W g:gold-shell|I g:sewed-shell|M g:spiral-shell|L f:spiral-shell|H g:twin-shell|R g:spiked-shell|I g:nautilus-shell|B g:mineral-pearls|l',
+'Lanternia':'g:angler-fish|F g:sea-dragon|I g:needle-jaws|H g:diving-helmet|I g:sea-serpent|W g:eyeball|L f:fish|M g:candle-light|R g:submarine|I g:radar-sweep|B f:fish|S f:eye|l',
+'Medusia':'g:jellyfish|I f:jellyfish|M g:small-fishing-sailboat|W g:flower-emblem|B f:jellyfish|F g:hydra|I g:linked-rings|S f:rainbow|H g:spark-spirit|L g:jelly|I g:spinning-ribbons|I g:floating-tentacles|R',
+'Tentacula':'g:octopus|I g:squid|R f:squid|S g:spiral-tentacle|I g:paper-boat|W g:divided-spiral|L g:kraken-tentacle|H g:ammonite|I g:giant-squid|F g:quill-ink|M g:squid-head|B g:knot|I',
+'Whalia':'g:whale-tail|F g:sperm-whale|I f:whale|M f:dolphin|R g:unicorn|W f:whale|L g:walrus-head|I g:juggling-seal|I g:sound-waves|H f:shrimp|S g:walrus-head|I f:spouting-whale|I',
+'Sharkonia':'g:hammer-drop|L f:shark|S g:manta-ray|I g:serrated-slash|M g:shark-jaws|F f:shark|R f:diamond-suit|H g:tiger-head|I g:sperm-whale|W g:shark-fin|I g:fishing-hook|I g:manta-ray|B',
+'Crabia':'f:lobster|I g:crab|S g:lamellar|L g:beetle-shell|M f:shrimp|R g:sad-crab|F f:fried-shrimp|H g:crab-claw|I g:volcano|W g:crab|B f:violin|I g:zigzag-leaf|l',
+'Ventia':'g:wave-surfer|L g:flame|B g:anvil|I g:gold-bar|S g:nested-hexagons|M g:crystal-growth|I g:smoking-volcano|H g:volcano|W f:crab|R g:floating-crystal|I g:stone-tower|I g:boiling-bubbles|F',
+'Anchovia':'f:fish|I g:double-fish|R g:circling-fish|B g:fish-scales|M f:fishing-pole|L g:fish-escape|H g:eel|I f:fish|W f:fishing-pole|I g:flying-trout|l g:canned-fish|S g:school-of-fish|F',
+'Seahorsia':'g:seahorse|F g:sea-star|B g:grass|H g:snake-spiral|W g:sea-urchin|I g:sea-dragon|I g:leaf-swirl|S g:snail|I g:trident|R g:mermaid|I g:caterpillar|M g:bubbles|L',
+'Photonia':'g:prism|I g:sunbeams|H f:light-bulb|S g:striped-sun|M g:magnifying-glass|W g:mirror-mirror|I g:laser-blast|R g:wave-crest|L g:return-arrow|l f:rainbow|F g:convergence-target|B g:light-sabers|I',
+'Quarkia':'g:orbital|B g:molecule|I g:orbital-rays|H g:atom-core|M g:atom|F f:comet|W g:transportation-rings|L f:heart-with-arrow|I g:spinning-top|R g:coinflip|I g:divergence|S g:schrodingers-cat-alive|I',
+'Gravitonia':'g:mesh-ball|I g:pendulum-swing|W f:ringed-planet|H f:water-wave|M g:perpendicular-rings|I f:hourglass-not-done|R g:weight-scale|L g:shiny-apple|F g:sound-waves|S g:spinning-top|I g:clockwise-rotation|B f:balance-scale|I',
+'Cometia':'f:comet|F g:fireball|B f:high-voltage|S g:asteroid|I g:flame|H g:rock|M f:sparkles|R g:falling-star|I g:comet-spark|W f:backpack|I g:falling-rocks|L g:meteor-impact|l',
+'Nebulia':'f:cloud|I g:ancient-columns|I g:rose|B f:star|M g:gooey-molecule|W f:balloon|S g:fog|H g:caterpillar|L f:butterfly|F g:concentric-crescents|I g:spinning-ribbons|R g:drop|l',
+'Pulsaria':'g:heart-beats|I f:satellite-antenna|R f:magnet|F g:galaxy|B g:radar-dish|I g:static-waves|M g:spinning-blades|H g:gears|S g:sound-waves|L g:lightning-trio|W g:lighthouse|I g:round-knob|l',
+'Stellaria':'g:polar-star|M f:horse|R f:star|H g:bow-arrow|I g:eagle-emblem|I g:lion|F g:lyre|I g:barbed-star|B g:sea-star|L g:bull|S g:stars-stack|W g:flat-star|l',
+'Eclipsia':'f:sun|B f:crescent-moon|I g:star-altar|L g:polar-star|W g:sun|F f:full-moon|M g:eclipse-flare|I g:sunrise|H g:hills|I f:rainbow|S f:cloud|l g:sun|R',
+'Auroria':'g:theater-curtains|I g:elven-castle|I f:wind-face|W g:arch-bridge|H f:mountain|M g:vortex|B g:ballerina-shoes|S g:waterfall|I g:focused-lightning|R g:sun-cloud|L g:north-star-shuriken|F g:windy-stripes|l',
+'Ringia':'g:ringed-planet|F g:jupiter|I f:full-moon|L g:planet-core|W g:moon-orbit|H g:linked-rings|R f:growing-heart|S g:winged-arrow|M f:trident-emblem|I g:trophy-cup|B f:spiral-shell|I g:moon|l',
+'Singularia':'f:new-moon|I g:divided-spiral|B g:vortex|H g:magic-portal|F f:red-question-mark|I f:infinity|W g:ring|l g:noodles|M g:planet-core|I g:galaxy|R g:stairs|S g:silence|I',
+'Ideonia':'g:cube|I g:crystal-ball|H g:triangle-target|L g:great-pyramid|W g:spiral-shell|I f:snowflake|B g:moebius-triangle|M f:compass|R g:flat-star|I g:cave-entrance|S f:triangular-ruler|I f:doughnut|F',
+})
+CONF={'Archipelagia':list(SPEC)[:12],'Abyssia':list(SPEC)[12:24],'Hyperurania':list(SPEC)[24:]}
 SHP='classic round ring peak oval swiss wing flat octa hex pagoda spade square'.split(); DV='stripes plain rays half hoops sash chev waves pale +half +stripes +sash'.split()
 NAT=['']; LB=['']
 def rows():
@@ -106,7 +134,7 @@ def nation(n,small=False,by=None):
         ic,co=sp.split('|'); c1,c2=[x.rsplit(' ',1)[1] for x in r[6:8]]
         pool=fn if co in'SF' or (co in'HI' and i%2==0) else sr if co in'Ll' or (co=='I') else nr
         if co in 'BM' : pool=nr
-        f=next(x for x in pool+nr+sr+fn if x not in used and not(co in'MW' and x in LOWF)); used.append(f)
+        f=next(x for x in pool+nr+sr+fn if x not in used and not(co in'MW' and x in LOWF) and not(co=='l' and x in('germania-one','uncial-antiqua','pirata-one'))); used.append(f)
         k=(i*5+z*3)%13; sh=SHP[k]
         if co in 'HRSWL' and sh in('ring','spade','hex','dia'): sh=['classic','round','swiss','square'][(i+z)%4]
         if co=='B' and sh not in('classic','round','swiss','ring','peak'): sh=['ring','classic','round'][z%3]
@@ -122,5 +150,5 @@ def nation(n,small=False,by=None):
     return out
 if __name__=='__main__':
     by=rows(); css='<meta charset=utf8><style>'+open('fonts.css').read()+'body{margin:0;background:#e9edf2;color:#10131f}h2{font:800 30px "Barlow Condensed";margin:0;padding:16px 26px 0}.g{display:grid;grid-template-columns:repeat(12,1fr);gap:10px;padding:8px 20px}.g svg{width:100%}</style>'
-    for part,ns in(('a',list(SPEC)[:6]),('b',list(SPEC)[6:])):
-        open(f'arch_{part}.html','w').write(css+''.join(f'<h2>{n}</h2><div class="g">{"".join(nation(n,False,by))}</div>' for n in ns))
+    for c,L in CONF.items():
+        for k in(0,1): open(f'st_{c}_{k+1}.html','w').write(css+''.join(f'<h2>{n}</h2><div class="g">{"".join(nation(n,False,by))}</div>' for n in L[k*6:k*6+6]))
