@@ -48,40 +48,80 @@ def comet(x,y,q,c):
     a=math.radians(U(-35,15)); L=[(x+math.cos(a)*d*q*4.4+R.gauss(0,.1+d*.55)*q,y+math.sin(a)*d*q*4.4+R.gauss(0,.1+d*.55)*q,U(.5,1.3)*(1.3-d),.95*(1-d)) for d in [r()**1.3 for _ in range(60)]]; return dots(L,c)+f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{q*.62:.1f}" fill="#fff"/><circle cx="{x:.1f}" cy="{y:.1f}" r="{q*1.7:.1f}" fill="url(#g{c[1:]})" opacity=".8"/>'
 def solid(x,y,q,c):
     k=R.choice([3,4,6]); P=[(q*1.1*math.cos(-math.pi/2+i*2*math.pi/k),q*1.1*math.sin(-math.pi/2+i*2*math.pi/k)) for i in range(k)]; m=(q*.15,q*.05); p=' '.join(f'{a:.1f},{b:.1f}' for a,b in P); return f'<g transform="translate({x:.1f} {y:.1f}) rotate({U(-20,20):.0f})" fill="none" stroke="{c}" stroke-width=".9"><polygon points="{p}" fill="#05060b"/>'+''.join(f'<path d="M{a:.1f} {b:.1f}L{m[0]:.1f} {m[1]:.1f}"/>' for a,b in P)+'</g>'
-def bodies(n):
-    cx,cy,Rr,c,d,k,ti,ro=N[n]; o=[]; B=[]
-    for tr in range(9000):
-        if len(B)==12: break
-        i=len(B); a=i*2.399+U(-.5,.5); q=Rr*math.sqrt((i+.9)/12.5)*U(.88,1.08) if k not in('eclipse','spiral') else (48+(Rr-40)*math.sqrt(i/11.5))*U(.94,1.12)
-        x,y=(rot(q*math.cos(a),q*math.sin(a)*max(ti,.78),0)); x+=cx;y+=cy
-        if (k not in('eclipse','spiral') or math.hypot(x-cx,y-cy)>42) and all(math.hypot(x-u,y-v)>Rr*.36-tr*.002 for u,v in B) and 26<x<1474 and 34<y<970: B.append((x,y))
-    return B
+import numpy as np
+from scipy.spatial import Voronoi
+from scipy.optimize import linear_sum_assignment
+from shapely.geometry import Polygon,box,LineString,Point
+from shapely.ops import unary_union,linemerge
+NR=np.random.default_rng(4)
+# 144 corpi sparsi su tutto il cielo, a densita' irregolare, poi divisi in 12 nazioni che si toccano
+BND=lambda x:470+(.5-x/1500)*330+70*math.sin(x/260)          # via lattea in diagonale
+def field():
+    P=[];tr=0
+    while len(P)<144:
+        tr+=1; x,y=U(34,1466),U(40,962); d=64+34*math.sin(x/150+1.3)*math.cos(y/120)-tr*.0011
+        if all(math.hypot(x-u,y-v)>d for u,v in P): P.append((x,y))
+    return np.array(P)
+PT=field(); NM=list(N); CE=np.array([N[n][:2] for n in NM],float)
+for _ in range(14):
+    d=((PT[:,None]-CE[None])**2).sum(2)**.92; a=linear_sum_assignment(np.repeat(d,12,1))[1]//12; CE=np.array([PT[a==i].mean(0) for i in range(12)])*.8+CE*.2
+CP={n:[tuple(p) for p in PT[a==i]] for i,n in enumerate(NM)}
+def regions():
+    far=[(-900,-900),(2400,-900),(-900,1900),(2400,1900),(750,-1500),(750,2500),(-1500,500),(3000,500)]; V=Voronoi(np.vstack([PT,far])); fr=box(0,0,1500,1000)
+    return {n:unary_union([Polygon(V.vertices[V.regions[V.point_region[j]]]).intersection(fr).buffer(.3) for j in range(144) if a[j]==i]) for i,n in enumerate(NM)}
+RG=regions()
 def svg():
-    cs={v for q in N.values() for v in q[3:5]}; o='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1000" font-family="Instrument Serif"><defs>'+''.join(f'<radialGradient id="g{c[1:]}"><stop offset="0" stop-color="{c}" stop-opacity=".9"/><stop offset=".35" stop-color="{c}" stop-opacity=".28"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient>' for c in cs)+'<radialGradient id="bg" cx=".5" cy=".45" r=".8"><stop offset="0" stop-color="#0a0d18"/><stop offset="1" stop-color="#030408"/></radialGradient></defs><rect width="1500" height="1000" fill="url(#bg)"/>'
-    o+=dots([(U(0,1500),U(0,1000),U(.4,1.1),U(.12,.6)) for _ in range(900)],'#dfe6ee')+dots([(U(0,1500),U(0,1000),U(1.2,2.1),U(.4,.9)) for _ in range(46)],'#ffffff')
-    C={n:bodies(n) for n in N}; ks=list(N)
-    for a,b in [(0,1),(1,2),(2,3),(0,4),(1,5),(2,6),(3,7),(3,8),(4,5),(5,6),(6,7),(7,8),(4,9),(5,9),(6,10),(7,11),(8,11),(9,10),(10,11)]:
-        p,q=min(((p,q) for p in C[ks[a]] for q in C[ks[b]]),key=lambda z:math.dist(*z)); o+=f'<path d="M{p[0]:.0f} {p[1]:.0f}L{q[0]:.0f} {q[1]:.0f}" stroke="#aebfca" stroke-width=".7" opacity=".28"/>'
-    for n,(cx,cy,Rr,c,d,k,ti,ro) in N.items():
-        o+=f'<g id="{n}"><ellipse cx="{cx}" cy="{cy}" rx="{Rr*1.3:.0f}" ry="{Rr*1.3*max(ti,.62):.0f}" fill="url(#g{c[1:]})" opacity=".34" transform="rotate({ro} {cx} {cy})"/>'
-        D=dust(k,cx,cy,Rr,ti,ro); o+=dots(D[::2],c,.8)+dots(D[1::2],d,.7)
-        if k=='ripple': o+=''.join(f'<ellipse cx="{cx}" cy="{cy}" rx="{Rr*f:.0f}" ry="{Rr*f*ti:.0f}" transform="rotate({ro} {cx} {cy})" fill="none" stroke="{c}" stroke-width=".8" opacity="{.55-f*.3:.2f}"/>' for f in(.25,.45,.65,.85,1.05,1.22))
-        if k=='spiral': o+=f'<circle cx="{cx}" cy="{cy}" r="34" fill="url(#g{d[1:]})"/><circle cx="{cx}" cy="{cy}" r="15" fill="#020205" stroke="{d}" stroke-width="2.500"/>'
-        if k=='eclipse': o+=f'<circle cx="{cx}" cy="{cy}" r="52" fill="url(#g{c[1:]})"/><circle cx="{cx}" cy="{cy}" r="20" fill="#05060b" stroke="{d}" stroke-width="1.500"/>'
-        if k=='atom': o+=''.join(f'<ellipse cx="{cx}" cy="{cy}" rx="{Rr*1.08:.0f}" ry="{Rr*.4:.0f}" transform="rotate({t} {cx} {cy})" fill="none" stroke="{c}" stroke-width=".7" opacity=".4"/>' for t in(0,60,120))
-        B=C[n]; ed=set(); inn={0}
+    cs={v for q in N.values() for v in q[3:5]}; o='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1000" font-family="Instrument Serif"><defs>'+''.join(f'<radialGradient id="g{c[1:]}"><stop offset="0" stop-color="{c}" stop-opacity=".9"/><stop offset=".35" stop-color="{c}" stop-opacity=".28"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient>' for c in cs)+'<filter id="b" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="38"/></filter><radialGradient id="bg" cx=".5" cy=".45" r=".8"><stop offset="0" stop-color="#080b15"/><stop offset="1" stop-color="#04060d"/></radialGradient></defs><rect width="1500" height="1000" fill="url(#bg)"/>'
+    # colore di ogni nazione, sfumato in quello delle vicine
+    for n in NM: o+=f'<path d="M'+'L'.join(f'{x:.0f} {y:.0f}' for x,y in (max(getattr(RG[n],"geoms",[RG[n]]),key=lambda g:g.area)).exterior.coords)+f'Z" fill="{N[n][3]}" opacity=".075" filter="url(#b)"/>'
+    mw=' '.join(('M' if i==0 else 'L')+f'{x} {BND(x):.0f}' for i,x in enumerate(range(-60,1580,30)))
+    for w,c,al in((230,'#5f78c8',.10),(110,'#a893c8',.09),(40,'#e8c9a8',.09)): o+=f'<path d="{mw}" fill="none" stroke="{c}" stroke-width="{w}" opacity="{al}" filter="url(#b)"/>'
+    # stelle di fondo: ovunque, piu' fitte lungo la via lattea
+    L=[(U(0,1500),U(0,1000),U(.35,1.0),U(.15,.7)) for _ in range(5200)]
+    for _ in range(9000): x=U(0,1500); g=R.gauss(0,1); L.append((x,BND(x)+g*(62+22*math.sin(x/90)),U(.3,.95),U(.15,.7)))
+    for i,c in enumerate(('#dfe6ee','#ffe9cf','#cfdcff')): o+=dots(L[i::3],c)
+    o+=dots([(U(0,1500),U(0,1000),U(1.1,2.2),U(.5,1)) for _ in range(210)],'#ffffff')
+    # confini fra costellazioni, come nelle carte del cielo
+    E=[]; 
+    for i in range(12):
+        for j in range(i): g=RG[NM[i]].buffer(.8).intersection(RG[NM[j]].buffer(.8)); E+= [g.simplify(3)] if not g.is_empty else []
+    for g in E:
+        for p in getattr(g,'geoms',[g]):
+            if p.geom_type=='Polygon' and p.area>8: o+='<path d="M'+'L'.join(f'{x:.0f} {y:.0f}' for x,y in p.exterior.coords)+'Z" fill="none" stroke="#9fb2cc" stroke-width=".7" stroke-dasharray="1.500 6" opacity=".42"/>'
+    used=[]; txt=''; allB=[p for n in NM for p in CP[n]]
+    for n in NM:
+        cx0,cy0,R0,c,d,k,ti,ro=N[n]; B=CP[n]; m=np.array(B); cx,cy=m.mean(0); Rr=max(120,np.hypot(*(m-[cx,cy]).T).max()*.86); ew,ev=np.linalg.eigh(np.cov((m-[cx,cy]).T)); ro2=math.degrees(math.atan2(ev[1,1],ev[0,1])); ti2=max(.5,math.sqrt(ew[0]/ew[1])) if k not in('ring',) else .42
+        if k in('eclipse','spiral'): cx,cy=min(((x,y) for x in range(int(cx-60),int(cx+61),6) for y in range(int(cy-60),int(cy+61),6)),key=lambda q:-min(min(math.dist(q,b) for b in B),46)*3+math.dist(q,(cx,cy))*.6)
+        o+=f'<g id="{n}">'; Q=dust(k,cx,cy,Rr,ti2,ro2)
+        # la polvere segue anche le linee della costellazione e sfuma verso le vicine
+        o+=dots(Q[::2],c,.75)+dots(Q[1::2],d,.62)
+        if k=='ripple': o+=''.join(f'<ellipse cx="{cx:.0f}" cy="{cy:.0f}" rx="{Rr*f:.0f}" ry="{Rr*f*ti2:.0f}" transform="rotate({ro2:.0f} {cx:.0f} {cy:.0f})" fill="none" stroke="{c}" stroke-width=".7" opacity="{.42-f*.22:.2f}"/>' for f in(.25,.5,.75,1,1.22))
+        if k=='spiral': o+=f'<circle cx="{cx:.0f}" cy="{cy:.0f}" r="44" fill="url(#g{c[1:]})"/><circle cx="{cx:.0f}" cy="{cy:.0f}" r="15" fill="#020205" stroke="{d}" stroke-width="2.500"/>'
+        if k=='eclipse': o+=f'<circle cx="{cx:.0f}" cy="{cy:.0f}" r="56" fill="url(#g{c[1:]})"/><circle cx="{cx:.0f}" cy="{cy:.0f}" r="20" fill="#05060b" stroke="{d}" stroke-width="1.500"/>'
+        if k=='atom': o+=''.join(f'<ellipse cx="{cx:.0f}" cy="{cy:.0f}" rx="{Rr*.95:.0f}" ry="{Rr*.36:.0f}" transform="rotate({t} {cx:.0f} {cy:.0f})" fill="none" stroke="{c}" stroke-width=".7" opacity=".34"/>' for t in(0,60,120))
+        ed=set(); inn={0}
         while len(inn)<12: i,j=min(((i,j) for i in inn for j in range(12) if j not in inn),key=lambda e:math.dist(B[e[0]],B[e[1]])); ed.add((i,j)); inn.add(j)
-        for _ in range(3): i,j=min(((i,j) for i in range(12) for j in range(i) if (i,j) not in ed and (j,i) not in ed),key=lambda e:math.dist(B[e[0]],B[e[1]])*U(.9,1.5)); ed.add((i,j))
-        for i,j in ed: o+=f'<path d="M{B[i][0]:.1f} {B[i][1]:.1f}L{B[j][0]:.1f} {B[j][1]:.1f}" stroke="{mix(c,"#ffffff",.4)}" stroke-width="{1.1 if k=="const" else .8}" opacity="{.75 if k=="const" else .42}"/>'
+        cr=lambda e:any(len({*e,*f})==4 and LineString([B[e[0]],B[e[1]]]).crosses(LineString([B[f[0]],B[f[1]]])) for f in ed)
+        for _ in range(2):
+            q=[(i,j) for i in range(12) for j in range(i) if (i,j) not in ed and (j,i) not in ed and not cr((i,j)) and math.dist(B[i],B[j])<150]
+            if q: ed.add(min(q,key=lambda e:math.dist(B[e[0]],B[e[1]])*U(.9,1.5)))
+        for i,j in ed: o+=f'<path d="M{B[i][0]:.1f} {B[i][1]:.1f}L{B[j][0]:.1f} {B[j][1]:.1f}" stroke="{mix(c,"#ffffff",.35)}" stroke-width="1.100" opacity=".62"/>'
         mixk={'const':'ssssssssPsWs','comet':'cccccPccsccP','ring':'RPRPRPRPPRPR','solid':'gggWggWggggW','eclipse':'PsPsWPsPPsPP','cloud':'DDsDPDsDDsDW','atom':'WWDWsWWDWWWs','spiral':'WDPsWRDsPWDs','ripple':'WPWRWPsWPWWP','beam':'sWsPsWssDsWs','fan':'sPsDsPssWsRs','curtain':'DsDPDsWDsDPs'}[k]
         for i,(x,y) in enumerate(B):
             q=U(7.5,12.5)*(1.12 if i<3 else 1); col=c if i%3 else d; col=col if col!='#ffffff' else c; z=mixk[i]
             o+=f'<g id="{by[n][i]}"><title>{by[n][i]}</title>'+{'s':lambda:star(x,y,q*.8,col),'P':lambda:poly(x,y,q,col),'W':lambda:wire(x,y,q,col),'R':lambda:ringed(x,y,q*.8,col,d if d!='#ffffff' else c),'c':lambda:comet(x,y,q*.62,col),'D':lambda:cloudb(x,y,q*1.05,col),'g':lambda:solid(x,y,q,col)}[z]()+'</g>'
         o+='</g>'
-    for n,(cx,cy,Rr,c,*_) in N.items():
-        w=len(n)*14; best=min(((sum(max(0,30-math.hypot(max(0,abs(x-u)-w/2),y-10-v)) for u,v in C[n])*4+abs(y-(cy+Rr*1.08))*.35+abs(x-cx)*.5+(300 if n=="Eclipsia" and y<cy+Rr*1.2 else 0)+(999 if y>985 or y<32 or x-w/2<10 or x+w/2>1490 else 0),x,y) for y in range(int(cy+Rr*.72),int(cy+Rr*1.42),6) for x in range(int(cx-50),int(cx+51),10)))
-        o+=f'<text x="{best[1]}" y="{best[2]}" font-size="33" text-anchor="middle" fill="#efe9d6" stroke="#04050a" stroke-opacity=".85" stroke-width="6" stroke-linejoin="round" paint-order="stroke" letter-spacing=".6">{n}</text>'
-    return o+'</svg>'
+        w=len(n)*13; best=None
+        for y in range(int(m[:,1].min()),int(m[:,1].max())+40,6):
+            for x in range(int(m[:,0].min())-20,int(m[:,0].max())+20,8):
+                if x-w/2<12 or x+w/2>1488 or y>985 or y<34: continue
+                bx=box(x-w/2,y-24,x+w/2,y+6); pt=bx.buffer(0)
+                if any(bx.intersects(u) for u in used): continue
+                sc=sum(max(0,22-pt.distance(Point(p)))*(5 if pt.distance(Point(p))<15 else 1) for p in allB if abs(p[0]-x)<140 and abs(p[1]-y)<70)*3+sum(bx.intersection(LineString([B[i],B[j]])).length for i,j in ed)*.7+(bx.area-bx.intersection(RG[n]).area)*.12+math.hypot(x-cx,y-cy)*.35+(400 if k in('eclipse','spiral') and pt.distance(Point(cx,cy))<26 else 0)
+                if best is None or sc<best[0]: best=(sc,x,y,bx)
+        used.append(best[3]); txt+=f'<text x="{best[1]}" y="{best[2]}" font-size="31" text-anchor="middle" fill="#f1ead6" stroke="#04050a" stroke-opacity=".85" stroke-width="6" stroke-linejoin="round" paint-order="stroke" letter-spacing=".6">{n}</text>'
+    return o+txt+'</svg>'
+
 t=svg(); open('sky.svg','w').write(t); print(len(t)//1024,'KB')
 f=base64.b64encode(open('fn/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2','rb').read()).decode()
 open('sky.html','w').write('<meta charset=utf8><style>@font-face{font-family:"Instrument Serif";src:url(data:font/woff2;base64,'+f+')}body{margin:0;background:#000}svg{display:block;width:100vw}</style>'+t)
