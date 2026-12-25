@@ -43,75 +43,110 @@ def wave(x0,x1,y,a,n,th,c):
     return P([(x,y+f(x)-th/2) for x in X]+[(x,y+f(x)+th/2) for x in X[::-1]],c)
 def word(n,f,c,y,w,mx,sp): return put(n,f,w,mx,c,line(C,y),sp)
 # tema: (scuro, accento, chiaro). neg=versione per fondi scuri
-AXA=1.02
-def confaps(neg=0,sig='CONFAPS'):
-    G,A,L='#0b4a3f','#d9542b','#ffffff'; T=L if neg else G; R=205; cy=262
+def ribbonp(q,w,c,ex=''):
+    """nastro rastremato lungo i punti q, larghezza w(k)"""
+    p=np.array(q,float); t=np.gradient(p,axis=0); t/=np.linalg.norm(t,axis=1)[:,None]; n=np.c_[-t[:,1],t[:,0]]; W_=np.array([w(k) for k in np.linspace(0,1,len(p))])[:,None]
+    return P(list(p+n*W_)+list((p-n*W_)[::-1]),c,ex)
+def bez(p0,p1,p2,n=40): return [((1-t)**2*p0[0]+2*(1-t)*t*p1[0]+t*t*p2[0],(1-t)**2*p0[1]+2*(1-t)*t*p1[1]+t*t*p2[1]) for t in np.linspace(0,1,n)]
+def palm(m,c,k):
+    """palma araldica: fusto rastremato con anelli e fronde a pettine. m=1 destra, -1 sinistra"""
+    X=lambda x:C+m*x; tr=bez((134,318),(146,250),(118,186)); tr=[(X(x),y) for x,y in tr]; tx,ty=tr[-1]; F=''
+    for ex,ey,h in((62,30,-52),(-64,26,-54),(38,58,-34),(-42,56,-36),(40,-24,-40),(-38,-28,-40)):
+        top=bez((tx,ty),(tx+m*ex*.62,ty+min(ey,8)+h*.75),(tx+m*ex,ty+ey),22); bot=bez((tx,ty),(tx+m*ex*.42,ty+ey*.45+h*.12),(tx+m*ex,ty+ey),22); e=[]
+        for q in range(21,-1,-1): # bordo inferiore a denti
+            x,y=bot[q]; d=5.5*math.sin(math.pi*q/21) if q%3==1 else -1.5*math.sin(math.pi*q/21); e.append((x+m*(1 if ex>0 else -1)*d*.45,y+d))
+        F+=P(top+e,c)
+    o=f'<g stroke="{k}" stroke-width="5" stroke-linejoin="round">'+ribbonp(tr,lambda u:8.5-4*u,c)+F+'</g>'+ribbonp(tr,lambda u:8.5-4*u,c)+F
+    for u in range(4,38,5): x,y=tr[u]; w=8-4*u/40; o+=f'<path d="M{x-w:.1f} {y-2:.1f}Q{x:.1f} {y+3:.1f} {x+w:.1f} {y-2:.1f}" fill="none" stroke="{k}" stroke-width="1.600"/>'
+    return o
+def conarch(neg=0,sig='CONARCH'):
+    G,A,L='#0b4a3f','#d9542b','#ffffff'; M='#f2a541'; T=L if neg else G; R=205; cy=262
     o=circ(C,cy,R+34,G)+circ(C,cy,R+25,L)+circ(C,cy,R+19,G)
     o+=put('CONFEDERATION ARCHIPELAGIAN SOCCER','montserrat',(R-6)*math.radians(262),21,L,arc(C,cy,R-6,1),3.4)
-    # 12 isole-tacche in basso, sull'anello
     for i in range(12):
-        a=math.radians(90+(i-5.5)*6.4); x,y=C+(R-6)*math.cos(a),cy+(R-6)*math.sin(a); o+=f'<path transform="translate({x:.1f} {y:.1f}) rotate({math.degrees(a)-90:.1f})" d="M-7.500 6L0 -8L7.500 6Z" fill="{A if i%2 else L}"/>'
-    r=R-34; o+=circ(C,cy,r,L)+f'<clipPath id="a1"><circle cx="{C}" cy="{cy}" r="{r-7}"/></clipPath><g clip-path="url(#a1)">'+R_(C-r,cy-r,2*r,2*r,A)
-    hz=cy+46
-    # raggi: 12, netti
+        a=math.radians(90+(i-5.5)*6.4); x,y=C+(R-6)*math.cos(a),cy+(R-6)*math.sin(a); o+=f'<path transform="translate({x:.1f} {y:.1f}) rotate({math.degrees(a)-90:.1f})" d="M-7.500 6L0 -8L7.500 6Z" fill="{M if i%2 else L}"/>'
+    r=R-34; hz=cy+56; by=cy-6; o+=circ(C,cy,r,L)+f'<clipPath id="a1"><circle cx="{C}" cy="{cy}" r="{r-7}"/></clipPath><g clip-path="url(#a1)">'+R_(C-r,cy-r,2*r,2*r,A)
     for i in range(12):
-        a=math.radians(-172+i*14.9); da=.052; o+=P([(C+118*math.cos(a-da),hz+118*math.sin(a-da)),(C+330*math.cos(a-da),hz+330*math.sin(a-da)),(C+330*math.cos(a+da),hz+330*math.sin(a+da)),(C+118*math.cos(a+da),hz+118*math.sin(a+da))],L)
-    o+=f'<clipPath id="a2"><rect x="0" y="0" width="600" height="{hz}"/></clipPath><g clip-path="url(#a2)">'+circ(C,hz,113,L)+ball(C,hz,101,L,G,G,AXA,0,math.pi,G,7,'ap')+'</g>'
-    # tre isole in sagoma e mare a strisce
-    o+=P([(C-200,hz),(C-172,hz-30),(C-150,hz-16),(C-132,hz-40),(C-88,hz)],G,f'stroke="{L}" stroke-width="8" stroke-linejoin="round" paint-order="stroke"')+P([(C+200,hz),(C+168,hz-22),(C+140,hz-46),(C+118,hz-20),(C+88,hz)],G,f'stroke="{L}" stroke-width="8" stroke-linejoin="round" paint-order="stroke"')
-    o+=R_(C-r,hz-1.5,2*r,200,G)
-    for q,(y,a) in enumerate(((22,5),(44,5),(66,5),(88,5))): o+=wave(C-r,C+r,hz+y,a,5-q*.0,8-q*1.4,L)
+        a=math.radians(i*30+15); da=.125; o+=P([(C,by),(C+330*math.cos(a-da),by+330*math.sin(a-da)),(C+330*math.cos(a+da),by+330*math.sin(a+da))],M)
+    o+=circ(C,by,85,L)+ball(C,by,75,L,G,G,.52,0,math.pi,G,7,'ap')
+    sk=f'stroke="{L}" stroke-width="7" stroke-linejoin="round" paint-order="stroke"'
+    o+=palm(-1,G,L)+palm(1,G,L)
+    for m in(1,-1): o+=P([(C+m*x,y) for x,y in((200,hz+4),(182,hz-16),(160,hz-10),(136,hz-27),(112,hz-10),(92,hz-7),(70,hz+4))],G,sk)
+    X=np.linspace(C-r,C+r,120); f=lambda x:6*math.sin((x-C)/(2*r)*2*math.pi*5+math.pi/2)
+    o+=P([(x,hz+f(x)) for x in X]+[(C+r,hz+200),(C-r,hz+200)],G,sk)
+    for q,y in enumerate((20,39,58,77)): o+=wave(C-r,C+r,hz+y,5,5,7-q*1.3,L if q%2==0 else M)
     o+='</g>'
-    return o+word(sig,'montserrat',T,590,470,82,7)+R_(C-235,648,470,7,A)
+    return o+word(sig,'montserrat',T,592,474,82,7)
 R_=lambda x,y,w,h,c:f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="{c}"/>'
 def confsa(neg=0,sig='CONFSA'):
-    N,A,L='#00343d','#12a5a0','#ffffff'; T=L if neg else N; cy=262
-    S=lambda d:f'M{C-196+d} {24+d}H{C+196-d}V{270+d*.1:.1f}C{C+196-d} {390-d*.4:.1f} {C+104-d*.6:.1f} {462-d*.8:.1f} {C} {504-d*1.12:.1f}C{C-104+d*.6:.1f} {462-d*.8:.1f} {C-196+d} {390-d*.4:.1f} {C-196+d} {270+d*.1:.1f}Z'
-    o=f'<path d="{S(0)}" fill="{N}"/><path d="{S(9)}" fill="{L}"/><path d="{S(15)}" fill="{N}"/><clipPath id="s1"><path d="{S(15)}"/></clipPath><g clip-path="url(#s1)">'
-    o+=R_(90,30,420,218,A)
-    # tridente al centro, pallone sul tridente, tentacoli araldici ai lati: una sola tinta
-    def half(m):
-        q=curl(C-8,252,C-150,118,C-158,246,27,1.35,1); p=np.array(q); t=np.gradient(p,axis=0); t/=np.linalg.norm(t,axis=1)[:,None]; n=np.c_[-t[:,1],t[:,0]]; k=np.linspace(0,1,len(p)); w=(20*(1-k)**.8+2.8)[:,None]; f=lambda L_:[(C+m*(x-C),y) for x,y in L_]
-        z=P(f(p+n*w)+f((p-n*w)[::-1]),N); d=0
-        for i in range(1,len(p)-8):
-            d+=np.linalg.norm(p[i]-p[i-1])
-            if d>w[i,0]*1.0+5: d=0; x,y=p[i]+n[i]*w[i,0]*.42; z+=circ(C+m*(x-C),y,max(1.5,w[i,0]*.27),A)
+    N,D_,A,L='#00303a','#0d5f69','#19b3ab','#ffffff'; T=L if neg else N
+    S=lambda d:f'M{C-206+d} {24+d}H{C+206-d}V{290+d*.1:.1f}C{C+206-d} {406-d*.4:.1f} {C+112-d*.6:.1f} {466-d*.8:.1f} {C} {504-d*1.12:.1f}C{C-112+d*.6:.1f} {466-d*.8:.1f} {C-206+d} {406-d*.4:.1f} {C-206+d} {290+d*.1:.1f}Z'
+    o=f'<path d="{S(0)}" fill="{N}"/><path d="{S(9)}" fill="{L}"/><path d="{S(15)}" fill="{N}"/><clipPath id="s1"><path d="{S(15)}"/></clipPath><g clip-path="url(#s1)">'+R_(80,30,440,292,A)
+    bx,by,br=C,132,72
+    def tn(q,w0,w1,side):
+        z=''
+        for m in(1,-1):
+            p=np.array(q); p=np.c_[C+m*(p[:,0]-C),p[:,1]]; t=np.gradient(p,axis=0); t/=np.linalg.norm(t,axis=1)[:,None]; n=np.c_[-t[:,1],t[:,0]]*side*m; k=np.linspace(0,1,len(p)); w=(w0*(1-k)**.8+w1)[:,None]
+            z+=P(list(p+n*w)+list((p-n*w)[::-1]),N,f'stroke="{A}" stroke-width="8" stroke-linejoin="round" paint-order="stroke"')+P(list(p-n*w*.28)+list((p-n*w)[::-1]),D_); d=0
+            for i in range(2,len(p)-7):
+                d+=np.linalg.norm(p[i]-p[i-1])
+                if d>w[i,0]*.92+3.5: d=0; x,y=p[i]+n[i]*w[i,0]*.45; rr=max(1.3,w[i,0]*.27); z+=circ(x,y,rr,L)+(circ(x,y,rr*.42,N) if rr>2.4 else '')
         return z
-    o+=half(1)+half(-1)+circ(C,138,80,A)+ball(C,138,71,L,N,N,.52,0,math.pi,N,7,'sa')
-    # fascia centrale con il nome
-    o+=R_(90,240,420,96,L)+R_(90,246,420,84,N)
-    o+=put('CONFEDERATION','cinzel',330,28,L,line(C,271),3.5)+put('SOCCER ABYSSIA','cinzel',330,28,L,line(C,308),3.5)
-    # profondita': righe d'onda sempre piu' rade verso il fondo
-    for i,(y,th) in enumerate(((360,13),(386,10.5),(411,8),(435,5.5),(457,3.5))): o+=wave(C-200,C+200,y,6,6,th,A)
-    o+='</g>'
-    # 12 perle sotto il bordo superiore? no: ai lati della fascia bassa
-    return o+word(sig,'cinzel',T,590,440,78,9)+''.join(circ(C-198+i*36,652,5.5,A) for i in range(12))
+    # otto braccia: tre coppie salgono intorno al pallone, una scende sotto la fascia
+    o+=tn(curl(C-26,300,C-178,104,C-190,266,24,1.45,1),20,2.8,1)
+    o+=ball(bx,by,br,L,N,N,.52,0,math.pi,N,7,'sa')
+    o+=tn(curl(C-22,304,C-106,166,C-128,268,18,1.4,1),17,2.4,1)
+    o+=tn(curl(C-16,306,C-66,212,C-78,276,13,1.35,1),15,2.2,1)
+    # corpo: sagoma realistica, occhi a fessura
+    bd=f'M{C} 190C{C+34} 190 {C+46} 216 {C+42} 242C{C+40} 256 {C+48} 264 {C+50} 280L{C+54} 330H{C-54}L{C-50} 280C{C-48} 264 {C-40} 256 {C-42} 242C{C-46} 216 {C-34} 190 {C} 190Z'
+    o+=f'<path d="{bd}" fill="{N}" stroke="{A}" stroke-width="8" paint-order="stroke" stroke-linejoin="round"/><path d="M{C} 190C{C+34} 190 {C+46} 216 {C+42} 242C{C+40} 256 {C+48} 264 {C+50} 280L{C+54} 330H{C}Z" fill="{D_}" opacity=".55"/>'
+    for m in(1,-1): o+=f'<ellipse cx="{C+m*25}" cy="268" rx="9.500" ry="7.500" fill="{L}"/><rect x="{C+m*25-6.5}" y="266" width="13" height="4" rx="2" fill="{N}"/>'
+    # sotto la fascia: onde e ultima coppia di braccia
+    o+=R_(80,322,440,200,N)
+    for y,th in((404,8),(424,6.5),(443,5),(460,3.5),(475,2.4)): o+=wave(C-200,C+200,y,5,7,th,A)
+    o+=R_(80,304,440,92,L)+R_(80,310,440,80,N)
+    o+=put('CONFEDERATION','cinzel',322,27,L,line(C,333),3.5)+put('SOCCER ABYSSIA','cinzel',322,27,L,line(C,367),3.5)
+    return o+'</g>'+word(sig,'cinzel',T,592,440,80,9)
 def confhu(neg=0,sig='CONFFHU'):
-    B,V,L='#141b5c','#8f7bff','#ffffff'; T=L if neg else B; cy=262; R=205
+    B,V,L='#141b5c','#8f7bff','#ffffff'; E_='#38309a'; H='#c9c0ff'; T=L if neg else B; cy=262; R=205
     o=circ(C,cy,R+34,B)+circ(C,cy,R+25,L)+circ(C,cy,R+19,B)
     o+=put('CONFEDERATION FOR FOOTBALL IN HYPERURANIA','russo-one',(R-6)*math.radians(262),20,L,arc(C,cy,R-6,1),3)
     r=R-34; o+=circ(C,cy,r,V)+circ(C,cy,r-6,B)
-    # 12 stelle: costellazione in basso sull'anello
+    st=lambda x,y,q,c:P([(x+(q if k%2==0 else q*.3)*math.sin(k*math.pi/4),y-(q if k%2==0 else q*.3)*math.cos(k*math.pi/4)) for k in range(8)],c)
     Z=[]
     for i in range(12): a=math.radians(90-(i-5.5)*6.5); q=R-6+(6 if i%2 else -6); Z.append((C+q*math.cos(a),cy+q*math.sin(a)))
-    st=lambda x,y,q,c:P([(x+(q if k%2==0 else q*.36)*math.sin(k*math.pi/4),y-(q if k%2==0 else q*.36)*math.cos(k*math.pi/4)) for k in range(8)],c)
     o+='<path d="M'+'L'.join(f'{x:.1f} {y:.1f}' for x,y in Z)+f'" fill="none" stroke="{V}" stroke-width="2"/>'+''.join(st(x,y,9 if i%3 else 12,L) for i,(x,y) in enumerate(Z))
-    def orb(a,b,t,c,w,h,e=0):
+    # galassia: quattro bracci netti
+    o+=f'<clipPath id="h1"><circle cx="{C}" cy="{cy}" r="{r-6}"/></clipPath><g clip-path="url(#h1)">'
+    for i in range(4):
+        q=[]
+        for u in np.linspace(0,1,70):
+            a=i*math.pi/2+.5+u*2.5; d=66+118*u; q.append((C+d*math.cos(a),cy+d*math.sin(a)))
+        o+=ribbonp(q,lambda u:17*math.sin(math.pi*min(1,.12+u*.9))**.9+.6,E_ if i%2 else '#272380')
+    rn=random.Random(3); n=0
+    while n<34:
+        a,d=rn.uniform(0,6.28),rn.uniform(104,160); x,y=C+d*math.cos(a),cy+d*math.sin(a); o+=circ(x,y,rn.choice([1.2,1.6,2.2]),rn.choice([L,H,V])); n+=1
+    o+='</g>'
+    def orb(a,b,t,c,w,h,kl=12):
         t=math.radians(t); F=lambda e:'M'+'L'.join(f'{C+a*math.cos(u)*math.cos(t)-b*math.sin(u)*math.sin(t):.1f} {cy+a*math.cos(u)*math.sin(t)+b*math.sin(u)*math.cos(t):.1f}' for u in np.linspace(math.pi*(1-h)-e,math.pi*(2-h)+e,90))
-        return f'<path d="{F(0)}" fill="none" stroke="{B}" stroke-width="{w+12}"/><path d="{F(.1)}" fill="none" stroke="{c}" stroke-width="{w}"/>'
-    Q=[(150,42,-28,L,9),(150,42,28,V,9)]
-    for q in Q: o+=orb(*q,0)
-    o+=ball(C,cy,88,L,B,B,.15,.5,.3,B,8,'hu')
-    for q in Q: o+=orb(*q,1)
-    for x,y,q in((C,cy-134,15),(C,cy+134,15),(C-58,cy-124,6),(C+62,cy-122,6),(C-64,cy+121,6),(C+56,cy+124,6)): o+=st(x,y,q,L)
-    return o+word(sig,'russo-one',T,590,470,78,8)+R_(C-235,648,470,7,V)
-L={'CONFAPS':confaps,'CONFSA':confsa,'CONFFHU':confhu}
-def svg(n,neg=0,em=0,sig=None): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{"50 14 500 500" if em else "50 14 500 660"}">{L[n](neg,sig or n) if not em else L[n](neg,sig or n)}</svg>'
+        return (f'<path d="{F(0)}" fill="none" stroke="{B}" stroke-width="{w+kl}"/>' if kl else '')+f'<path d="{F(.1)}" fill="none" stroke="{c}" stroke-width="{w}"/>'
+    Q=[(146,39,-22,V,17),(146,39,-22,L,5),(122,29,-22,H,5)]
+    o+=orb(146,39,-22,B,17,0,14)
+    for q in Q: o+=orb(*q,0,0)
+    o+=ball(C,cy,84,L,B,B,.15,.5,.3,B,8,'hu')+orb(146,39,-22,B,17,1,14)
+    for q in Q: o+=orb(*q,1,0)
+    # cometa: nucleo e tre code rastremate
+    hx_,hy=C+72,cy-122
+    for dx,dy,w,c in((-132,58,6,V),(-140,14,5,V),(-168,36,10,H)): o+=ribbonp(bez((hx_,hy),(hx_+dx*.5,hy+dy*.28),(hx_+dx,hy+dy)),lambda u,w=w:w*(1-u)+.3,c)
+    o+=st(hx_,hy,25,L)+circ(hx_,hy,11.5,L)
+    # pianeti con la fase d'ombra
+    for a,d,q in((196,142,12),(36,138,11),(106,134,8)):
+        x,y=C+d*math.cos(math.radians(a)),cy+d*math.sin(math.radians(a)); o+=circ(x,y,q+4,B)+circ(x,y,q,H)+f'<path d="M{x} {y-q}A{q} {q} 0 0 1 {x} {y+q}A{q*1.5} {q*1.5} 0 0 0 {x} {y-q}Z" fill="{V}"/>'
+    return o+word(sig,'russo-one',T,592,474,78,8)
+L={'CONARCH':conarch,'CONFSA':confsa,'CONFFHU':confhu}
+def svg(n,neg=0,em=0,sig=None): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{"50 14 500 500" if em else "50 14 500 634"}">{L[n](neg,sig or n) if not em else L[n](neg,sig or n)}</svg>'
 if __name__=='__main__':
     for n in L:
         open(f'logo_{n}.svg','w').write(svg(n)); open(f'logo_{n}_neg.svg','w').write(svg(n,1)); open(f'logo_{n}_simbolo.svg','w').write(svg(n,0,1))
     row=lambda bg,w,p,k:f'<div style="background:{bg};display:flex;justify-content:space-around;align-items:center;padding:{p}px 30px">'+''.join(f'<img src="logo_{n}{k}.svg" width="{w}">' for n in L)+'</div>'
     open('loghi.html','w').write('<meta charset=utf8><style>body{margin:0;width:1800px}</style>'+row('#ffffff',500,40,'')+row('#0f1722',230,28,'_neg')+row('#ffffff',76,20,'_simbolo'))
-    A=['CONFAPS','CONARCH','CONFAS']
-    for a in A: open(f'alt_{a}.svg','w').write(svg('CONFAPS',0,0,a))
-    open('alt.html','w').write('<meta charset=utf8><style>body{margin:0;width:1500px;background:#fff}</style><div style="display:flex;justify-content:space-around;padding:30px">'+''.join(f'<img src="alt_{a}.svg" width="420">' for a in A)+'</div>')
