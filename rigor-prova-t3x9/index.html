@@ -8710,7 +8710,10 @@ function isoDraw(x,W2,H2,T,C,f){if(ISO.ok===false||ISO.lost>2)return false;if(IS
  x.drawImage(cv,0,0);return true}
 /* giro lento attorno allo stadio, più lontano di prima per far vedere l'isola */
 function camIsola(T){const s=T*.03*IGS.bg62.speed,a=s*Math.PI-.9,r=196+16*Math.sin(s*2.3+.6),y=82+12*Math.sin(s*3.1)+3*Math.sin(s*7);return{p:[Math.cos(a)*r,y,Math.sin(a)*r],l:[10*Math.sin(s*3.3),30+5*Math.sin(s*2.7),8*Math.cos(s*2.9)],roll:.05*Math.sin(s*3.3+1.1)}}
-{const S0=stadium62;stadium62=function(x,W2,H2,T,C,o){const home=!o;if(isoDraw(x,W2,H2,T,home?camIsola(T):C,home?.92:o.f))return;return S0.apply(this,arguments)}}
+/* dove il 3D non c'è: la stessa scena in un'immagine che scorre piano (mai più il vecchio stadio) */
+const ISOF={};function isoStill(x,W2,H2,T,n){let o=ISOF[n];if(!o){o=ISOF[n]=new Image();o.src='mondo/'+n+'.webp'}if(!o.complete||!o.naturalWidth){const G=x.createLinearGradient(0,0,0,H2);G.addColorStop(0,'#1b1f5a');G.addColorStop(.6,'#b56a7c');G.addColorStop(1,'#2c5a3a');x.fillStyle=G;x.fillRect(0,0,W2,H2);return}
+ const k=Math.max(W2/o.naturalWidth,H2/o.naturalHeight)*(1.1+.05*Math.sin(T*.05)),w=o.naturalWidth*k,h=o.naturalHeight*k;x.drawImage(o,(W2-w)*(.5+.42*Math.sin(T*.04)),(H2-h)*(.5+.3*Math.sin(T*.031+1)),w,h)}
+{const S0=stadium62;stadium62=function(x,W2,H2,T,C,o){const home=!o;if(isoDraw(x,W2,H2,T,home?camIsola(T):C,home?.92:o.f))return;isoStill(x,W2,H2,T,home?'stadio':'stadio2')}}
 /* ============================================================
    EXTRA 77B — IL MONDO NUOVO: 3 confederazioni, 36 nazioni, 432 squadre con stemma, 8640 giocatori
    I dati sono in mondo/mondo.js. Le carriere e le coppe iniziate prima restano com'erano.
