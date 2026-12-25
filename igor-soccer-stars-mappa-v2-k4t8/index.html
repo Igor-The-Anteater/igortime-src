@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Igor Soccer Stars · world map test</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#050812;color:#fff;font:600 15px system-ui,sans-serif}
+#v{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab}#v:active{cursor:grabbing}
+#w{position:absolute;left:0;top:0;width:1500px;height:1000px;transform-origin:0 0}
+#w img{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#bg{position:fixed;inset:0;transition:none}
+#lg{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:clamp(74px,13vmin,130px);height:clamp(90px,16.500vmin,165px);pointer-events:none}
+#lg img{position:absolute;inset:0;width:100%;filter:drop-shadow(0 3px 8px #0009)}
+#c{position:fixed;right:max(10px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;align-items:stretch;gap:8px;background:#0a1222cc;border:1px solid #ffffff2e;border-radius:16px;padding:10px;height:min(300px,70vh)}
+#b{display:flex;flex-direction:column;justify-content:space-between}
+button{font:inherit;color:#fff;background:#ffffff14;border:1px solid transparent;border-radius:10px;min-height:44px;padding:0 12px;text-align:right;cursor:pointer}
+button[aria-pressed=true]{background:#ffc93c;color:#0c2b4a}button:focus-visible,input:focus-visible{outline:3px solid #7fe3ef;outline-offset:2px}
+input{writing-mode:vertical-lr;width:30px;height:100%;margin:0;accent-color:#ffc93c}
+@media(orientation:portrait){#c{top:auto;transform:none;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));height:auto;flex-direction:column}#b{flex-direction:row;gap:6px}button{flex:1;text-align:center;padding:0 4px;font-size:14px}input{writing-mode:horizontal-tb;width:100%;height:30px}}
+</style></head><body>
+<div id="bg"></div>
+<div id="v"><div id="w"><img id="i1" src="islands.webp" alt="Archipelagia"><img id="i2" src="abyss.webp" alt="Abyssia"><img id="i0" src="sky.webp" alt="Hyperurania"></div></div>
+<div id="lg"><img src="logo_CONFFHU.svg" alt="CONFFHU"><img src="logo_CONARCH.svg" alt="CONARCH"><img src="logo_CONFSA.svg" alt="CONFSA"></div>
+<div id="c"><div id="b"><button>Hyperurania</button><button>Archipelagia</button><button>Abyssia</button></div><input id="s" type="range" min="0" max="2" step="0.005" value="1" aria-label="Level"></div>
+<script>
+const $=q=>document.querySelector(q),W=1500,H=1000,B=[...document.querySelectorAll('#b button')],G=[...document.querySelectorAll('#lg img')],s=$('#s'),v=$('#v'),w=$('#w');
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),sm=t=>t*t*(3-2*t);
+let z=1,x=0,y=0,mn=1,L=1,an=0;
+function lev(l){L=l;const a=sm(cl(1-l,0,1)),b=sm(cl(l-1,0,1));
+ // le isole restano ferme: sopra si apre il cielo, sotto compaiono i regni
+ $('#i0').style.opacity=a;$('#i0').style.visibility=a?'visible':'hidden';$('#i0').style.transform='scale('+(1+.18*(1-a))+')';$('#i2').style.opacity=b;
+ G[0].style.opacity=a;G[1].style.opacity=(1-a)*(1-b);G[2].style.opacity=b;
+ const m=(p,q,t)=>p.map((c,i)=>Math.round(c+(q[i]-c)*t));$('#bg').style.background='rgb('+m(m([24,49,69],[6,9,20],a),[8,24,40],b)+')';
+ s.value=l;B.forEach((e,i)=>e.setAttribute('aria-pressed',Math.round(l)==i));}
+function go(t){cancelAnimationFrame(an);const f=L,d=Math.abs(t-f)*1500||1;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return lev(t);let t0;an=requestAnimationFrame(function k(n){t0??=n;const p=cl((n-t0)/d,0,1);lev(f+(t-f)*p);if(p<1)an=requestAnimationFrame(k)});}
+B.forEach((e,i)=>e.onclick=()=>go(i));s.oninput=()=>{cancelAnimationFrame(an);lev(+s.value)};
+addEventListener('keydown',e=>{if(e.target==s)return;if(e.key=='ArrowDown')go(Math.min(2,Math.round(L)+1));if(e.key=='ArrowUp')go(Math.max(0,Math.round(L)-1))});
+function put(){const a=innerWidth,b=innerHeight;const r=a>b?$('#c').offsetWidth+16:0,l=a>b&&a-W*z>r+100?90:0;x=W*z<a-r?l/2+(a-r-W*z)/2:cl(x,a-r-W*z,0);y=H*z<b?(b-H*z)/2:cl(y,b-H*z,0);w.style.transform=`translate(${x}px,${y}px) scale(${z})`}
+function zoom(k,cx,cy){const n=cl(z*k,mn,mn*7);x=cx-(cx-x)*n/z;y=cy-(cy-y)*n/z;z=n;put()}
+function fit(){mn=Math.min((innerWidth-(innerWidth>innerHeight?$('#c').offsetWidth+16:0))/W,innerHeight/H);z=innerHeight>innerWidth?Math.max(mn,innerHeight*.62/H):mn;x=(innerWidth-W*z)/2;y=(innerHeight-H*z)/2;put()}
+addEventListener('resize',fit);fit();lev(1);
+v.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0016),e.clientX,e.clientY)},{passive:false});
+const P=new Map();v.onpointerdown=e=>{v.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY])};
+v.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const q=[e.clientX,e.clientY];if(P.size==1){x+=q[0]-o[0];y+=q[1]-o[1];put()}else{const r=[...P].find(t=>t[0]!=e.pointerId)[1],d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);x+=(q[0]-o[0])/2;y+=(q[1]-o[1])/2;zoom(d(q,r)/Math.max(1,d(o,r)),(q[0]+r[0])/2,(q[1]+r[1])/2)}P.set(e.pointerId,q)};
+v.onpointerup=v.onpointercancel=e=>P.delete(e.pointerId);
+</script></body></html>
