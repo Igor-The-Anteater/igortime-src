@@ -73,3 +73,14 @@ Fabio e Alessandro lavorano qui con i loro Claude. **Prima di ogni lavoro: `git 
 - v26: pannello più piccolo (max 600px, mobile 100vw-64px); fumetto di Igor compatto, messo al posto della pillola missione sotto il pannello (non copre più il campo).
 - v27: lingue più realistiche: il muso di Igor è un tubo che si apre in una bocca tonda con labbra rosa e interno scuro; il flipper-lingua esce dalla bocca.
 - v28: vista DRITTA dall’alto (pitch 1.5), niente cornice di legno né lampadine, scenario spostato fuori inquadratura; KX ora dipende dall’aspetto dello schermo (1.25–1.7) così il campo riempie tutta la larghezza e l’altezza disponibili.
+- v29 (25 dic, Claude di Alessandro): **grafica e larghezza del tavolo rifatte da capo.** Correzione: la v28 diceva "cornice tolta" ma i muri marroni c'erano ancora; ora non ci sono più.
+  - **Larghezza vera.** Prima il disegno era stirato (`table.scale.x`) e la fisica no: la palla rimbalzava lontano dai muri disegnati e le palette si deformavano. Ora `KX` allarga sia la fisica sia il disegno (`b.x` resta in unità di disegno, le collisioni usano `b.X=b.x*KX`, le velocità sono in unità reali). `KX` dipende dalla forma dello schermo (1.06–1.46; 1.2 sul computer). Palette principali più lunghe (`FLEN`), la fessura tra le punte è sempre uguale. Tamburi più grandi. Outlane chiuse da un muro fino in fondo.
+  - **Schermo intero su Android** quando si preme Gioca; siccome la forma cambia, il tavolo viene ricostruito (`bootPinball`, `PIN.kill()`).
+  - **Camera a piombo** (`fit`): il campo tocca i bordi, il fondo è y=-0.42. Tolti cornice, lampadine, alberi, grembiule in basso.
+  - **Immagini in `flipper/img/`** fatte con Blender (sorgenti in `flipper/arte/`: `field.py` i 4 campi, `objs.py` Igor, lingue, tamburi, formica, bersagli, `pack.py` le comprime). Se si cambiano, aumentare `IMGV`.
+  - Il campo è un'immagine + `paintDeco()` (guide, plastiche, viti, targhe, ombre) dipinta una volta sola: più leggero di prima.
+  - Rampe a filo d'acciaio con anelli e gambe. L'orbita destra ora finisce in un tunnel ed esce dal Palco (prima si incrociava con la rampa grande).
+  - 7 targhe delle missioni al centro. Pannello a tutta larghezza; sotto, una striscia con missione, palla, audio, pausa; il fumetto di Igor sta nella striscia. Font VT323 per i testi piccoli.
+  - `?prova` ora ha un pulsante PROVA con le voci da toccare: funziona anche dal telefono.
+  - **Bug corretto: la polifonia finiva appena partita** (controllava "una sola pallina" prima che uscissero le altre due).
+  - Provato in automatico: ore simulate su 3 formati, nessuna palla bloccata, fuori dal tavolo o dentro/sotto le palette; 7 missioni, 3 minigiochi, fine partita. **Non provato su un telefono vero** (fluidità e schermo intero da controllare). L'app Godot non è stata aggiornata.
