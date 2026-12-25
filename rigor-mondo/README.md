@@ -5,3 +5,7 @@
 ## Crediti da mettere nel gioco
 - Icone di game-icons.net, licenza CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), modificate: **citazione obbligatoria**.
 - Fluent Emoji di Microsoft, licenza MIT.
+
+## Nel gioco (dalla v77)
+- `mondo_js.py` crea `rigor-prova-t3x9/mondo/`: `mondo.js` (nazioni, squadre, giocatori, posizione delle città), `c/` stemmi, `n/` scudetti delle nazionali, mappe e loghi.
+- La cartella `mondo/` va pubblicata insieme a `index.html`.
