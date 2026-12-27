@@ -4,7 +4,7 @@
    · su un dispositivo condiviso ogni profilo ha le sue cose: quando si cambia, quelle dell'altro si mettono da parte (IndexedDB), non si perdono
    · nel cloud: users/<uid>/rigor/<carriera>, /rigor/_profilo (nome, impostazioni, nomi, segnalino, leghe), /rigor/_coppa
    ============================================================ */
-const PK84=['rigor_cfg','igs_app','igs_gk82','igs_tut','rigor_coachname','rigor_diff','rigor_tac','rigor_fmt','rigor_best','rigor_av','igs_cforms','rigor_teamdb','igs_netname'],
+const PK84=['rigor_cfg','igs_app','igs_gk82','igs_tut','igs_tut86','rigor_coachname','rigor_diff','rigor_tac','rigor_fmt','rigor_best','rigor_av','igs_cforms','rigor_teamdb','igs_netname'],
  PX84=['rigor_cup','rigor_cup_prev','igs_nomi','igs_seg','igs_lgkey','igs_stanze','igs_rooms','igs_room','igs_lgres','rigor_car_cur','rigor_car_index'];
 const PF={u:null,on:false,st:'wait',nick:'',err:'',at:0,want:'',dirty:0,sys:null,gn:0,busy:false,msg:['',0],reg:false,del:0};
 const pfJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(_){return d}},pfSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(_){return false}};
@@ -27,7 +27,7 @@ async function pfSwap(from,to,keep){const cur=pfTake();await pfIDB('readwrite',s
  pfOwn(to)}
 const pfBag=o=>{let n=0;if(o){try{n=(JSON.parse(o.rigor_car_index||'[]')||[]).length}catch(_){}let c=0;try{c=psCupOn(JSON.parse(o.rigor_cup||'null'))?1:0}catch(_){}return{n,c}}return{n:0,c:0}};
 const pfSafe=()=>state==='menu'&&!(NWK.slow&&NWK.slow.open)&&!NWK.busy&&!NWK.wait;
-function pfReload(){const n=pfJ('igs_rl',[]).filter(t=>Date.now()-t<60000);if(n.length>=4){console.warn('profilo: troppi ricaricamenti');try{CUP=JSON.parse(localStorage.getItem(CUPK)||'null')}catch(_){}return}n.push(Date.now());pfSet('igs_rl',JSON.stringify(n));if(PF.open)try{sessionStorage.setItem('igs_pfopen','1')}catch(_){}PF.off=true;location.reload()}
+function pfReload(){const n=pfJ('igs_rl',[]).filter(t=>Date.now()-t<60000);if(n.length>=4){console.warn('profilo: troppi ricaricamenti');try{CUP=JSON.parse(localStorage.getItem(CUPK)||'null')}catch(_){}return}n.push(Date.now());pfSet('igs_rl',JSON.stringify(n));if(PF.open)try{sessionStorage.setItem('igs_pfopen','1')}catch(_){}try{sessionStorage.setItem('igs_rl86','1')}catch(_){}PF.off=true;location.reload()}
 const pfLock=f=>navigator.locks?navigator.locks.request('igs_prof',f):f();
 const pfErr=e=>{const c=String(e&&(e.code||e.message)||e||'err');PF.err=c;console.warn('profilo',c);pfUI()};
 /* ---------- entra / esce ---------- */
