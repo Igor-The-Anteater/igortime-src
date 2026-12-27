@@ -15,6 +15,8 @@ R("return NWK.nm||L2('Ospite','Guest')}","return NWK.nm||L2('Giocatore','Player'
 R("(NWK.way==='relay'?L2(' (con ripetitore)'","(PT.used?L2(' (dal ponte)',' (bridge)'):NWK.way==='relay'?L2(' (con ripetitore)'")
 R("else if(side===1&&PT.err)ptFail()};w.onerror","else if(side===1&&PT.err)ptFail();else if(side===0&&NWK.br&&NWK.host&&NWK.wait)setTimeout(()=>{if(NWK.host&&NWK.wait&&!PT.ws&&!ptUp())ptOpen(0)},1500)};w.onerror")
 R("w=clamp(p+.02,IGS.net82.min,IGS.net82.max)","n=B.b.length,iv=n>5?(s.tn-B.b[Math.max(0,n-20)].tn)/Math.min(n-1,19):.017,w=clamp(p+Math.max(.02,iv*1.1),IGS.net82.min,IGS.net82.max)")
+R("if(!CFG.prof||CFG.profV!==1){CFG.prof=","if(!CFG.prof||!(CFG.profV>=1)){CFG.prof=")
+R("localStorage.getItem('igs_keys82')","localStorage.getItem('igs_keys83')");R("localStorage.setItem('igs_keys82','1')","localStorage.setItem('igs_keys83','1')")
 R("const APPVER='82'","const APPVER='83'")
 s=s.replace(m,m+"\n"+open('/home/claude/v83/segni83.js').read()+"/* <<<V83 */")
 open('/home/claude/igortime-src/rigor-prova-t3x9/index.html','w').write(s);print(len(s))
