@@ -27,7 +27,7 @@ async function pfSwap(from,to,keep){const cur=pfTake();await pfIDB('readwrite',s
  pfOwn(to)}
 const pfBag=o=>{let n=0;if(o){try{n=(JSON.parse(o.rigor_car_index||'[]')||[]).length}catch(_){}let c=0;try{c=psCupOn(JSON.parse(o.rigor_cup||'null'))?1:0}catch(_){}return{n,c}}return{n:0,c:0}};
 const pfSafe=()=>state==='menu'&&!(NWK.slow&&NWK.slow.open)&&!NWK.busy&&!NWK.wait;
-function pfReload(){const n=pfJ('igs_rl',[]).filter(t=>Date.now()-t<60000);if(n.length>=4){console.warn('profilo: troppi ricaricamenti');return}n.push(Date.now());pfSet('igs_rl',JSON.stringify(n));if(PF.open)try{sessionStorage.setItem('igs_pfopen','1')}catch(_){}PF.off=true;location.reload()}
+function pfReload(){const n=pfJ('igs_rl',[]).filter(t=>Date.now()-t<60000);if(n.length>=4){console.warn('profilo: troppi ricaricamenti');try{CUP=JSON.parse(localStorage.getItem(CUPK)||'null')}catch(_){}return}n.push(Date.now());pfSet('igs_rl',JSON.stringify(n));if(PF.open)try{sessionStorage.setItem('igs_pfopen','1')}catch(_){}PF.off=true;location.reload()}
 const pfLock=f=>navigator.locks?navigator.locks.request('igs_prof',f):f();
 const pfErr=e=>{const c=String(e&&(e.code||e.message)||e||'err');PF.err=c;console.warn('profilo',c);pfUI()};
 /* ---------- entra / esce ---------- */
@@ -62,14 +62,15 @@ const pfParts=()=>{const o={stanze:pfPart.stanze};Object.assign(o,pfPart);for(co
 function pfApply(k,v){if(k==='imp'){let o;try{o=JSON.parse(v)}catch(_){return}for(const q of PK84)if(typeof o[q]==='string')pfSet(q,o[q])}else if(k==='nomi')pfSet('igs_nomi',v?JSON.stringify(nmValid(JSON.parse(v))):null);else if(k==='seg'){if(v)pfSet('igs_seg',v)}else if(k==='leghe'){if(v)pfSet('igs_lgkey',v)}else if(k==='stanze'){const[h,g]=JSON.parse(v||'["",""]');if(h)pfSet(RMK,h);if(g)pfSet('igs_rooms',g)}else if(pfOwnDoc(k)){if(v){const c=JSON.parse(v);if(!psCupOn(c))return}pfSet(k==='coppa'?'rigor_cup':rmCupK(k.slice(2)),v||null)}PF.re=1}
 const pfCupT=s=>{try{return+JSON.parse(s).ts||0}catch(_){return 0}};
 async function pfDo(D,full){if(!PF.on||PF.busy||PF.off)return;PF.busy=true;PF.re=0;const uid=PF.u.uid,ok=()=>PF.on&&PF.u&&PF.u.uid===uid&&pfOwner()===uid;try{
-  if(!ok())return;D=D||await RC.list();if(!ok())return;const S=pfS(),now=Date.now();
+  if(!ok())return;D=D||await RC.list();if(!ORA.s)await tkPing();if(!ok())return;const S=pfS(),now=Date.now();
   /* carriere cancellate qui mentre non c'era rete */
   for(const id in S.del){if(D.has(id)){if(!await RC.del(id))throw{code:RC.err};D.delete(id)}delete S.del[id]}
   let L=slotsGet(),ch=false;const push=[];
   for(const[id,v]of D){if(id[0]==='_'||!v||v.json==null&&v.z==null)continue;const m=v.meta||{},rt=+m.t||0,l=L.find(s=>s.id===id),b=S.car[id]||0;if(l&&rt===(+l.t||0)){S.car[id]=rt;continue}
-   if(l&&!(rt>b)){push.push(id);continue}
+   if(l&&b&&rt===b){push.push(id);continue}
    const raw=v.json!=null?String(v.json):await pfDec({z:v.z});let o;try{o=JSON.parse(raw)}catch(_){continue}if(!o||!o.club)continue;
-   if(l&&(+l.t||0)>b&&b){/* giocata su due dispositivi senza rete: si tengono tutte e due */pfCopy(id,L);L=slotsGet()}else if(l&&!b&&(+l.t||0)>rt){push.push(id);continue}
+   if(l&&(+l.t||0)>b){/* andata avanti su due dispositivi: ne resta una, decide il giudice sportivo (EXTRA 85) */let a=null;try{a=JSON.parse(localStorage.getItem('rigor_car_'+id))}catch(_){}
+    if(a&&a.club){const J=jgCar(a,o,+l.t||0,rt);if(J.D.length)await pfIDB('readwrite',s=>s.put({qui:a,la:o},'giudice:'+id));J.o.slot=id;if(!pfSet('rigor_car_'+id,JSON.stringify(J.o))){PF.err='spazio';continue}const T=J.o.teams[J.o.club],i=L.findIndex(s=>s.id===id);L[i]=Object.assign({},l,{club:T.name,short:T.short,tid:T.id,col:T.col,nat:T.nat,div:T.div,w:J.o.w,season:J.o.season,round:J.o.round,fmt:J.o.fmt,t:Math.max(+l.t||0,rt)+1});slotsSet(L);S.car[id]=rt;if(CAR&&CAR.slot===id)CAR=null;ch=true;push.push(id);continue}}
    if(!pfSet('rigor_car_'+id,raw)){PF.err='spazio';continue}L=L.filter(s=>s.id!==id);L.push(Object.assign({},m,{id}));slotsSet(L);S.car[id]=rt;if(CAR&&CAR.slot===id)CAR=null;ch=true}
   for(const l of L.slice()){if(D.has(l.id))continue;if(S.car[l.id]&&(+l.t||0)<=S.car[l.id]){/* cancellata su un altro dispositivo: qui ne resta una copia nell'armadietto */await pfIDB('readwrite',s=>s.put(localStorage.getItem('rigor_car_'+l.id),'tolta:'+l.id));pfSet('rigor_car_'+l.id,null);L=L.filter(s=>s!==l);if(CAR&&CAR.slot===l.id)CAR=null;delete S.car[l.id];ch=true}else push.push(l.id)}
   L.sort((a,b)=>(+b.t||0)-(+a.t||0));slotsSet(L);if(L.length&&!L.some(s=>s.id===localStorage.getItem(SLOT_CUR)))pfSet(SLOT_CUR,L[0].id);pfSS(S);
@@ -77,22 +78,21 @@ async function pfDo(D,full){if(!PF.on||PF.busy||PF.off)return;PF.busy=true;PF.re
   const P=D.get('_profilo')||{},R=Object.assign({},P.parts||{},{coppa:D.get('_coppa')}),up={};for(const[id,v]of D)if(id.startsWith('_c_'))R[id.slice(1)]=v;const done=new Set();
   for(const k of[...Object.keys(pfParts()),...Object.keys(R).filter(q=>q.startsWith('c_'))]){if(done.has(k))continue;done.add(k);const gp=()=>k.startsWith('c_')?pfCupV(rmCupK(k.slice(2))):pfPart[k]();if(k.startsWith('c_')&&!rmGet(k.slice(2))){if(R[k]&&rmAll().some(r=>r.id===k.slice(2)&&r.del))await RC.del(pfDoc(k));continue}let v=gp();const h=pfHash(v),b=S.part[k],r=R[k],cl=b?h!==b.h:!!v,cr=!!r&&(!b||r.t!==b.t)&&r.h!==h;
    if(r&&r.h===h){S.part[k]={h,t:r.t};continue}
-   let take=cr&&!cl;if(cr&&cl){if(pfOwnDoc(k)){const rv=await pfDec(r);take=pfCupT(rv)>=pfCupT(v);if(k==='coppa')pfSet('rigor_cup_prev',take?v:rv)}else if(k==='stanze'){const a=JSON.parse(await pfDec(r)||'["",""]'),c=JSON.parse(v||'["",""]'),J=s=>{try{return JSON.parse(s||'[]')||[]}catch(_){return[]}},G=[...J(c[1]),...J(a[1])];pfSet(RMK,JSON.stringify(rmMerge(J(a[0]),J(c[0]))));pfSet('igs_rooms',JSON.stringify(G.filter((x,i)=>x&&G.findIndex(y=>y&&y.c===x.c)===i).slice(0,8)));v=gp();PF.re=1}else if(k==='nomi'){const a=nmValid(JSON.parse(await pfDec(r)||'{}')),c=nmValid(JSON.parse(v||'{}'));v=JSON.stringify(Object.assign(a,c));pfSet('igs_nomi',v);PF.re=1}else take=!b}
+   let take=cr&&!cl;if(cr&&cl){if(pfOwnDoc(k)){const rv=await pfDec(r);if(k==='coppa')pfSet('rigor_cup_prev',v);v=jgCup(v,rv);pfApply(k,v)}else if(k==='stanze'){const a=JSON.parse(await pfDec(r)||'["",""]'),c=JSON.parse(v||'["",""]'),J=s=>{try{return JSON.parse(s||'[]')||[]}catch(_){return[]}},G=[...J(c[1]),...J(a[1])];pfSet(RMK,JSON.stringify(rmMerge(J(a[0]),J(c[0]))));pfSet('igs_rooms',JSON.stringify(G.filter((x,i)=>x&&G.findIndex(y=>y&&y.c===x.c)===i).slice(0,8)));v=gp();PF.re=1}else if(k==='nomi'){const a=nmValid(JSON.parse(await pfDec(r)||'{}')),c=nmValid(JSON.parse(v||'{}'));v=JSON.stringify(Object.assign(a,c));pfSet('igs_nomi',v);PF.re=1}else take=!b}
    if(take){if(!full&&k==='imp')continue;const rv=await pfDec(r);try{pfApply(k,rv)}catch(e){console.warn('profilo',k,e);continue}S.part[k]={h:pfHash(gp()),t:r.t};continue}
-   if(!cl&&!(cr))continue;const t=Math.max(now,(r&&+r.t||0)+1),o=Object.assign({t,h:pfHash(v)},await pfEnc(v));if(pfOwnDoc(k)){if(!await RC.put(pfDoc(k),o))throw{code:RC.err}}else up[k]=o;S.part[k]={h:o.h,t}}
+   if(!cl&&!(cr))continue;const t=Math.max(now,(r&&+r.t||0)+1),o=Object.assign({t,h:pfHash(v)},await pfEnc(v));if(pfOwnDoc(k)){if(await RC.putIf(pfDoc(k),o,r&&+r.t||0)==='old'){PF.dirty=1;continue}}else up[k]=o;S.part[k]={h:o.h,t}}
   if(!ok())return;if(Object.keys(up).length||!P.on||PF.nick&&P.nick!==PF.nick){/* ogni parte si sostituisce intera */const all=Object.assign({},P.parts||{},up);if(!await RC.put('_profilo',Object.assign({on:1,v:1,parts:all},PF.nick?{nick:PF.nick}:{})))throw{code:RC.err}}
   pfSS(S);PF.dirty=0;for(const id of push)await pfPush(id,true);
   if(!PF.dirty){PF.err='';PF.at=Date.now()}if(ch)dispatchEvent(new CustomEvent('rigorcloud',{detail:1}))}
  catch(e){PF.dirty=1;pfErr(e)}finally{PF.busy=false}
  if(PF.re&&ok()&&pfSafe())pfReload();pfUI()}
-function pfCopy(id,L){const l=L.find(s=>s.id===id),raw=localStorage.getItem('rigor_car_'+id);if(!l||!raw)return null;const n='s'+Date.now().toString(36)+'b',o=JSON.parse(raw);o.slot=n;if(!pfSet('rigor_car_'+n,JSON.stringify(o)))return null;slotsSet(slotsGet().concat(Object.assign({},l,{id:n,club:l.club+L2(' (copia)',' (copy)')})));return n}
 /* una carriera sale nel cloud solo se là non c'è una versione più nuova che qui non si è mai vista */
 async function pfPush(id,inn){if(!PF.on||!PF.u||pfOwner()!==PF.u.uid)return;const raw=localStorage.getItem('rigor_car_'+id),m=slotsGet().find(s=>s.id===id);if(!raw||!m)return;const S=pfS();try{const e=await pfEnc(raw,600000),r=await RC.putNew(id,Object.assign({meta:Object.assign({},m)},e.z!=null?{z:e.z}:{json:raw}),S.car[id]||0);
-  if(r==='old'){const n=pfCopy(id,slotsGet());if(n){if(CAR&&CAR.slot===id)CAR.slot=n;for(const q of rmList())if(q.car===id)rmSet(q.id,{car:n});const S2=pfS();delete S2.car[id];pfSS(S2);/* l'originale torna dal cloud alla prossima sincronizzazione */pfSet('rigor_car_'+id,null);slotsSet(slotsGet().filter(s=>s.id!==id));await pfPush(n,true)}PF.dirty=1;return}
+  if(r==='old'){/* là è andata avanti: alla prossima sincronizzazione decide il giudice sportivo */PF.dirty=1;return}
   const S2=pfS();S2.car[id]=+m.t||0;pfSS(S2);if(!inn){PF.err='';PF.at=Date.now()}}catch(e){PF.dirty=1;pfErr(e)}pfUI()}
 async function pfDel(id){if(!PF.on)return;const S=pfS();delete S.car[id];S.del[id]=1;pfSS(S);if(await RC.del(id)){const S2=pfS();delete S2.del[id];pfSS(S2)}else PF.dirty=1}
 /* la coppa si salva anche a metà di una serata con l'amico, senza aspettare il menu */
-async function pfOne(k){const f=pfParts()[k];if(!PF.on||PF.busy||!f||pfOwner()!==PF.u.uid)return;try{const v=f(),t=Date.now(),h=pfHash(v);if((pfS().part[k]||{}).h===h)return;if(!await RC.put(pfDoc(k),Object.assign({t,h},await pfEnc(v))))throw{code:RC.err};const S=pfS();S.part[k]={h,t};pfSS(S);PF.err='';PF.at=t}catch(e){PF.dirty=1;pfErr(e)}}
+async function pfOne(k){const f=pfParts()[k];if(!PF.on||PF.busy||!f||pfOwner()!==PF.u.uid)return;try{const v=f(),t=Date.now(),h=pfHash(v);if((pfS().part[k]||{}).h===h)return;if(await RC.putIf(pfDoc(k),Object.assign({t,h},await pfEnc(v)),+(pfS().part[k]||{}).t||0)==='old'){PF.dirty=1;return}const S=pfS();S.part[k]={h,t};pfSS(S);PF.err='';PF.at=t}catch(e){PF.dirty=1;pfErr(e)}}
 /* si salva da solo: quando torni sulla pagina, quando torna la rete, e ogni volta che qualcosa cambia */
 const pfDiff=()=>{const S=pfS(),P=pfParts();for(const k in P){const v=P[k](),b=S.part[k];if(b?pfHash(v)!==b.h:!!v)return true}return false};
 setInterval(()=>{if(!PF.on||PF.busy||PF.off||document.hidden||!pfSafe())return;const n=Date.now(),old=n-(PF.at||0),tr=n-(PF.tr||0);if(PF.dirty?tr>20000:pfDiff()&&tr>3500||old>300000&&tr>300000){PF.tr=n;pfDo(null,false)}},4000);

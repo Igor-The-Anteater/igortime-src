@@ -2624,8 +2624,8 @@ function careerHome(){$('menu').classList.remove('on');$('end').classList.remove
  W.innerHTML=`<div class="box hero"><div class="big">${L2('Carriera','Career')}</div><div class="muted">${L2('Allena uno dei 432 club dei tre mondi, vinci campionati e coppe, guida la tua nazionale.','Coach one of the 432 clubs of the three worlds, win leagues and cups, lead your national team.')}</div>
  ${cur?`<button class="cbtn" id="hCont">${crestSVG(cur.tid+cur.short,cur.col,cur.nat,cur.short,48)}<span style="flex:1"><small>${L2('Continua','Continue')}</small>${cur.club}<small>${natName(cur.nat)} · ${divName(cur.div)} · ${L2('stagione','season')} ${cur.season}, ${L2('giornata','round')} ${Math.min(cur.round+1,cur.w===2?22:14)}</small></span>${ci('play')}</button>`:''}
  <div class="row" style="justify-content:center;margin-top:14px"><button class="btn ${cur?'alt':''}" id="hNew">${L2('Nuova carriera','New career')}</button><button class="btn ghost" id="hImp">${L2('Importa un codice','Import a code')}</button><button class="btn ghost" id="hBack">← ${L2('Menù','Menu')}</button></div></div>
- ${S.length?`<div class="box"><b>${L2('Salvataggi','Saves')}</b> <span class="muted">${L2('ogni carriera si salva da sola dopo ogni partita','each career saves itself after every match')}</span>
- ${S.map(s=>`<div class="slot">${crestSVG(s.tid+s.short,s.col,s.nat,s.short,40)}<div class="inf"><b>${s.club}</b><span>${natName(s.nat)} · ${divName(s.div)} · ${L2('stagione','season')} ${s.season} · ${fmtName(s.fmt)} · ${dateS(s.t)}</span></div><button class="btn sm" data-ld="${s.id}">${L2('Carica','Load')}</button><button class="btn sm ghost" data-del="${s.id}">${L2('Elimina','Delete')}</button></div>`).join('')}</div>`:''}`;
+ ${S.length?`<div class="box"><b>${L2('Le tue carriere','Your careers')} · ${S.length}/${CARMAX}</b> <span class="muted">${S.length>=CARMAX?carFullT():L2('scegli quale caricare; ognuna si salva da sola dopo ogni partita','pick one to load; each saves itself after every match')}</span>
+ ${S.map(s=>`<div class="slot">${crestSVG(s.tid+s.short,s.col,s.nat,s.short,40)}<div class="inf"><b>${s.club}</b><span>${natName(s.nat)} · ${divName(s.div)} · ${L2('stagione','season')} ${s.season}, ${L2('giornata','round')} ${Math.min(s.round+1,s.w===2?22:14)} · ${fmtName(s.fmt)} · ${dateS(s.t)}</span></div><button class="btn sm" data-ld="${s.id}">${L2('Carica','Load')}</button><button class="btn sm ghost" data-del="${s.id}">${L2('Elimina','Delete')}</button></div>`).join('')}</div>`:''}`;
  if($('hCont'))$('hCont').onclick=()=>{if(slotLoad(cur.id)){TAB='match';carOpen()}};
  $('hNew').onclick=()=>newCareer();$('hImp').onclick=()=>loadScreen();$('hBack').onclick=carClose;
  W.querySelectorAll('[data-ld]').forEach(b=>b.onclick=()=>{if(slotLoad(b.dataset.ld)){TAB='match';carOpen()}});
@@ -6071,7 +6071,7 @@ const AN={e:{l:0,r:0,u:0,d:0},last:0};
   C.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{DEV.on=b.dataset.dev==='1';try{localStorage.setItem('igs_dev',DEV.on?'1':'0')}catch(_){}if(!DEV.on){DEV.gk=4;DEV.shot=2;DEV.analog=true;DEV.noGK=false}cfgRender()})}}catch(_){}return r}}
 
 /* EXTRA 49 (13 dic): numero di versione in alto a sinistra nelle schermate iniziali */
-const APPVER='84';
+const APPVER='85';
 (()=>{const d=document.createElement('div');d.id='appVer';d.textContent='Igor Soccer Stars · v'+APPVER;d.style.cssText='position:fixed;left:8px;top:6px;z-index:9999;font:700 11px Inter,sans-serif;color:#91E51C;background:rgba(7,22,50,.7);padding:3px 8px;border-radius:8px;pointer-events:none;display:none';
  const add=()=>{document.body.appendChild(d);(function tick(){d.style.display=MENUST.includes(state)?'block':'none';requestAnimationFrame(tick)})()};document.body?add():addEventListener('load',add)})();
 
@@ -8915,9 +8915,9 @@ async function psRecv(){const code=$('psI').value.toUpperCase().replace(/[^A-Z0-
 function psGot(o){PS.got=o;PS.st='got';psSay('');psDraw()}
 function psApply(cupToo){const o=PS.got;let ok=true;const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){ok=false}};
  if(o.cup&&cupToo){rmUse(null);try{const old=localStorage.getItem(CUPK);if(old&&old!=='null')put(CUPK+'_prev',old)}catch(_){}CUP=o.cup;put(CUPK,JSON.stringify(CUP))}
- const L=slotsGet();let kept=0;for(const c of o.cars){const j=L.findIndex(x=>x.id===c.i.id);if(j>=0&&(+L[j].t||0)>(+c.i.t||0)){kept++;continue}put('rigor_car_'+c.i.id,JSON.stringify(c.d));if(!ok)break;if(j>=0)L.splice(j,1);L.push(c.i)}
+ const L=slotsGet();let kept=0,full=0;for(const c of o.cars){const j=L.findIndex(x=>x.id===c.i.id);if(j>=0&&(+L[j].t||0)>(+c.i.t||0)){kept++;continue}if(j<0&&L.length>=CARMAX){full=1;continue}put('rigor_car_'+c.i.id,JSON.stringify(c.d));if(!ok)break;if(j>=0)L.splice(j,1);L.push(c.i)}
  L.sort((a,b)=>(+b.t||0)-(+a.t||0));slotsSet(L);if(o.cars.length&&L[0]&&!slotsGet().some(x=>x.id===lsGet(SLOT_CUR)))put(SLOT_CUR,L[0].id);
- PS.st='done';psDraw();psSay(ok?kept?L2('Una carriera qui era più avanti: ho tenuto quella.','A career here was further ahead: I kept that one.'):'':L2('Il browser non ha più spazio: non tutto è stato salvato.','The browser is out of space: not everything was saved.'),!ok);PS.cup=o.cup&&cupToo;psDraw();if(state==='car'&&document.querySelector('#hNew'))careerHome()}
+ PS.st='done';psDraw();psSay(ok?full?carFullT():kept?L2('Una carriera qui era più avanti: ho tenuto quella.','A career here was further ahead: I kept that one.'):'':L2('Il browser non ha più spazio: non tutto è stato salvato.','The browser is out of space: not everything was saved.'),!ok);PS.cup=o.cup&&cupToo;psDraw();if(state==='car'&&document.querySelector('#hNew'))careerHome()}
 function psDraw(){const C=$('psC'),here=psCupOn(CUP)?CUP:null;let h=`<h3>${L2('Continua su un altro dispositivo','Continue on another device')}</h3>`;
  if(PS.st==='home')h+=`<div class="muted2">${L2('Coppe e carriere restano nel browser dove hai giocato. Da qui le copi su un altro telefono o computer.','Cups and careers stay in the browser you played in. Copy them to another phone or computer from here.')}</div><button class="go" id="psA">${L2('Manda da questo dispositivo','Send from this device')}</button><button class="go" id="psB">${L2('Ricevi su questo dispositivo','Receive on this device')}</button>`;
  else if(PS.st==='send')h+=PS.code?`<div class="muted2">${L2('Sull’altro dispositivo apri il gioco, tocca “Passa i salvataggi”, poi “Ricevi”, e scrivi:','On the other device open the game, tap “Move saves”, then “Receive”, and type:')}</div><div class="code">${PS.code}</div>${psList(PS.o)}<div class="muted2">${L2('Tieni questa schermata aperta finché ha finito.','Keep this screen open until it is done.')}</div>`:`<div class="muted2">${L2('Preparo il codice…','Making the code…')}</div>`;
@@ -9672,7 +9672,7 @@ async function pfSwap(from,to,keep){const cur=pfTake();await pfIDB('readwrite',s
  pfOwn(to)}
 const pfBag=o=>{let n=0;if(o){try{n=(JSON.parse(o.rigor_car_index||'[]')||[]).length}catch(_){}let c=0;try{c=psCupOn(JSON.parse(o.rigor_cup||'null'))?1:0}catch(_){}return{n,c}}return{n:0,c:0}};
 const pfSafe=()=>state==='menu'&&!(NWK.slow&&NWK.slow.open)&&!NWK.busy&&!NWK.wait;
-function pfReload(){const n=pfJ('igs_rl',[]).filter(t=>Date.now()-t<60000);if(n.length>=4){console.warn('profilo: troppi ricaricamenti');return}n.push(Date.now());pfSet('igs_rl',JSON.stringify(n));if(PF.open)try{sessionStorage.setItem('igs_pfopen','1')}catch(_){}PF.off=true;location.reload()}
+function pfReload(){const n=pfJ('igs_rl',[]).filter(t=>Date.now()-t<60000);if(n.length>=4){console.warn('profilo: troppi ricaricamenti');try{CUP=JSON.parse(localStorage.getItem(CUPK)||'null')}catch(_){}return}n.push(Date.now());pfSet('igs_rl',JSON.stringify(n));if(PF.open)try{sessionStorage.setItem('igs_pfopen','1')}catch(_){}PF.off=true;location.reload()}
 const pfLock=f=>navigator.locks?navigator.locks.request('igs_prof',f):f();
 const pfErr=e=>{const c=String(e&&(e.code||e.message)||e||'err');PF.err=c;console.warn('profilo',c);pfUI()};
 /* ---------- entra / esce ---------- */
@@ -9707,14 +9707,15 @@ const pfParts=()=>{const o={stanze:pfPart.stanze};Object.assign(o,pfPart);for(co
 function pfApply(k,v){if(k==='imp'){let o;try{o=JSON.parse(v)}catch(_){return}for(const q of PK84)if(typeof o[q]==='string')pfSet(q,o[q])}else if(k==='nomi')pfSet('igs_nomi',v?JSON.stringify(nmValid(JSON.parse(v))):null);else if(k==='seg'){if(v)pfSet('igs_seg',v)}else if(k==='leghe'){if(v)pfSet('igs_lgkey',v)}else if(k==='stanze'){const[h,g]=JSON.parse(v||'["",""]');if(h)pfSet(RMK,h);if(g)pfSet('igs_rooms',g)}else if(pfOwnDoc(k)){if(v){const c=JSON.parse(v);if(!psCupOn(c))return}pfSet(k==='coppa'?'rigor_cup':rmCupK(k.slice(2)),v||null)}PF.re=1}
 const pfCupT=s=>{try{return+JSON.parse(s).ts||0}catch(_){return 0}};
 async function pfDo(D,full){if(!PF.on||PF.busy||PF.off)return;PF.busy=true;PF.re=0;const uid=PF.u.uid,ok=()=>PF.on&&PF.u&&PF.u.uid===uid&&pfOwner()===uid;try{
-  if(!ok())return;D=D||await RC.list();if(!ok())return;const S=pfS(),now=Date.now();
+  if(!ok())return;D=D||await RC.list();if(!ORA.s)await tkPing();if(!ok())return;const S=pfS(),now=Date.now();
   /* carriere cancellate qui mentre non c'era rete */
   for(const id in S.del){if(D.has(id)){if(!await RC.del(id))throw{code:RC.err};D.delete(id)}delete S.del[id]}
   let L=slotsGet(),ch=false;const push=[];
   for(const[id,v]of D){if(id[0]==='_'||!v||v.json==null&&v.z==null)continue;const m=v.meta||{},rt=+m.t||0,l=L.find(s=>s.id===id),b=S.car[id]||0;if(l&&rt===(+l.t||0)){S.car[id]=rt;continue}
-   if(l&&!(rt>b)){push.push(id);continue}
+   if(l&&b&&rt===b){push.push(id);continue}
    const raw=v.json!=null?String(v.json):await pfDec({z:v.z});let o;try{o=JSON.parse(raw)}catch(_){continue}if(!o||!o.club)continue;
-   if(l&&(+l.t||0)>b&&b){/* giocata su due dispositivi senza rete: si tengono tutte e due */pfCopy(id,L);L=slotsGet()}else if(l&&!b&&(+l.t||0)>rt){push.push(id);continue}
+   if(l&&(+l.t||0)>b){/* andata avanti su due dispositivi: ne resta una, decide il giudice sportivo (EXTRA 85) */let a=null;try{a=JSON.parse(localStorage.getItem('rigor_car_'+id))}catch(_){}
+    if(a&&a.club){const J=jgCar(a,o,+l.t||0,rt);if(J.D.length)await pfIDB('readwrite',s=>s.put({qui:a,la:o},'giudice:'+id));J.o.slot=id;if(!pfSet('rigor_car_'+id,JSON.stringify(J.o))){PF.err='spazio';continue}const T=J.o.teams[J.o.club],i=L.findIndex(s=>s.id===id);L[i]=Object.assign({},l,{club:T.name,short:T.short,tid:T.id,col:T.col,nat:T.nat,div:T.div,w:J.o.w,season:J.o.season,round:J.o.round,fmt:J.o.fmt,t:Math.max(+l.t||0,rt)+1});slotsSet(L);S.car[id]=rt;if(CAR&&CAR.slot===id)CAR=null;ch=true;push.push(id);continue}}
    if(!pfSet('rigor_car_'+id,raw)){PF.err='spazio';continue}L=L.filter(s=>s.id!==id);L.push(Object.assign({},m,{id}));slotsSet(L);S.car[id]=rt;if(CAR&&CAR.slot===id)CAR=null;ch=true}
   for(const l of L.slice()){if(D.has(l.id))continue;if(S.car[l.id]&&(+l.t||0)<=S.car[l.id]){/* cancellata su un altro dispositivo: qui ne resta una copia nell'armadietto */await pfIDB('readwrite',s=>s.put(localStorage.getItem('rigor_car_'+l.id),'tolta:'+l.id));pfSet('rigor_car_'+l.id,null);L=L.filter(s=>s!==l);if(CAR&&CAR.slot===l.id)CAR=null;delete S.car[l.id];ch=true}else push.push(l.id)}
   L.sort((a,b)=>(+b.t||0)-(+a.t||0));slotsSet(L);if(L.length&&!L.some(s=>s.id===localStorage.getItem(SLOT_CUR)))pfSet(SLOT_CUR,L[0].id);pfSS(S);
@@ -9722,22 +9723,21 @@ async function pfDo(D,full){if(!PF.on||PF.busy||PF.off)return;PF.busy=true;PF.re
   const P=D.get('_profilo')||{},R=Object.assign({},P.parts||{},{coppa:D.get('_coppa')}),up={};for(const[id,v]of D)if(id.startsWith('_c_'))R[id.slice(1)]=v;const done=new Set();
   for(const k of[...Object.keys(pfParts()),...Object.keys(R).filter(q=>q.startsWith('c_'))]){if(done.has(k))continue;done.add(k);const gp=()=>k.startsWith('c_')?pfCupV(rmCupK(k.slice(2))):pfPart[k]();if(k.startsWith('c_')&&!rmGet(k.slice(2))){if(R[k]&&rmAll().some(r=>r.id===k.slice(2)&&r.del))await RC.del(pfDoc(k));continue}let v=gp();const h=pfHash(v),b=S.part[k],r=R[k],cl=b?h!==b.h:!!v,cr=!!r&&(!b||r.t!==b.t)&&r.h!==h;
    if(r&&r.h===h){S.part[k]={h,t:r.t};continue}
-   let take=cr&&!cl;if(cr&&cl){if(pfOwnDoc(k)){const rv=await pfDec(r);take=pfCupT(rv)>=pfCupT(v);if(k==='coppa')pfSet('rigor_cup_prev',take?v:rv)}else if(k==='stanze'){const a=JSON.parse(await pfDec(r)||'["",""]'),c=JSON.parse(v||'["",""]'),J=s=>{try{return JSON.parse(s||'[]')||[]}catch(_){return[]}},G=[...J(c[1]),...J(a[1])];pfSet(RMK,JSON.stringify(rmMerge(J(a[0]),J(c[0]))));pfSet('igs_rooms',JSON.stringify(G.filter((x,i)=>x&&G.findIndex(y=>y&&y.c===x.c)===i).slice(0,8)));v=gp();PF.re=1}else if(k==='nomi'){const a=nmValid(JSON.parse(await pfDec(r)||'{}')),c=nmValid(JSON.parse(v||'{}'));v=JSON.stringify(Object.assign(a,c));pfSet('igs_nomi',v);PF.re=1}else take=!b}
+   let take=cr&&!cl;if(cr&&cl){if(pfOwnDoc(k)){const rv=await pfDec(r);if(k==='coppa')pfSet('rigor_cup_prev',v);v=jgCup(v,rv);pfApply(k,v)}else if(k==='stanze'){const a=JSON.parse(await pfDec(r)||'["",""]'),c=JSON.parse(v||'["",""]'),J=s=>{try{return JSON.parse(s||'[]')||[]}catch(_){return[]}},G=[...J(c[1]),...J(a[1])];pfSet(RMK,JSON.stringify(rmMerge(J(a[0]),J(c[0]))));pfSet('igs_rooms',JSON.stringify(G.filter((x,i)=>x&&G.findIndex(y=>y&&y.c===x.c)===i).slice(0,8)));v=gp();PF.re=1}else if(k==='nomi'){const a=nmValid(JSON.parse(await pfDec(r)||'{}')),c=nmValid(JSON.parse(v||'{}'));v=JSON.stringify(Object.assign(a,c));pfSet('igs_nomi',v);PF.re=1}else take=!b}
    if(take){if(!full&&k==='imp')continue;const rv=await pfDec(r);try{pfApply(k,rv)}catch(e){console.warn('profilo',k,e);continue}S.part[k]={h:pfHash(gp()),t:r.t};continue}
-   if(!cl&&!(cr))continue;const t=Math.max(now,(r&&+r.t||0)+1),o=Object.assign({t,h:pfHash(v)},await pfEnc(v));if(pfOwnDoc(k)){if(!await RC.put(pfDoc(k),o))throw{code:RC.err}}else up[k]=o;S.part[k]={h:o.h,t}}
+   if(!cl&&!(cr))continue;const t=Math.max(now,(r&&+r.t||0)+1),o=Object.assign({t,h:pfHash(v)},await pfEnc(v));if(pfOwnDoc(k)){if(await RC.putIf(pfDoc(k),o,r&&+r.t||0)==='old'){PF.dirty=1;continue}}else up[k]=o;S.part[k]={h:o.h,t}}
   if(!ok())return;if(Object.keys(up).length||!P.on||PF.nick&&P.nick!==PF.nick){/* ogni parte si sostituisce intera */const all=Object.assign({},P.parts||{},up);if(!await RC.put('_profilo',Object.assign({on:1,v:1,parts:all},PF.nick?{nick:PF.nick}:{})))throw{code:RC.err}}
   pfSS(S);PF.dirty=0;for(const id of push)await pfPush(id,true);
   if(!PF.dirty){PF.err='';PF.at=Date.now()}if(ch)dispatchEvent(new CustomEvent('rigorcloud',{detail:1}))}
  catch(e){PF.dirty=1;pfErr(e)}finally{PF.busy=false}
  if(PF.re&&ok()&&pfSafe())pfReload();pfUI()}
-function pfCopy(id,L){const l=L.find(s=>s.id===id),raw=localStorage.getItem('rigor_car_'+id);if(!l||!raw)return null;const n='s'+Date.now().toString(36)+'b',o=JSON.parse(raw);o.slot=n;if(!pfSet('rigor_car_'+n,JSON.stringify(o)))return null;slotsSet(slotsGet().concat(Object.assign({},l,{id:n,club:l.club+L2(' (copia)',' (copy)')})));return n}
 /* una carriera sale nel cloud solo se là non c'è una versione più nuova che qui non si è mai vista */
 async function pfPush(id,inn){if(!PF.on||!PF.u||pfOwner()!==PF.u.uid)return;const raw=localStorage.getItem('rigor_car_'+id),m=slotsGet().find(s=>s.id===id);if(!raw||!m)return;const S=pfS();try{const e=await pfEnc(raw,600000),r=await RC.putNew(id,Object.assign({meta:Object.assign({},m)},e.z!=null?{z:e.z}:{json:raw}),S.car[id]||0);
-  if(r==='old'){const n=pfCopy(id,slotsGet());if(n){if(CAR&&CAR.slot===id)CAR.slot=n;for(const q of rmList())if(q.car===id)rmSet(q.id,{car:n});const S2=pfS();delete S2.car[id];pfSS(S2);/* l'originale torna dal cloud alla prossima sincronizzazione */pfSet('rigor_car_'+id,null);slotsSet(slotsGet().filter(s=>s.id!==id));await pfPush(n,true)}PF.dirty=1;return}
+  if(r==='old'){/* là è andata avanti: alla prossima sincronizzazione decide il giudice sportivo */PF.dirty=1;return}
   const S2=pfS();S2.car[id]=+m.t||0;pfSS(S2);if(!inn){PF.err='';PF.at=Date.now()}}catch(e){PF.dirty=1;pfErr(e)}pfUI()}
 async function pfDel(id){if(!PF.on)return;const S=pfS();delete S.car[id];S.del[id]=1;pfSS(S);if(await RC.del(id)){const S2=pfS();delete S2.del[id];pfSS(S2)}else PF.dirty=1}
 /* la coppa si salva anche a metà di una serata con l'amico, senza aspettare il menu */
-async function pfOne(k){const f=pfParts()[k];if(!PF.on||PF.busy||!f||pfOwner()!==PF.u.uid)return;try{const v=f(),t=Date.now(),h=pfHash(v);if((pfS().part[k]||{}).h===h)return;if(!await RC.put(pfDoc(k),Object.assign({t,h},await pfEnc(v))))throw{code:RC.err};const S=pfS();S.part[k]={h,t};pfSS(S);PF.err='';PF.at=t}catch(e){PF.dirty=1;pfErr(e)}}
+async function pfOne(k){const f=pfParts()[k];if(!PF.on||PF.busy||!f||pfOwner()!==PF.u.uid)return;try{const v=f(),t=Date.now(),h=pfHash(v);if((pfS().part[k]||{}).h===h)return;if(await RC.putIf(pfDoc(k),Object.assign({t,h},await pfEnc(v)),+(pfS().part[k]||{}).t||0)==='old'){PF.dirty=1;return}const S=pfS();S.part[k]={h,t};pfSS(S);PF.err='';PF.at=t}catch(e){PF.dirty=1;pfErr(e)}}
 /* si salva da solo: quando torni sulla pagina, quando torna la rete, e ogni volta che qualcosa cambia */
 const pfDiff=()=>{const S=pfS(),P=pfParts();for(const k in P){const v=P[k](),b=S.part[k];if(b?pfHash(v)!==b.h:!!v)return true}return false};
 setInterval(()=>{if(!PF.on||PF.busy||PF.off||document.hidden||!pfSafe())return;const n=Date.now(),old=n-(PF.at||0),tr=n-(PF.tr||0);if(PF.dirty?tr>20000:pfDiff()&&tr>3500||old>300000&&tr>300000){PF.tr=n;pfDo(null,false)}},4000);
@@ -9836,7 +9836,80 @@ function rmOpen(id){RM.cur=rmGet(id);if(!RM.cur)return;rmSet(id,{});netName();ne
 Object.assign(pfPart,{stanze:()=>{const h=localStorage.getItem(RMK)||'',g=localStorage.getItem('igs_rooms')||'';return h||g?JSON.stringify([h,g]):''}});
 function rmMerge(a,b){const m=new Map();for(const r of[...a,...b]){const o=m.get(r.id);if(!o||(r.t||0)>(o.t||0))m.set(r.id,r)}return[...m.values()]}
 {const Q=cupSave;let t=0;cupSave=function(){const r=Q.apply(this,arguments),k=RM.use?'c_'+RM.use:'coppa';clearTimeout(t);t=setTimeout(()=>{if(PF.on&&!pfSafe())pfOne(k)},1500);return r}}
-/* <<<V84 *//* <<<V77 */
+/* ============================================================
+   EXTRA 85 — GIUDICE SPORTIVO: la stessa partita giocata su due dispositivi
+   Vale la prima giocata. La carriera resta una: prosegue quella più avanti, e il Maestro Stravigor corregge i risultati doppi.
+   Campionato: si cambia il risultato in classifica. Partite a eliminazione: si riparte dalla prima giocata.
+   Stagione già chiusa: punti di penalizzazione. L'ora è quella del server, non quella del dispositivo.
+   ============================================================ */
+/* ---------- l'ora giusta: quella del sito; dopo, il contatore del browser, che non si può spostare ---------- */
+const ORA={s:0,p:0,ok:null,bad:0};{const o=pfJ('igs_tk',null);if(o&&Date.now()<(+o.d||0)-60000)ORA.bad=1}
+async function tkPing(){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000),p0=performance.now(),r=await fetch(location.pathname+'?ora='+Date.now().toString(36),{method:'HEAD',cache:'no-store',signal:c.signal});clearTimeout(t);const s=Date.parse(r.headers.get('date')||'');if(!r.ok)throw 0;ORA.ok=true;if(s){ORA.s=s+500+(performance.now()-p0)/2;ORA.p=performance.now()}}catch(_){ORA.ok=false}return ORA.ok}
+const tkNow=()=>ORA.s?Math.round(ORA.s+performance.now()-ORA.p):Date.now();
+/* l'orologio del dispositivo può solo andare avanti: se torna indietro si nota */
+function tkMark(){const o=pfJ('igs_tk',{}),d=Date.now();if(d<(+o.d||0)-60000){ORA.bad=1;return}pfSet('igs_tk',JSON.stringify({d}))}
+setInterval(tkMark,30000);tkMark();tkPing();
+const jgStamp=()=>{tkMark();return ORA.s?{t:tkNow(),v:1}:{t:Date.now(),v:0,c:ORA.bad?1:0}};
+/* appena c'è rete: le partite segnate senza l'ora del server vengono messe in regola */
+function jgFix(L){if(!ORA.s||!Array.isArray(L))return;const n=tkNow(),off=n-Date.now();let p=0;for(const e of L){if(!e.v){e.t=e.c?n:Math.min(n,e.t+off);if(e.t<p)e.t=n;e.v=1;delete e.c}p=Math.max(p,e.t)}}
+/* ---------- registro delle partite ---------- */
+function jgAdd(o,k,x,y,more){const L=o.jg=Array.isArray(o.jg)?o.jg:[],b=k+'|';L.push(Object.assign({k:b+L.filter(e=>e.k.startsWith(b)).length,x,y},jgStamp(),more||{}));if(L.length>90)L.splice(0,L.length-90)}
+{const C=carAfterMatch;carAfterMatch=function(f){try{if(CAR&&CAR.teams&&M&&M.car&&!M.car.ex&&!M.car.cup&&!LG.cur){const ev=M.car.ev||{k:'league'},[a,b]=f?[0,3]:M.score;let op='';try{op=ev.k==='league'?CAR.teams[ev.fx[0]===CAR.club?ev.fx[1]:ev.fx[0]].name:M.car.names&&M.car.names[1]||''}catch(_){}jgAdd(CAR,CAR.season+'|'+CAR.round+'|'+ev.k,a,b,{s:CAR.season,r:CAR.round,g:ev.k,op})}}catch(err){console.warn(err)}tkPing();return C.apply(this,arguments)}}
+{const F=cupFinish;cupFinish=function(m,sc){try{const h=m.h===CUP.me;jgAdd(CUP,'c',h?sc[0]:sc[1],h?sc[1]:sc[0],{g:CUP.stage,r:CUP.lg&&CUP.stage==='league'?CUP.lg.md:CUP.md||0,op:cupT(h?m.a:m.h).name})}catch(err){console.warn(err)}tkPing();return F.apply(this,arguments)}}
+{const D=cupDraw;cupDraw=function(){const r=D.apply(this,arguments);if(CUP){CUP.cid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);CUP.jg=[];delete CUP.jud}return r}}
+const jgCid=c=>c.cid||'v'+pfHash(c.me+(c.teams||[]).map(t=>t.id).join());
+/* la data di un salvataggio va solo avanti, anche se l'orologio torna indietro */
+{const S=carSave;carSave=function(){const id=CAR&&CAR.slot,o=id&&slotsGet().find(s=>s.id===id),r=S.apply(this,arguments);if(o){const L=slotsGet(),n=L.find(s=>s.id===id);if(n&&n.t<=o.t){n.t=o.t+1;slotsSet(L)}}return r}}
+/* ---------- il confronto ---------- */
+const jgP=(x,y)=>x>y?3:x===y?1:0,jgCl=e=>Math.sign(e.x-e.y),jgIt=L=>L==='it';
+function jgDisp(A,B){const m=new Map((B.jg||[]).map(e=>[e.k,e])),L=[];for(const a of A.jg||[]){const b=m.get(a.k);if(b&&b.t!==a.t)L.push({k:a.k,a,b,t:Math.min(a.t,b.t),f:a.t<b.t?'a':'b'})}return L.sort((p,q)=>p.t-q.t)}
+function jgSay(o,e,x,y,ad,late){o.jud=(o.jud||[]).filter(j=>j.k!==e.k||j.t!==e.t).concat({id:e.k+e.t+late,k:e.k,t:e.t,g:e.g,s:e.s||0,r:e.r||0,op:e.op||'',v:[e.x,e.y],n:[x,y],ad:ad||''}).slice(-12)}
+/* cambia un risultato di campionato in classifica: toglie il vecchio, mette il nuovo */
+function jgTab(H,A,x,y,q){H.p+=q;A.p+=q;H.gf+=q*x;H.ga+=q*y;A.gf+=q*y;A.ga+=q*x;const d=x-y;if(d>0){H.w+=q;A.l+=q;H.pts+=3*q}else if(d<0){A.w+=q;H.l+=q;A.pts+=3*q}else{H.d+=q;A.d+=q;H.pts+=q;A.pts+=q}}
+function jgPut(o,e,f){Object.assign(e,{x:f.x,y:f.y,t:f.t,j:1})}
+/* due versioni della stessa carriera → una sola */
+function jgCar(a,b,ta,tb){jgFix(a.jg);const D=jgDisp(a,b),far=(a.season-b.season)||(a.round-b.round)||((a.jg||[]).length-(b.jg||[]).length);let w=far>0?'a':far<0?'b':D.length?D[0].f:ta>=tb?'a':'b';
+ const pick=()=>w==='a'?a:b;let back='';
+ /* coppe e nazionale: chi passa cambia tutto il tabellone, quindi si riparte dalla prima giocata */
+ for(const d of D){if(d.a.g==='league')continue;const o=pick(),mine=d[w];if(d.f!==w&&a.season===b.season&&d.a.s===o.season&&(jgCl(d.a)!==jgCl(d.b)||!jgCl(d.a))){w=d.f;back=d.k;break}}
+ const o=JSON.parse(JSON.stringify(pick()));if(!D.length)return{o,w,D};
+ for(const d of D){const e=(o.jg||[]).find(q=>q.k===d.k);if(!e)continue;const f=d[d.f],g=d[d.f==='a'?'b':'a'],same=f.x===g.x&&f.y===g.y;let ad='';
+  if(d.f!==w){
+   if(e.g==='league'&&e.s===o.season){try{const div=o.teams[o.club].div,fx=(o.fix[div][e.r]||[]).find(q=>q.includes(o.club)),T=o.table[div],h=fx[0]===o.club,H=T[fx[0]],A=T[fx[1]];jgTab(H,A,h?e.x:e.y,h?e.y:e.x,-1);jgTab(H,A,h?f.x:f.y,h?f.y:f.x,1);const q=(o.results||[]).find(z=>/^[GR]\d+$/.test(z.r)&&+z.r.slice(1)===e.r+1&&z.gf===e.x&&z.ga===e.y);if(q){q.gf=f.x;q.ga=f.y;q.res=f.x>f.y?'W':f.x<f.y?'L':'D'}ad='tab'}catch(err){console.warn('giudice',err);continue}}
+   else if(e.s!==o.season){const p=e.g==='league'?jgP(f.x,f.y)-jgP(g.x,g.y):jgCl(f)<jgCl(g)?-3:0;if(p<0){try{o.table[o.teams[o.club].div][o.club].pts+=p;ad='pen'+-p}catch(err){console.warn('giudice',err)}}else ad='old'}
+   jgPut(o,e,f)}
+  else if(d.k===back)ad='back';
+  if(!same||ad==='back')jgSay(o,Object.assign({},e,{x:f.x,y:f.y,t:f.t}),g.x,g.y,ad,g.t)}
+ return{o,w,D}}
+/* due versioni della stessa coppa → una sola; se sono due coppe diverse resta l'ultima */
+function jgCup(as,bs){let a,b;try{a=JSON.parse(as);b=JSON.parse(bs)}catch(_){return bs||as}if(!psCupOn(a))return bs;if(!psCupOn(b))return as;if(jgCid(a)!==jgCid(b))return(+a.ts||0)>(+b.ts||0)?as:bs;
+ jgFix(a.jg);const D=jgDisp(a,b),far=(a.jg||[]).length-(b.jg||[]).length;let w=far>0?'a':far<0?'b':D.length?D[0].f:(+a.ts||0)>=(+b.ts||0)?'a':'b',back='';
+ const swap=o=>e=>e.g==='league'&&o.stage==='league'||e.g==='groups'&&o.stage==='groups';
+ for(const d of D){const o=w==='a'?a:b;if(d.f!==w&&!(swap(o)(d[w])&&d.a.g===d.b.g)&&(d.a.x!==d.b.x||d.a.y!==d.b.y)){w=d.f;back=d.k;break}}
+ const o=w==='a'?a:b;for(const d of D){const e=o.jg.find(q=>q.k===d.k);if(!e)continue;const f=Object.assign({},d[d.f]),g=Object.assign({},d[d.f==='a'?'b':'a']);let ad=d.k===back?'back':'';
+  if(d.f!==w){if((f.x!==g.x||f.y!==g.y)&&swap(o)(e)){try{if(e.g==='league'){const m=o.lg.days[e.r].find(q=>q[0]===o.me||q[1]===o.me);m[2]=m[0]===o.me?[f.x,f.y]:[f.y,f.x]}else{const G=o.groups.findIndex(q=>q.includes(o.me)),P=RR4[e.r].find(p=>p.some(i=>o.groups[G][i]===o.me)),h=o.groups[G][P[0]],v=o.groups[G][P[1]],H=o.gtab[G][h],A=o.gtab[G][v],m=h===o.me;jgTab(H,A,m?e.x:e.y,m?e.y:e.x,-1);jgTab(H,A,m?f.x:f.y,m?f.y:f.x,1)}
+     const T=o.teams.find(t=>t.name===e.op),q=T&&(o.res||[]).find(z=>z.includes(T.id)&&z.includes(o.me));if(q)q[2]=q[0]===o.me?[f.x,f.y]:[f.y,f.x];ad='tab'}catch(err){console.warn('giudice',err);continue}}jgPut(o,e,f)}
+  if(f.x!==g.x||f.y!==g.y)jgSay(o,Object.assign({},e,{x:f.x,y:f.y,t:f.t}),g.x,g.y,ad,g.t)}
+ o.ts=Math.max(+a.ts||0,+b.ts||0,Date.now());return JSON.stringify(o)}
+/* ---------- il comunicato ---------- */
+document.body.insertAdjacentHTML('beforeend',`<div class="ov2" id="jgOv"><div class="card2" id="jgC" role="dialog"></div></div><style>#jgOv{z-index:99}#jgC{max-width:480px;text-align:center}#jgC h3{margin:4px 0 2px}#jgC .who{color:#AAB9D5;font:600 14px Inter,sans-serif}#jgC img{width:96px;height:96px;object-fit:contain}#jgC p{margin:10px 0;line-height:1.45}#jgC .j{background:#ffffff0f;border-radius:12px;padding:12px;margin:10px 0}#jgC .j b.s{display:block;font:800 26px/1.2 Inter,sans-serif;font-variant-numeric:tabular-nums;margin:4px 0}#jgC .j small{display:block;color:#AAB9D5;font:600 14px/1.45 Inter,sans-serif}#jgC .go{margin-top:8px}</style>`);
+function jgBox(title,body,btn,f){$('jgC').setAttribute('aria-label',title);$('jgC').innerHTML=`<img src="${faceOf('ref')}" alt=""><h3>${title}</h3><div class="who">${L2('Maestro Igor Stravigor','Maestro Igor Stravigor')}</div>${body}<button class="go" id="jgK">${L2('Ho capito','Got it')}</button>`;$('jgOv').classList.add('on');$('jgK').onclick=()=>{au();$('jgOv').classList.remove('on');f&&f()};$('jgK').focus()}
+function jgTxt(j,cup){const what=j.g==='league'?L2('Giornata ','Round ')+(j.r+1):j.g==='groups'?L2('Girone, giornata ','Group, matchday ')+(j.r+1):j.g==='nt'?L2('Nazionale','National team'):j.g==='ko'?L2('Eliminazione diretta','Knockout'):L2('Coppa','Cup'),sc=q=>q[0]+'–'+q[1],ad=j.ad==='tab'?L2('La classifica è corretta.','The table has been corrected.'):j.ad==='back'?L2('Si riparte da quella partita: le successive sono annullate.','You restart from that match: later ones are void.'):/^pen/.test(j.ad)?L2(`Quella stagione è chiusa: ${j.ad.slice(3)} punti in meno in questa.`,`That season is over: ${j.ad.slice(3)} points off this one.`):'';
+ return`<div class="j">${what}${j.op?' · '+netEsc(j.op):''}<b class="s">${sc(j.v)}</b><small>${L2(`L’altro risultato, ${sc(j.n)}, è annullato.`,`The other result, ${sc(j.n)}, is void.`)} ${ad}</small></div>`}
+function jgShow(o,cup){if(!o||!o.jud||!o.jud.length||$('jgOv').classList.contains('on'))return;const seen=pfJ('igs_jud',[]),L=o.jud.filter(j=>!seen.includes(j.id));if(!L.length)return;
+ jgBox(L2('Giudice sportivo','Disciplinary judge'),`<p>${L.length>1?L2('Hai giocato le stesse partite su due dispositivi. Vale sempre la prima giocata.','You played the same matches on two devices. The first one played always counts.'):L2('Hai giocato la stessa partita su due dispositivi. Vale la prima giocata.','You played the same match on two devices. The first one played counts.')}</p>${L.map(j=>jgTxt(j,cup)).join('')}`,'',()=>pfSet('igs_jud',JSON.stringify(seen.concat(L.map(j=>j.id)).slice(-60))))}
+/* ---------- avviso quando si gioca senza rete ---------- */
+let JGW=0;async function jgNet(){if(!pfOwner()||NWK.on)return;if(await tkPing()||Date.now()-JGW<900000||!(state==='car'||state==='cup')||$('jgOv').classList.contains('on'))return;JGW=Date.now();
+ jgBox(L2('Attenzione: sei offline','Careful: you are offline'),`<p>${L2('Puoi giocare lo stesso: le partite restano su questo dispositivo.','You can still play: your matches stay on this device.')}</p><p>${L2('Appena torna la rete, riapri il gioco qui <b>prima</b> di continuare su un altro dispositivo.','As soon as you are back online, open the game here <b>before</b> playing on another device.')}</p><p>${L2('Se la stessa partita viene giocata due volte, vale la prima e prendo provvedimenti.','If the same match is played twice, the first one counts and I will take action.')}</p>`)}
+addEventListener('offline',()=>{ORA.ok=false;jgNet()});addEventListener('online',()=>{JGW=0;tkPing()});
+{const C=carOpen;carOpen=function(){const r=C.apply(this,arguments);setTimeout(()=>{if(state==='car'){jgShow(CAR);jgNet()}},60);return r}}
+{const C=cupHub;cupHub=function(){const r=C.apply(this,arguments);setTimeout(()=>{if(state==='cup'){jgShow(CUP,1);jgNet()}},60);return r}}
+/* ---------- fino a 10 carriere, da scegliere e caricare ---------- */
+const CARMAX=10,carFull=()=>slotsGet().length>=CARMAX,carFullT=()=>L2(`Hai già ${CARMAX} carriere: eliminane una per cominciarne un’altra.`,`You already have ${CARMAX} careers: delete one to start another.`);
+{const N=newCareer;newCareer=function(step){if(!step&&carFull()){careerHome();return}return N.apply(this,arguments)}}
+{const N=loadScreen;loadScreen=function(){if(carFull()){careerHome();return}return N.apply(this,arguments)}}
+{const H=careerHome;careerHome=function(){const r=H.apply(this,arguments);if(carFull())for(const i of['hNew','hImp']){const b=$(i);if(b){b.disabled=true;b.style.opacity=.45;b.title=carFullT()}}return r}}
+/* <<<V85 *//* <<<V77 */
 if(FINAL)appApply();renderHome();
 /* ---------------- ciclo ---------------- */
 let tNow=0,last=performance.now();
@@ -9872,7 +9945,8 @@ const RC={user:null,ready:false,err:'',subs:new Set(),
  ref(id){return doc(db,'users',this.user.uid,'rigor',id)},
  async list(){const q=await wait(getDocsFromServer(collection(db,'users',this.user.uid,'rigor')),25000),m=new Map();q.forEach(d=>m.set(d.id,d.data()));return m},
  async put(id,o,merge){try{await wait(setDoc(this.ref(id),o,merge?{merge:true}:{}));this.err='';return true}catch(e){this.err=e&&e.code||'err';return false}},
- async putNew(id,o,base){const ref=this.ref(id);return wait(runTransaction(db,async tx=>{const c=await tx.get(ref),t=c.exists()&&c.data().meta&&+c.data().meta.t||0;if(t>base&&t!==o.meta.t)return'old';tx.set(ref,o);return'ok'}),25000)},
+ async putNew(id,o,base){const ref=this.ref(id);return wait(runTransaction(db,async tx=>{const c=await tx.get(ref),t=c.exists()&&c.data().meta&&+c.data().meta.t||0;if(t!==base&&t!==o.meta.t)return'old';tx.set(ref,o);return'ok'}),25000)},
+ async putIf(id,o,base){const ref=this.ref(id);return wait(runTransaction(db,async tx=>{const c=await tx.get(ref),t=c.exists()&&+c.data().t||0;if(t!==base)return'old';tx.set(ref,o);return'ok'}),25000)},
  async del(id){try{await wait(deleteDoc(this.ref(id)));this.err='';return true}catch(e){this.err=e&&e.code||'err';return false}},
  /* quali giochi sono attivi su questo account: si guarda e basta, non si crea niente */
  async sys(){const u=this.user.uid,g=async(...p)=>{try{const s=await wait(getDocFromServer(doc(db,...p)));return s.exists()?s.data():null}catch(e){return null}},[i,t]=await Promise.all([g('users',u),g('users',u,'tune','state')]);return{isola:!!(i&&(i.at||i.farm)),tune:!!t,nick:String(i&&i.nick||t&&t.nick||'').slice(0,14)}}};

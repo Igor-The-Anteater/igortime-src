@@ -15,7 +15,8 @@ const RC={user:null,ready:false,err:'',subs:new Set(),
  ref(id){return doc(db,'users',this.user.uid,'rigor',id)},
  async list(){const q=await wait(getDocsFromServer(collection(db,'users',this.user.uid,'rigor')),25000),m=new Map();q.forEach(d=>m.set(d.id,d.data()));return m},
  async put(id,o,merge){try{await wait(setDoc(this.ref(id),o,merge?{merge:true}:{}));this.err='';return true}catch(e){this.err=e&&e.code||'err';return false}},
- async putNew(id,o,base){const ref=this.ref(id);return wait(runTransaction(db,async tx=>{const c=await tx.get(ref),t=c.exists()&&c.data().meta&&+c.data().meta.t||0;if(t>base&&t!==o.meta.t)return'old';tx.set(ref,o);return'ok'}),25000)},
+ async putNew(id,o,base){const ref=this.ref(id);return wait(runTransaction(db,async tx=>{const c=await tx.get(ref),t=c.exists()&&c.data().meta&&+c.data().meta.t||0;if(t!==base&&t!==o.meta.t)return'old';tx.set(ref,o);return'ok'}),25000)},
+ async putIf(id,o,base){const ref=this.ref(id);return wait(runTransaction(db,async tx=>{const c=await tx.get(ref),t=c.exists()&&+c.data().t||0;if(t!==base)return'old';tx.set(ref,o);return'ok'}),25000)},
  async del(id){try{await wait(deleteDoc(this.ref(id)));this.err='';return true}catch(e){this.err=e&&e.code||'err';return false}},
  /* quali giochi sono attivi su questo account: si guarda e basta, non si crea niente */
  async sys(){const u=this.user.uid,g=async(...p)=>{try{const s=await wait(getDocFromServer(doc(db,...p)));return s.exists()?s.data():null}catch(e){return null}},[i,t]=await Promise.all([g('users',u),g('users',u,'tune','state')]);return{isola:!!(i&&(i.at||i.farm)),tune:!!t,nick:String(i&&i.nick||t&&t.nick||'').slice(0,14)}}};
