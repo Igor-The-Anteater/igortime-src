@@ -2901,7 +2901,7 @@ function pkBackToMatch(r,team,tk,gk){mode='3v3';state='3v3';M.sp=null;M.F=[null,
 Object.assign(TX,{cupT:['Coppa','Cup'],cupCL:['Supergirone','Big Table'],cupCLd:['36 squadre in una sola classifica, 8 partite a testa. Le prime 8 vanno agli ottavi, quelle dalla 9ª alla 24ª si giocano il posto agli spareggi. Poi incroci fino alla finale.','36 teams in one table, 8 matches each. The top 8 reach the round of 16, 9th to 24th meet in the play-offs. Then knockouts up to the final.'],
  cupWC:WLD?['Mondiale','World Cup']:['Coppa delle Isole','Islands Cup'],cupWCd:['8 nazionali, 2 gironi, semifinali e finale','8 national teams, 2 groups, semis and final'],cupKO:['Solo eliminazione','Knockout only'],cupKOd:['tabellone diretto','straight bracket'],
  cupLegs:['Andata e ritorno','Two legs'],cupSize:['Squadre','Teams'],cupFmt:['Formato','Format'],cupCont:['Continua la coppa in corso','Continue the current cup'],cupPick:['Scegli la tua squadra','Pick your team']});
-const CUPK='rigor_cup';let CUP=null;try{CUP=JSON.parse(localStorage.getItem(CUPK))}catch(_){CUP=null}
+let CUPK='rigor_cup';let CUP=null;try{CUP=JSON.parse(localStorage.getItem(CUPK))}catch(_){CUP=null}
 function cupSave(){try{localStorage.setItem(CUPK,JSON.stringify(CUP))}catch(_){}}
 function cupCfg(){CFG.cup=CFG.cup||{f:'cl',n:16,legs:2,sg:1};if(!CFG.cup.sg){CFG.cup.sg=1;CFG.cup.legs=2}return CFG.cup}
 function cupPlayer(pos,q,used,nat,id){const j=()=>rr2(-.12,.12);return{id,name:pName(used,nat),pos,nat,form:rr2(.45,.75),
@@ -6071,7 +6071,7 @@ const AN={e:{l:0,r:0,u:0,d:0},last:0};
   C.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{DEV.on=b.dataset.dev==='1';try{localStorage.setItem('igs_dev',DEV.on?'1':'0')}catch(_){}if(!DEV.on){DEV.gk=4;DEV.shot=2;DEV.analog=true;DEV.noGK=false}cfgRender()})}}catch(_){}return r}}
 
 /* EXTRA 49 (13 dic): numero di versione in alto a sinistra nelle schermate iniziali */
-const APPVER='83';
+const APPVER='84';
 (()=>{const d=document.createElement('div');d.id='appVer';d.textContent='Igor Soccer Stars · v'+APPVER;d.style.cssText='position:fixed;left:8px;top:6px;z-index:9999;font:700 11px Inter,sans-serif;color:#91E51C;background:rgba(7,22,50,.7);padding:3px 8px;border-radius:8px;pointer-events:none;display:none';
  const add=()=>{document.body.appendChild(d);(function tick(){d.style.display=MENUST.includes(state)?'block':'none';requestAnimationFrame(tick)})()};document.body?add():addEventListener('load',add)})();
 
@@ -8890,7 +8890,7 @@ const PS={p:null,st:'home',code:'',msg:'',bad:0,got:null,to:0},PSPRE='igss78p-';
 {const C0=cupSave;cupSave=function(){if(CUP)CUP.ts=Date.now();return C0.apply(this,arguments)}}
 const psCupOn=c=>!!(c&&c.me&&c.stage!=='pick'&&Array.isArray(c.teams)&&c.teams.some(t=>t.id===c.me));
 const psCupName=c=>c.teams.find(t=>t.id===c.me).name;
-function psPack(){let cup=null;try{cup=JSON.parse(localStorage.getItem(CUPK))}catch(_){}
+function psPack(){let cup=null;try{cup=JSON.parse(localStorage.getItem('rigor_cup'))}catch(_){}
  const cars=slotsGet().map(i=>{try{return{i,d:JSON.parse(localStorage.getItem('rigor_car_'+i.id))}}catch(_){return null}}).filter(x=>x&&x.d&&x.d.club);
  return{k:'igs-saves',v:1,app:APPVER,t:Date.now(),cup:psCupOn(cup)?cup:null,cars}}
 /* tutto in ASCII, così si può spezzare ovunque */
@@ -8914,7 +8914,7 @@ async function psRecv(){const code=$('psI').value.toUpperCase().replace(/[^A-Z0-
  P.on('open',()=>{const c=P.connect(PSPRE+code,{reliable:true,serialization:'raw'});c.on('data',d=>{if(PS.p!==P)return;if(!n){try{n=+JSON.parse(d).n||0}catch(_){}if(!(n>0&&n<8e6)){psFail({})}return}b+=d;psSay(L2('Ricevo… ','Receiving… ')+Math.min(100,Math.round(b.length/n*100))+'%');if(b.length>=n){let o;try{o=psRead(b)}catch(_){psStop();psSay(L2('Salvataggi non validi.','Invalid saves.'),1);return}try{c.send('ok')}catch(_){}setTimeout(()=>{if(PS.p===P)psStop()},800);clearTimeout(PS.to);psGot(o)}});c.on('close',()=>{if(PS.p===P&&b.length<n)psFail({})})})}
 function psGot(o){PS.got=o;PS.st='got';psSay('');psDraw()}
 function psApply(cupToo){const o=PS.got;let ok=true;const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){ok=false}};
- if(o.cup&&cupToo){try{const old=localStorage.getItem(CUPK);if(old&&old!=='null')put(CUPK+'_prev',old)}catch(_){}CUP=o.cup;put(CUPK,JSON.stringify(CUP))}
+ if(o.cup&&cupToo){rmUse(null);try{const old=localStorage.getItem(CUPK);if(old&&old!=='null')put(CUPK+'_prev',old)}catch(_){}CUP=o.cup;put(CUPK,JSON.stringify(CUP))}
  const L=slotsGet();let kept=0;for(const c of o.cars){const j=L.findIndex(x=>x.id===c.i.id);if(j>=0&&(+L[j].t||0)>(+c.i.t||0)){kept++;continue}put('rigor_car_'+c.i.id,JSON.stringify(c.d));if(!ok)break;if(j>=0)L.splice(j,1);L.push(c.i)}
  L.sort((a,b)=>(+b.t||0)-(+a.t||0));slotsSet(L);if(o.cars.length&&L[0]&&!slotsGet().some(x=>x.id===lsGet(SLOT_CUR)))put(SLOT_CUR,L[0].id);
  PS.st='done';psDraw();psSay(ok?kept?L2('Una carriera qui era più avanti: ho tenuto quella.','A career here was further ahead: I kept that one.'):'':L2('Il browser non ha più spazio: non tutto è stato salvato.','The browser is out of space: not everything was saved.'),!ok);PS.cup=o.cup&&cupToo;psDraw();if(state==='car'&&document.querySelector('#hNew'))careerHome()}
@@ -9631,7 +9631,7 @@ document.head.insertAdjacentHTML('beforeend','<style>.sg83 .chips button{width:4
 /* ============================================================
    EXTRA 83B — STANZA: tutti e due hanno un nome, e chi la crea sceglie se passare dal ponte
    ============================================================ */
-const nmGuess=()=>{let s='';try{s=window.RC&&RC.user&&RC.user.displayName||localStorage.getItem('rigor_coachname')||''}catch(_){}return String(s).trim().slice(0,14)};
+const nmGuess=()=>{let s='';try{s=PF.nick||localStorage.getItem('rigor_coachname')||''}catch(_){}return String(s).trim().slice(0,14)};
 function nmAsk(){if($('netN'))netName();if((NWK.nm||'').trim())return true;netSay(L2('Scrivi il tuo nome: il tuo amico lo vedrà nei menu','Type your name: your friend will see it in the menus'),1);const i=$('netN');if(i)i.focus();return false}
 try{NWK.br=localStorage.getItem('igs_ponte')==='1'}catch(_){}
 {const H=netHost;netHost=function(){if(!nmAsk())return;if(!NWK.br)return H.apply(this,arguments);NWK.busy=true;NWK.host=true;NWK.wait=false;NWK.code=netCode();NWK.peer={destroy(){}};const p=NWK.peer;netSay(L2('Apro il ponte…','Opening the bridge…'));netPanel();PT.err=null;ptOpen(0);setTimeout(()=>{if(NWK.host&&NWK.busy&&NWK.peer===p){NWK.busy=false;netClose();netSay(L2('Il ponte non risponde. Riprova, o scegli il collegamento diretto','The bridge is not answering. Try again, or pick the direct connection'),1);netPanel()}},9000)}}
@@ -9642,7 +9642,201 @@ try{NWK.br=localStorage.getItem('igs_ponte')==='1'}catch(_){}
  if(NWK.wait&&NWK.host&&NWK.br&&$('netCp')&&!$('brW'))$('netCp').insertAdjacentHTML('afterend',`<div class="muted2" id="brW" style="margin-top:10px;color:#91E51C">${L2('Stanza col ponte','Bridge room')}</div>`)}catch(err){console.warn(err)}return r}}
 /* insieme: sotto al titolo ci sono i nomi di tutti e due */
 {const RO=renderOpt;renderOpt=function(){const r=RO.apply(this,arguments);try{if(coArm()){const s=document.querySelector('#sOpt .ohead h3 small');if(s)s.textContent=L2('Insieme: ','Together: ')+NWK.names[0]+L2(' e ',' and ')+NWK.names[1]}}catch(_){}return r}}
-/* <<<V83 *//* <<<V77 */
+/* <<<V83 */
+/* ============================================================
+   EXTRA 84 — PROFILO: l'account di Igor Time (lo stesso dell'isola) salva tutto Igor Soccer Stars
+   · ogni gioco si attiva da solo: entrare qui non crea un'isola, e chi ha l'isola sceglie se usare l'account anche qui
+   · su un dispositivo condiviso ogni profilo ha le sue cose: quando si cambia, quelle dell'altro si mettono da parte (IndexedDB), non si perdono
+   · nel cloud: users/<uid>/rigor/<carriera>, /rigor/_profilo (nome, impostazioni, nomi, segnalino, leghe), /rigor/_coppa
+   ============================================================ */
+const PK84=['rigor_cfg','igs_app','igs_gk82','igs_tut','rigor_coachname','rigor_diff','rigor_tac','rigor_fmt','rigor_best','rigor_av','igs_cforms','rigor_teamdb','igs_netname'],
+ PX84=['rigor_cup','rigor_cup_prev','igs_nomi','igs_seg','igs_lgkey','igs_stanze','igs_rooms','igs_room','igs_lgres','rigor_car_cur','rigor_car_index'];
+const PF={u:null,on:false,st:'wait',nick:'',err:'',at:0,want:'',dirty:0,sys:null,gn:0,busy:false,msg:['',0],reg:false,del:0};
+const pfJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(_){return d}},pfSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(_){return false}};
+/* a chi appartengono i salvataggi che sono adesso nel browser: undefined = mai deciso (prima della v84), '' = nessun account */
+const pfOwner=()=>{const o=pfJ('igs_prof',null);return o?String(o.uid||''):undefined},pfOwn=uid=>pfSet('igs_prof',JSON.stringify({uid}));const OWN0=pfOwner();
+const pfSync0=()=>({uid:PF.u?PF.u.uid:'',car:{},part:{},del:{}}),pfS=()=>{const s=pfJ('igs_sync',null);return s&&PF.u&&s.uid===PF.u.uid?Object.assign(pfSync0(),s):pfSync0()},pfSS=s=>pfSet('igs_sync',JSON.stringify(s));
+const pfHash=s=>{let h=5381,g=52711;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h=h*33^c;g=g*31^c}return(h>>>0).toString(36)+(g>>>0).toString(36)+s.length};
+/* testi lunghi compressi: un documento del cloud può pesare al massimo 1 MB */
+async function pfEnc(s,lim){if(s.length<(lim||20000))return{j:s};const b=new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());let o='';for(let i=0;i<b.length;i+=32768)o+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return{z:btoa(o)}}
+async function pfDec(o){if(!o)return'';if(o.z!=null){const b=atob(o.z),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}return String(o.j||'')}
+/* ---------- armadietto: le cose dei profili che adesso non sono in uso ---------- */
+const pfDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('igs_profili',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function pfIDB(mode,f){const d=await pfDB();try{return await new Promise((ok,no)=>{const t=d.transaction('p',mode),q=f(t.objectStore('p'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})}finally{d.close()}}
+function pfKeys(){const L=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('rigor_car_')||k.startsWith('igs_sc_')||PK84.includes(k)||PX84.includes(k))L.push(k)}return L}
+const pfTake=()=>{const o={};for(const k of pfKeys())o[k]=localStorage.getItem(k);o._sync=localStorage.getItem('igs_sync')||'';return o};
+/* cambia il profilo in uso nel browser. keep = chiavi che restano (le impostazioni, la prima volta) */
+async function pfSwap(from,to,keep){const cur=pfTake();await pfIDB('readwrite',s=>s.put(cur,'p:'+from));const chk=await pfIDB('readonly',s=>s.get('p:'+from));if(!chk||Object.keys(chk).length!==Object.keys(cur).length)throw new Error('armadietto');
+ const nx=await pfIDB('readonly',s=>s.get('p:'+to));for(const k of pfKeys())if(!(keep&&!nx&&keep.includes(k)))localStorage.removeItem(k);localStorage.removeItem('igs_sync');
+ if(nx)for(const k in nx){if(k==='_sync'){if(nx[k])pfSet('igs_sync',nx[k])}else if(!pfSet(k,nx[k])){/* spazio finito: rimetto tutto com'era */for(const q of pfKeys())localStorage.removeItem(q);for(const q in cur)if(q!=='_sync')pfSet(q,cur[q]);if(cur._sync)pfSet('igs_sync',cur._sync);throw new Error('spazio')}}
+ pfOwn(to)}
+const pfBag=o=>{let n=0;if(o){try{n=(JSON.parse(o.rigor_car_index||'[]')||[]).length}catch(_){}let c=0;try{c=psCupOn(JSON.parse(o.rigor_cup||'null'))?1:0}catch(_){}return{n,c}}return{n:0,c:0}};
+const pfSafe=()=>state==='menu'&&!(NWK.slow&&NWK.slow.open)&&!NWK.busy&&!NWK.wait;
+function pfReload(){const n=pfJ('igs_rl',[]).filter(t=>Date.now()-t<60000);if(n.length>=4){console.warn('profilo: troppi ricaricamenti');return}n.push(Date.now());pfSet('igs_rl',JSON.stringify(n));if(PF.open)try{sessionStorage.setItem('igs_pfopen','1')}catch(_){}PF.off=true;location.reload()}
+const pfLock=f=>navigator.locks?navigator.locks.request('igs_prof',f):f();
+const pfErr=e=>{const c=String(e&&(e.code||e.message)||e||'err');PF.err=c;console.warn('profilo',c);pfUI()};
+/* ---------- entra / esce ---------- */
+async function pfAuth(u){PF.u=u;if(PF.off)return;PF.err='';PF.sys=null;
+ if(!u){PF.on=false;PF.st='out';PF.nick='';pfUI();if(pfOwner())await pfLater(()=>pfLock(async()=>{if(PF.u||!pfOwner())return;try{await pfSwap(pfOwner(),'');pfReload()}catch(e){pfErr(e)}}));return}
+ PF.st='load';pfUI();await pfLater(()=>pfLock(()=>pfEnter(u)))}
+/* mai mentre si gioca: si aspetta il menu */
+async function pfLater(f){while(!pfSafe()&&!PF.off)await new Promise(r=>setTimeout(r,700));if(!PF.off)return f()}
+async function pfEnter(u){if(PF.u!==u)return;const own=pfOwner();if(own!==OWN0&&own===u.uid){pfReload();return}
+ let D=null;try{D=await RC.list()}catch(e){pfErr(e);if(own===u.uid){PF.on=true;PF.st='on';PF.dirty=1;pfNick()}else PF.st='err';pfUI();return}
+ const P=D.get('_profilo'),cloud=[...D.keys()].filter(k=>k[0]!=='_'),act=P?P.on!==0:cloud.length>0;PF.nick=P&&P.nick||PF.nk0||'';await pfNick();
+ if(own===u.uid){if(!act&&P){try{await pfSwap(u.uid,'');pfReload()}catch(e){pfErr(e)}return}PF.on=true;PF.st='on';pfUI();await pfDo(D,true);return}
+ /* prima della v84 le carriere dell'account e quelle del browser erano già la stessa cosa */
+ if(own===undefined&&act&&slotsGet().some(s=>cloud.includes(s.id))){pfOwn(u.uid);PF.on=true;PF.st='on';pfUI();await pfDo(D,true);return}
+ try{if(own){await pfSwap(own,'');if(!act&&!PF.want){pfReload();return}}}catch(e){pfErr(e);PF.st='err';pfUI();return}
+ const G=pfBag(pfTake());PF.g=G;
+ if(!act&&!PF.want||!act&&(G.n||G.c)&&PF.want!=='in'&&PF.want!=='no'){PF.st='ask';PF.msg=['',0];pfUI();return}
+ await pfActivate(PF.want==='in'&&!act)}
+/* imp: porta nell'account quello che c'è già in questo browser */
+async function pfActivate(imp){const u=PF.u;if(!u)return;PF.st='load';pfUI();try{if(!(await RC.put('_profilo',Object.assign({on:1,v:1},PF.nick?{nick:PF.nick}:{}),true)))throw{code:RC.err}}catch(e){PF.st='ask';pfErr(e);return}
+ try{if(imp){await pfIDB('readwrite',s=>s.put(pfTake(),'copia:'+Date.now()));localStorage.removeItem('igs_sync');pfOwn(u.uid)}else await pfSwap('',u.uid,PK84.filter(k=>k!=='igs_netname').concat('igs_seg'))}catch(e){PF.st='ask';pfErr(e);return}
+ PF.on=true;PF.st='on';PF.want='';if(PF.nick&&!localStorage.getItem('igs_netname'))pfSet('igs_netname',PF.nick);await pfDo(null,true);if(!PF.off)pfReload()}
+async function pfNick(){const u=PF.u;if(!u||PF.nick)return;let n='';try{const a=pfJ('igortime_acct',null);if(a&&a.uid===u.uid)n=a.name||''}catch(_){}if(!n)try{const s=await pfSys();n=s&&s.nick||''}catch(_){}
+ /* col login Google il nome dell'account è quello vero: non si mostra da solo */
+ if(!n&&u.displayName&&!(u.providerData||[]).some(p=>p.providerId==='google.com'))n=u.displayName;PF.nick=nmClean(n,14)}
+async function pfSys(){if(PF.sys)return PF.sys;const s=await RC.sys();PF.sys=s;return s}
+/* ---------- salva e riprende ---------- */
+const pfPart={imp:()=>{const o={};for(const k of PK84){const v=localStorage.getItem(k);if(v!=null)o[k]=v}return JSON.stringify(o)},nomi:()=>localStorage.getItem('igs_nomi')||'',seg:()=>localStorage.getItem('igs_seg')||'',leghe:()=>localStorage.getItem('igs_lgkey')||'',coppa:()=>pfCupV('rigor_cup')};
+function pfCupV(k){const v=localStorage.getItem(k)||'';return v==='null'?'':v}
+/* le parti fisse, più una coppa per ogni stanza */
+const pfParts=()=>{const o={stanze:pfPart.stanze};Object.assign(o,pfPart);for(const r of rmList())o['c_'+r.id]=()=>pfCupV(rmCupK(r.id));return o},pfDoc=k=>k==='coppa'?'_coppa':'_'+k,pfOwnDoc=k=>k==='coppa'||k.startsWith('c_');
+function pfApply(k,v){if(k==='imp'){let o;try{o=JSON.parse(v)}catch(_){return}for(const q of PK84)if(typeof o[q]==='string')pfSet(q,o[q])}else if(k==='nomi')pfSet('igs_nomi',v?JSON.stringify(nmValid(JSON.parse(v))):null);else if(k==='seg'){if(v)pfSet('igs_seg',v)}else if(k==='leghe'){if(v)pfSet('igs_lgkey',v)}else if(k==='stanze'){const[h,g]=JSON.parse(v||'["",""]');if(h)pfSet(RMK,h);if(g)pfSet('igs_rooms',g)}else if(pfOwnDoc(k)){if(v){const c=JSON.parse(v);if(!psCupOn(c))return}pfSet(k==='coppa'?'rigor_cup':rmCupK(k.slice(2)),v||null)}PF.re=1}
+const pfCupT=s=>{try{return+JSON.parse(s).ts||0}catch(_){return 0}};
+async function pfDo(D,full){if(!PF.on||PF.busy||PF.off)return;PF.busy=true;PF.re=0;const uid=PF.u.uid,ok=()=>PF.on&&PF.u&&PF.u.uid===uid&&pfOwner()===uid;try{
+  if(!ok())return;D=D||await RC.list();if(!ok())return;const S=pfS(),now=Date.now();
+  /* carriere cancellate qui mentre non c'era rete */
+  for(const id in S.del){if(D.has(id)){if(!await RC.del(id))throw{code:RC.err};D.delete(id)}delete S.del[id]}
+  let L=slotsGet(),ch=false;const push=[];
+  for(const[id,v]of D){if(id[0]==='_'||!v||v.json==null&&v.z==null)continue;const m=v.meta||{},rt=+m.t||0,l=L.find(s=>s.id===id),b=S.car[id]||0;if(l&&rt===(+l.t||0)){S.car[id]=rt;continue}
+   if(l&&!(rt>b)){push.push(id);continue}
+   const raw=v.json!=null?String(v.json):await pfDec({z:v.z});let o;try{o=JSON.parse(raw)}catch(_){continue}if(!o||!o.club)continue;
+   if(l&&(+l.t||0)>b&&b){/* giocata su due dispositivi senza rete: si tengono tutte e due */pfCopy(id,L);L=slotsGet()}else if(l&&!b&&(+l.t||0)>rt){push.push(id);continue}
+   if(!pfSet('rigor_car_'+id,raw)){PF.err='spazio';continue}L=L.filter(s=>s.id!==id);L.push(Object.assign({},m,{id}));slotsSet(L);S.car[id]=rt;if(CAR&&CAR.slot===id)CAR=null;ch=true}
+  for(const l of L.slice()){if(D.has(l.id))continue;if(S.car[l.id]&&(+l.t||0)<=S.car[l.id]){/* cancellata su un altro dispositivo: qui ne resta una copia nell'armadietto */await pfIDB('readwrite',s=>s.put(localStorage.getItem('rigor_car_'+l.id),'tolta:'+l.id));pfSet('rigor_car_'+l.id,null);L=L.filter(s=>s!==l);if(CAR&&CAR.slot===l.id)CAR=null;delete S.car[l.id];ch=true}else push.push(l.id)}
+  L.sort((a,b)=>(+b.t||0)-(+a.t||0));slotsSet(L);if(L.length&&!L.some(s=>s.id===localStorage.getItem(SLOT_CUR)))pfSet(SLOT_CUR,L[0].id);pfSS(S);
+  /* impostazioni, nomi, segnalino, leghe, coppa */
+  const P=D.get('_profilo')||{},R=Object.assign({},P.parts||{},{coppa:D.get('_coppa')}),up={};for(const[id,v]of D)if(id.startsWith('_c_'))R[id.slice(1)]=v;const done=new Set();
+  for(const k of[...Object.keys(pfParts()),...Object.keys(R).filter(q=>q.startsWith('c_'))]){if(done.has(k))continue;done.add(k);const gp=()=>k.startsWith('c_')?pfCupV(rmCupK(k.slice(2))):pfPart[k]();if(k.startsWith('c_')&&!rmGet(k.slice(2))){if(R[k]&&rmAll().some(r=>r.id===k.slice(2)&&r.del))await RC.del(pfDoc(k));continue}let v=gp();const h=pfHash(v),b=S.part[k],r=R[k],cl=b?h!==b.h:!!v,cr=!!r&&(!b||r.t!==b.t)&&r.h!==h;
+   if(r&&r.h===h){S.part[k]={h,t:r.t};continue}
+   let take=cr&&!cl;if(cr&&cl){if(pfOwnDoc(k)){const rv=await pfDec(r);take=pfCupT(rv)>=pfCupT(v);if(k==='coppa')pfSet('rigor_cup_prev',take?v:rv)}else if(k==='stanze'){const a=JSON.parse(await pfDec(r)||'["",""]'),c=JSON.parse(v||'["",""]'),J=s=>{try{return JSON.parse(s||'[]')||[]}catch(_){return[]}},G=[...J(c[1]),...J(a[1])];pfSet(RMK,JSON.stringify(rmMerge(J(a[0]),J(c[0]))));pfSet('igs_rooms',JSON.stringify(G.filter((x,i)=>x&&G.findIndex(y=>y&&y.c===x.c)===i).slice(0,8)));v=gp();PF.re=1}else if(k==='nomi'){const a=nmValid(JSON.parse(await pfDec(r)||'{}')),c=nmValid(JSON.parse(v||'{}'));v=JSON.stringify(Object.assign(a,c));pfSet('igs_nomi',v);PF.re=1}else take=!b}
+   if(take){if(!full&&k==='imp')continue;const rv=await pfDec(r);try{pfApply(k,rv)}catch(e){console.warn('profilo',k,e);continue}S.part[k]={h:pfHash(gp()),t:r.t};continue}
+   if(!cl&&!(cr))continue;const t=Math.max(now,(r&&+r.t||0)+1),o=Object.assign({t,h:pfHash(v)},await pfEnc(v));if(pfOwnDoc(k)){if(!await RC.put(pfDoc(k),o))throw{code:RC.err}}else up[k]=o;S.part[k]={h:o.h,t}}
+  if(!ok())return;if(Object.keys(up).length||!P.on||PF.nick&&P.nick!==PF.nick){/* ogni parte si sostituisce intera */const all=Object.assign({},P.parts||{},up);if(!await RC.put('_profilo',Object.assign({on:1,v:1,parts:all},PF.nick?{nick:PF.nick}:{})))throw{code:RC.err}}
+  pfSS(S);PF.dirty=0;for(const id of push)await pfPush(id,true);
+  if(!PF.dirty){PF.err='';PF.at=Date.now()}if(ch)dispatchEvent(new CustomEvent('rigorcloud',{detail:1}))}
+ catch(e){PF.dirty=1;pfErr(e)}finally{PF.busy=false}
+ if(PF.re&&ok()&&pfSafe())pfReload();pfUI()}
+function pfCopy(id,L){const l=L.find(s=>s.id===id),raw=localStorage.getItem('rigor_car_'+id);if(!l||!raw)return null;const n='s'+Date.now().toString(36)+'b',o=JSON.parse(raw);o.slot=n;if(!pfSet('rigor_car_'+n,JSON.stringify(o)))return null;slotsSet(slotsGet().concat(Object.assign({},l,{id:n,club:l.club+L2(' (copia)',' (copy)')})));return n}
+/* una carriera sale nel cloud solo se là non c'è una versione più nuova che qui non si è mai vista */
+async function pfPush(id,inn){if(!PF.on||!PF.u||pfOwner()!==PF.u.uid)return;const raw=localStorage.getItem('rigor_car_'+id),m=slotsGet().find(s=>s.id===id);if(!raw||!m)return;const S=pfS();try{const e=await pfEnc(raw,600000),r=await RC.putNew(id,Object.assign({meta:Object.assign({},m)},e.z!=null?{z:e.z}:{json:raw}),S.car[id]||0);
+  if(r==='old'){const n=pfCopy(id,slotsGet());if(n){if(CAR&&CAR.slot===id)CAR.slot=n;for(const q of rmList())if(q.car===id)rmSet(q.id,{car:n});const S2=pfS();delete S2.car[id];pfSS(S2);/* l'originale torna dal cloud alla prossima sincronizzazione */pfSet('rigor_car_'+id,null);slotsSet(slotsGet().filter(s=>s.id!==id));await pfPush(n,true)}PF.dirty=1;return}
+  const S2=pfS();S2.car[id]=+m.t||0;pfSS(S2);if(!inn){PF.err='';PF.at=Date.now()}}catch(e){PF.dirty=1;pfErr(e)}pfUI()}
+async function pfDel(id){if(!PF.on)return;const S=pfS();delete S.car[id];S.del[id]=1;pfSS(S);if(await RC.del(id)){const S2=pfS();delete S2.del[id];pfSS(S2)}else PF.dirty=1}
+/* la coppa si salva anche a metà di una serata con l'amico, senza aspettare il menu */
+async function pfOne(k){const f=pfParts()[k];if(!PF.on||PF.busy||!f||pfOwner()!==PF.u.uid)return;try{const v=f(),t=Date.now(),h=pfHash(v);if((pfS().part[k]||{}).h===h)return;if(!await RC.put(pfDoc(k),Object.assign({t,h},await pfEnc(v))))throw{code:RC.err};const S=pfS();S.part[k]={h,t};pfSS(S);PF.err='';PF.at=t}catch(e){PF.dirty=1;pfErr(e)}}
+/* si salva da solo: quando torni sulla pagina, quando torna la rete, e ogni volta che qualcosa cambia */
+const pfDiff=()=>{const S=pfS(),P=pfParts();for(const k in P){const v=P[k](),b=S.part[k];if(b?pfHash(v)!==b.h:!!v)return true}return false};
+setInterval(()=>{if(!PF.on||PF.busy||PF.off||document.hidden||!pfSafe())return;const n=Date.now(),old=n-(PF.at||0),tr=n-(PF.tr||0);if(PF.dirty?tr>20000:pfDiff()&&tr>3500||old>300000&&tr>300000){PF.tr=n;pfDo(null,false)}},4000);
+addEventListener('online',()=>{if(PF.on){PF.dirty=1;PF.tr=0}});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PF.on&&pfSafe()&&Date.now()-(PF.tr||0)>30000){PF.tr=Date.now();pfDo(null,false)}});
+/* ---------- schermata ---------- */
+document.body.insertAdjacentHTML('beforeend',`<div class="ov2" id="pfOv"><div class="card2" id="pfC" role="dialog" aria-label="${L2('Profilo','Profile')}"></div></div><style>
+#pfC{max-width:480px;text-align:center}#pfC h3{margin:0 0 6px}#pfC p{margin:8px 0;line-height:1.45}#pfC label{display:block;text-align:left!important;font:700 14px Inter,sans-serif;color:#AAB9D5;margin-top:10px}#pfC input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:2px solid #2c4a8c;background:#071632;color:#fff;font:700 16px Inter,sans-serif;margin:4px 0 0;text-align:left!important}#pfC input:focus-visible{outline:3px solid #91E51C;outline-offset:1px}
+#pfC .go{margin-top:12px}#pfC .gg{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:12px;padding:12px;border:0;border-radius:12px;background:#fff;color:#1f1f1f;font:700 16px Inter,sans-serif;cursor:pointer}#pfC .or{display:flex;align-items:center;gap:12px;color:#AAB9D5;font-weight:700;margin:14px 0 0}#pfC .or::before,#pfC .or::after{content:'';flex:1;border-top:1px solid #ffffff22}
+#pfS{min-height:22px;margin:10px 0;font:700 15px/1.4 Inter,sans-serif;color:#91E51C}#pfS.bad{color:#ff9d8a}#pfC .sys{display:grid;gap:8px;margin:14px 0;text-align:left}#pfC .sys>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:12px;background:#ffffff0f}#pfC .sys small{display:block;color:#AAB9D5;font-weight:600}#pfC .lk{background:none;border:0;color:#cfe0ff;text-decoration:underline;font:600 14px Inter,sans-serif;cursor:pointer;padding:8px}#pfC details{margin-top:12px;text-align:left;font-size:14px;color:#cfe0ff}#pfC summary{cursor:pointer;font-weight:700;text-align:center}#pfC .nk{display:flex;gap:8px;align-items:end}#pfC .nk .chip{white-space:nowrap;padding:13px 14px}#hProf.on{border-color:#91E51C!important}#hProf i{width:9px;height:9px;border-radius:50%;background:#91E51C;display:inline-block}#hProf i.w{background:#ffd84a}</style>`);
+const AE84={'auth/invalid-email':['Email non valida.','That email is not valid.'],'auth/missing-password':['Scrivi la password.','Type the password.'],'auth/weak-password':['La password deve avere almeno 6 caratteri.','The password needs at least 6 characters.'],'auth/email-already-in-use':['Questa email ha già un account: accedi.','This email already has an account: sign in.'],'auth/invalid-credential':['Email o password sbagliate.','Wrong email or password.'],'auth/wrong-password':['Email o password sbagliate.','Wrong email or password.'],'auth/user-not-found':['Nessun account con questa email: creane uno.','No account with this email: create one.'],'auth/too-many-requests':['Troppi tentativi: riprova tra poco.','Too many tries: try again in a while.'],'auth/popup-closed-by-user':['Finestra chiusa: riprova.','The window was closed: try again.'],'auth/network-request-failed':['Non c’è connessione. Riprova.','No connection. Try again.']};
+const pfErrT=()=>/permission/.test(PF.err)?L2('Il server non accetta ancora i salvataggi di Igor Soccer Stars. Resta tutto su questo dispositivo.','The server does not accept Igor Soccer Stars saves yet. Everything stays on this device.'):PF.err==='spazio'||PF.err==='armadietto'?L2('Questo browser non ha più spazio, o blocca i salvataggi.','This browser is out of space, or blocks saving.'):L2('Non riesco a raggiungere l’account. Riprovo da solo.','I cannot reach the account. I will retry by myself.');
+function pfSay(s,b){PF.msg=[s||'',b?1:0];const e=$('pfS');if(e){e.textContent=PF.msg[0];e.classList.toggle('bad',!!b)}}
+function pfOpen(){if(state!=='menu'&&state!=='car')return;PF.open=1;PF.del=0;PF.msg=['',0];$('pfOv').classList.add('on');pfDraw();if(PF.st==='on'||PF.st==='ask')pfSys().then(()=>pfUI()).catch(()=>{})}
+function pfShut(){PF.open=0;$('pfOv').classList.remove('on')}
+function pfBtn(){const b=$('hProf');if(!b)return;const on=PF.on;b.classList.toggle('on',on);const h=svgI('solo',18)+(on?`${netEsc(PF.nick||L2('Profilo','Profile'))} <i class="${PF.err||PF.dirty?'w':''}"></i>`:L2('Accedi','Sign in'));if(b._h!==h){b._h=h;b.innerHTML=h}}
+function pfUI(){pfBtn();if(PF.open){const a=document.activeElement;if(a&&a.closest&&a.closest('#pfC')&&a.matches('input')&&PF.st===PF.dw)return;pfDraw()}}
+const pfHave=()=>{const n=slotsGet().length,L=[];if(n)L.push(n===1?L2('1 carriera','1 career'):n+L2(' carriere',' careers'));if(psCupOn(CUP))L.push(L2('la coppa','the cup'));const sr=rmList().length;if(sr)L.push(sr===1?L2('1 stanza','1 room'):sr+L2(' stanze',' rooms'));const m=Object.keys(NM82.d).length;if(m)L.push(L2('i nomi personalizzati','custom names'));L.push(L2('impostazioni e comandi','settings and controls'),L2('segnalino','marker'));return L.join(', ')};
+function pfDraw(){const C=$('pfC');if(!C)return;PF.dw=PF.st;const pv=`<details><summary>Privacy</summary><p>${L2('Salviamo email, nickname e i salvataggi del gioco (carriere, coppa, nomi, impostazioni) su Google Firebase, in Europa. Non li vendiamo e non li usiamo per la pubblicità. Per vederli o cancellarli scrivi a theigortime@gmail.com. Igor Time è per chi ha almeno 14 anni.','We save your email, nickname and game saves (careers, cup, names, settings) on Google Firebase, in Europe. We do not sell them or use them for ads. To see or delete them write to theigortime@gmail.com. Igor Time is for people aged 14 or over.')}</p></details>`;let h=`<h3>${L2('Profilo','Profile')}</h3>`;
+ if(!window.RC||PF.st==='wait')h+=`<p>${L2('L’account non risponde. Funziona solo con la connessione, da igortime.com. Puoi giocare lo stesso: tutto resta su questo dispositivo.','The account is not answering. It only works online, from igortime.com. You can still play: everything stays on this device.')}</p>`;
+ else if(PF.st==='load')h+=`<p>${L2('Un momento, prendo le tue cose…','One moment, fetching your things…')}</p>`;
+ else if(PF.st==='err')h+=`<p>${pfErrT()}</p><button class="go" id="pfRe">${L2('Riprova','Try again')}</button>`;
+ else if(PF.st==='out')h+=`<p>${L2('È lo stesso account dell’isola di Igor. Con l’account ritrovi carriere, coppa e impostazioni su ogni dispositivo.','It is the same account as Igor’s island. With it you find careers, cup and settings on every device.')}</p>
+  <div class="chips" style="justify-content:center"><button class="chip ${PF.reg?'':'sel'}" data-rg="0">${L2('Ho già un account','I have an account')}</button><button class="chip ${PF.reg?'sel':''}" data-rg="1">${L2('Creane uno','Create one')}</button></div>
+  <button class="gg" id="pfG"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.6 9.2c0-.6 0-1.200-.2-1.700H9v3.300h4.800a4.100 4.100 0 0 1-1.800 2.700v2.200h2.900c1.700-1.600 2.700-3.900 2.700-6.500z"/><path fill="#34A853" d="M9 18c2.400 0 4.500-.8 6-2.200l-2.900-2.200a5.400 5.400 0 0 1-8.100-2.900H1v2.300A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M4 10.700a5.400 5.400 0 0 1 0-3.400V5H1a9 9 0 0 0 0 8z"/><path fill="#EA4335" d="M9 3.600c1.300 0 2.500.5 3.400 1.300L15 2.300A9 9 0 0 0 1 5l3 2.300A5.400 5.400 0 0 1 9 3.600z"/></svg>${L2('Continua con Google','Continue with Google')}</button><div class="or">${L2('oppure','or')}</div>
+  <form id="pfF">${PF.reg?`<label for="pfN">Nickname</label><input id="pfN" maxlength="14" autocomplete="nickname">`:''}<label for="pfE">Email</label><input id="pfE" type="email" autocomplete="${PF.reg?'email':'username'}"><label for="pfP">Password</label><input id="pfP" type="password" autocomplete="${PF.reg?'new-password':'current-password'}"><button class="go" id="pfI" type="submit">${PF.reg?L2('Crea l’account','Create the account'):L2('Accedi','Sign in')}</button></form>${PF.reg?'':`<button class="lk" id="pfW">${L2('Password dimenticata','Forgot password')}</button>`}${pv}`;
+ else if(PF.st==='ask'){const G=PF.g||{n:0,c:0},w=[G.n?G.n===1?L2('1 carriera','1 career'):G.n+L2(' carriere',' careers'):'',G.c?L2('una coppa','a cup'):''].filter(Boolean).join(L2(' e ',' and '));h+=`<p>${L2('Ciao','Hi')}${PF.nick?' <b>'+netEsc(PF.nick)+'</b>':''}! ${L2('Sei entrato con il tuo account di Igor Time. Vuoi usarlo anche per Igor Soccer Stars?','You are signed in with your Igor Time account. Use it for Igor Soccer Stars too?')}</p>`+(w?`<p>${L2('Su questo dispositivo trovo già: ','Already on this device: ')}${w}.</p><button class="go" data-ac="in">${L2('Sì, e portale nel profilo','Yes, and add them to my profile')}</button><button class="go" data-ac="no">${L2('Sì, ma parto da zero','Yes, but start fresh')}</button><p class="muted2">${L2('Se parti da zero, quelle di prima restano qui e le ritrovi quando esci dall’account.','If you start fresh, the old ones stay here and come back when you sign out.')}</p>`:`<button class="go" data-ac="no">${L2('Sì, attivalo','Yes, turn it on')}</button>`)+`<button class="lk" id="pfNo">${L2('No, gioco senza profilo','No, play without a profile')}</button><button class="lk" id="pfO">${L2('Esci dall’account','Sign out')}</button>`}
+ else{const s=PF.sys,t0=PF.at?new Date(PF.at).toLocaleTimeString(LANG==='it'?'it-IT':'en-GB',{hour:'2-digit',minute:'2-digit'}):'';h+=`<div class="nk"><div style="flex:1"><label for="pfK">Nickname</label><input id="pfK" maxlength="14" value="${netEsc(PF.nick)}" autocomplete="off"></div><button class="chip" id="pfKs">${L2('Salva','Save')}</button></div><p class="muted2">${netEsc(PF.u&&PF.u.email||'')}</p>
+  <p>${PF.err?pfErrT():t0?L2('Salvato nell’account alle ','Saved to the account at ')+t0:L2('Sto salvando…','Saving…')}</p><p class="muted2">${L2('Nel profilo: ','In your profile: ')+pfHave()}.</p><button class="chip" id="pfY">${L2('Salva adesso','Save now')}</button>
+  ${PF.gn?`<p>${PF.gn===1?L2('C’è ancora 1 carriera senza profilo su questo dispositivo.','There is still 1 career without a profile on this device.'):L2('Ci sono ancora '+PF.gn+' carriere senza profilo su questo dispositivo.','There are still '+PF.gn+' careers without a profile on this device.')}</p><button class="chip" id="pfAdd">${L2('Portale nel profilo','Add them to the profile')}</button>`:''}
+  <div class="sys"><div><span><b>Igor Soccer Stars</b><small>${L2('Attivo','On')}</small></span><button class="chip" id="pfOff">${L2('Disattiva','Turn off')}</button></div><div><span><b>${L2('L’isola di Igor','Igor’s island')}</b><small>${s?s.isola?L2('Attiva','On'):L2('Non attiva: si attiva solo se la apri','Off: it turns on only if you open it'):'…'}</small></span><a class="chip" href="https://igortime.com/" target="_blank" rel="noopener" style="text-decoration:none">${L2('Apri','Open')}</a></div>${s&&s.tune?`<div><span><b>Igor Tune</b><small>${L2('Attivo','On')}</small></span></div>`:''}</div>
+  <button class="lk" id="pfO">${L2('Esci dall’account','Sign out')}</button><button class="lk" id="pfX">${PF.del?L2('Sicuro? Tocca di nuovo per cancellare','Sure? Tap again to delete'):L2('Cancella i dati di Igor Soccer dall’account','Delete the Igor Soccer data from the account')}</button><p class="muted2">${L2('Uscendo qui, su questo browser esci anche dall’isola.','Signing out here also signs you out of the island in this browser.')}</p>${pv}`}
+ C.innerHTML=h+`<div id="pfS" role="status"></div><button class="chip" id="pfC0">${t('close')}</button>`;pfSay(...PF.msg);
+ const on=(i,f)=>{const e=$(i);if(e)e.onclick=()=>{au();f(e)}},er=e=>{PF.want='';const m=AE84[e&&e.code];pfSay(m?L2(...m):L2('Non è andata: riprova.','It did not work: try again.')+(e&&e.code?' ('+e.code+')':''),1)};
+ C.querySelectorAll('input').forEach(i=>{for(const n of['keydown','keyup'])i.addEventListener(n,e=>e.stopPropagation())});C.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{PF.reg=b.dataset.rg==='1';PF.msg=['',0];pfDraw()});
+ on('pfC0',pfShut);on('pfNo',()=>{pfSet('igs_pfno',PF.u.uid);pfShut()});on('pfRe',()=>pfAuth(PF.u));on('pfG',()=>{PF.want='ask';RC.google().catch(er)});on('pfW',()=>{const m=$('pfE').value.trim();if(!m){pfSay(L2('Scrivi prima l’email.','Type your email first.'),1);return}RC.reset(m).then(()=>pfSay(L2('Ti abbiamo mandato un link per cambiare la password.','We sent you a link to change the password.'))).catch(er)});
+ if($('pfF'))$('pfF').onsubmit=e=>{e.preventDefault();au();const m=$('pfE').value.trim(),p=$('pfP').value;PF.want='ask';if(PF.reg){const n=nmClean($('pfN').value,14);if(!n){pfSay(L2('Scegli un nickname.','Pick a nickname.'),1);return}PF.nk0=n;pfSay(L2('Creo l’account…','Creating the account…'));RC.register(m,p,n).catch(er)}else{pfSay(L2('Accedo…','Signing in…'));RC.login(m,p).catch(er)}};
+ C.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{au();PF.want=b.dataset.ac;pfSet('igs_pfno',null);pfLock(()=>pfActivate(b.dataset.ac==='in'))});
+ on('pfKs',()=>{const n=nmClean($('pfK').value,14);if(!n){pfSay(L2('Scegli un nickname.','Pick a nickname.'),1);return}PF.nick=n;NWK.nm=n;pfSet('igs_netname',n);pfSay(L2('Salvo…','Saving…'));pfDo(null,false).then(()=>pfSay(PF.err?'':L2('Fatto','Done')))});
+ on('pfY',()=>{pfSay(L2('Salvo…','Saving…'));pfDo(null,false).then(()=>pfSay(PF.err?'':L2('Fatto','Done')))});
+ on('pfO',async()=>{if(PF.on){pfSay(L2('Salvo e poi esco…','Saving, then signing out…'));await pfDo(null,false)}if(!PF.off)RC.logout()});
+ on('pfOff',async()=>{pfSay(L2('Salvo…','Saving…'));await pfDo(null,false);if(PF.off)return;if(PF.err){pfSay(pfErrT(),1);return}if(!await RC.put('_profilo',{on:0},true)){PF.err=RC.err;pfSay(pfErrT(),1);return}pfLock(async()=>{try{PF.on=false;await pfSwap(PF.u.uid,'');pfSet('igs_pfno',PF.u.uid);pfReload()}catch(e){pfErr(e)}})});
+ on('pfX',async()=>{if(!PF.del){PF.del=1;pfDraw();return}PF.del=0;pfSay(L2('Cancello…','Deleting…'));PF.on=false;try{const D=await RC.list();for(const id of D.keys())if(!await RC.del(id))throw{code:RC.err};await pfLock(async()=>{const u=PF.u.uid;await pfSwap(u,'');await pfIDB('readwrite',s=>s.delete('p:'+u));pfSet('igs_pfno',u);pfReload()})}catch(e){PF.on=true;pfErr(e);pfSay(pfErrT(),1)}});
+ on('pfAdd',()=>pfLock(async()=>{try{const g=await pfIDB('readonly',s=>s.get('p:'));let L=slotsGet();for(const s of JSON.parse(g.rigor_car_index||'[]')){const r=g['rigor_car_'+s.id];if(!r||L.some(x=>x.id===s.id))continue;if(!pfSet('rigor_car_'+s.id,r))throw new Error('spazio');L.push(s);slotsSet(L);delete g['rigor_car_'+s.id];g.rigor_car_index=JSON.stringify(JSON.parse(g.rigor_car_index).filter(x=>x.id!==s.id));await pfIDB('readwrite',st=>st.put(g,'p:'))}PF.gn=0;pfSay(L2('Fatto','Done'));await pfDo(null,false)}catch(e){pfErr(e)}}))}
+{const RH=renderHome;renderHome=function(){const r=RH.apply(this,arguments);try{const f=document.querySelector('#sHome .mfoot');if(FINAL&&f&&!$('hProf')){f.insertAdjacentHTML('afterbegin','<button class="sb b3d" id="hProf"></button>');$('hProf').onclick=()=>{au();pfOpen()};pfBtn()}}catch(err){console.warn(err)}return r}}
+/* in Carriera, al posto dei vecchi campi: lo stato del profilo e il pulsante */
+acctHTML=function(){return`<div class="box"><div class="row" style="justify-content:space-between"><div><b>${L2('Profilo','Profile')}</b><div class="muted">${PF.on?(PF.err?pfErrT():L2('Le carriere sono salvate nel tuo profilo','Careers are saved to your profile')+(PF.nick?', '+netEsc(PF.nick):'')):L2('Senza profilo le carriere restano solo su questo dispositivo','Without a profile, careers stay on this device only')}</div></div><button class="btn sm" id="acPf">${PF.on?L2('Apri','Open'):L2('Accedi','Sign in')}</button></div></div>`};
+acctWire=function(){if($('acPf'))$('acPf').onclick=()=>{au();pfOpen()}};
+{const go=()=>{RC.pushSlot=id=>pfPush(id);RC.delSlot=id=>pfDel(id);RC.on(u=>{if(u&&PF.nk0)PF.nick=PF.nk0;pfAuth(u).then(()=>{if(PF.st==='ask'&&PF.want){PF.want='';if(!PF.open)pfOpen()}}).catch(pfErr)})};if(window.RC)go();else addEventListener('rigorcloudready',go)}
+if(PF&&OWN0!==undefined&&OWN0!=='')pfIDB('readonly',s=>s.get('p:')).then(g=>{PF.gn=pfBag(g).n;pfUI()}).catch(()=>{});
+try{if(sessionStorage.getItem('igs_pfopen')){sessionStorage.removeItem('igs_pfopen');setTimeout(()=>{if(state==='menu')pfOpen()},400)}}catch(_){}
+/* ============================================================
+   EXTRA 84B — STANZE: ognuna ha nome, codice e la sua partita salvata
+   Prima c'era un codice solo e una coppa sola: cambiando amico ci si ritrovava la coppa di quello di prima.
+   Ora la coppa giocata insieme sta dentro la stanza finché non finisce, e quella che giochi da solo non si tocca.
+   La carriera della stanza è una carriera normale, legata alla stanza. Tutto entra nel profilo.
+   ============================================================ */
+const RMK='igs_stanze',RM={cur:null,use:null,ren:'',del:'',nw:false};
+const rmAll=()=>{const L=pfJ(RMK,[]);return Array.isArray(L)?L.filter(r=>r&&/^[a-z0-9]{2,16}$/.test(r.id)&&/^[A-HJ-NP-Z2-9]{5}$/.test(r.c)):[]},rmList=()=>rmAll().filter(r=>!r.del).sort((a,b)=>(b.t||0)-(a.t||0)),rmPut=L=>pfSet(RMK,JSON.stringify(L)),rmGet=id=>rmAll().find(r=>r.id===id&&!r.del)||null;
+function rmSet(id,o){const L=rmAll(),r=L.find(x=>x.id===id);if(!r)return;Object.assign(r,o,{t:Date.now()});rmPut(L);if(RM.cur&&RM.cur.id===id)Object.assign(RM.cur,r)}
+const rmCupK=id=>'igs_sc_'+id;
+function rmNew(name,code){const L=rmAll();const r={id:Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),c:code||netCodeNew(),n:nmClean(name,18)||L2('Stanza ','Room ')+(L.length+1),f:'',t:Date.now()};L.push(r);rmPut(L);return r}
+/* la stanza che c'era prima tiene il suo codice, così il link dell'amico vale ancora */
+if(localStorage.getItem(RMK)==null&&/^[A-HJ-NP-Z2-9]{5}$/.test(RCODE))rmNew('',RCODE);
+netCode=()=>{if(!RM.cur)RM.cur=rmList()[0]||rmNew('');return RM.cur.c};
+/* quale coppa è in uso: quella della stanza quando si gioca insieme, altrimenti la tua */
+function rmUse(id){if(RM.use===id)return;RM.use=id;CUPK=id?rmCupK(id):'rigor_cup';try{CUP=JSON.parse(localStorage.getItem(CUPK))}catch(_){CUP=null}}
+function rmTick(){if(coArm()&&RM.cur){if(RM.use!==RM.cur.id&&state==='menu')rmUse(RM.cur.id)}else if(RM.use&&!NWK.on&&state==='menu'&&MN.scr==='home'&&!$('car').classList.contains('on'))rmUse(null)}
+setInterval(rmTick,250);
+{const S=coSet;coSet=function(on){const r=S.apply(this,arguments);rmTick();return r}}
+{const RH=renderHome;renderHome=function(){const r=RH.apply(this,arguments);try{rmTick()}catch(_){}return r}}
+{const OM=openMode;openMode=function(id){try{rmTick();if(id==='cup'&&!coArm()&&RM.use)rmUse(null)}catch(_){}
+ if(id==='car'&&coArm()&&RM.cur&&RM.cur.car&&slotsGet().some(s=>s.id===RM.cur.car)){au();if(slotLoad(RM.cur.car)){carOpen();return}}return OM.apply(this,arguments)}}
+{const CO_=carOpen;carOpen=function(){const r=CO_.apply(this,arguments);try{if(coArm()&&RM.cur&&CAR&&CAR.slot&&RM.cur.car!==CAR.slot){const o=RM.cur.car&&slotsGet().some(s=>s.id===RM.cur.car);if(!o)rmSet(RM.cur.id,{car:CAR.slot})}}catch(err){console.warn(err)}return r}}
+const psCupTxt=s=>{let c;try{c=JSON.parse(s||'null')}catch(_){return''}if(!psCupOn(c))return'';const T=c.teams.find(t=>t.id===c.me);if(c.stage==='done')return L2('coppa finita','cup finished')+(c.winner===c.me?' 🏆':'');return L2('coppa in corso con ','cup in progress with ')+T.name};
+const rmStat=r=>{const L=[],s=psCupTxt(localStorage.getItem(rmCupK(r.id))),k=r.car&&slotsGet().find(x=>x.id===r.car);if(s)L.push(s);if(k)L.push(L2('carriera: ','career: ')+k.club);if(r.sc&&(r.sc[0]||r.sc[1]||r.sc[2]))L.push(L2('sfide: ','matches: ')+r.sc[0]+'–'+r.sc[1]+(r.sc[2]?L2(', pari ',', drawn ')+r.sc[2]:''));return L.join(' · ')||L2('ancora niente','nothing yet')};
+/* coppa: se la stanza non ne ha una e tu ne hai una in corso da solo, scegli */
+{const RO=renderOpt;renderOpt=function(){const r=RO.apply(this,arguments);try{if(MN.mode==='cup'&&RM.use&&RM.cur&&!$('rmN84')){const P=document.querySelector('#sOpt .opan'),so=localStorage.getItem('rigor_cup'),me=psCupTxt(localStorage.getItem(CUPK)),t=psCupTxt(so);P.insertAdjacentHTML('afterbegin',`<div class="onote" id="rmN84"><b>${netEsc(RM.cur.n)}</b><br>${me?me:L2('La coppa che cominciate resta in questa stanza finché non finisce','The cup you start stays in this room until it ends')}${!me&&t&&!/finita|finished/.test(t)?`<br><button class="ch2" id="rmMv" style="margin-top:8px">${L2('Porta qui la coppa che hai già in corso','Bring in the cup you already have')}</button>`:''}</div>`);if($('rmMv'))$('rmMv').onclick=()=>{au();if(pfSet(CUPK,so)){pfSet('rigor_cup',null);CUP=JSON.parse(so);renderOpt()}}}}catch(err){console.warn(err)}return r}}
+/* in Carriera si legge quale carriera appartiene a una stanza */
+{const H0=careerHome;careerHome=function(){const r=H0.apply(this,arguments);try{const L=rmList().map(x=>[x,slotsGet().find(s=>s.id===x.car)]).filter(x=>x[1]);if(L.length)$('carW').insertAdjacentHTML('beforeend',`<div class="box"><b>${L2('Carriere delle stanze','Room careers')}</b>${L.map(([x,s])=>`<div class="muted">${netEsc(s.club)} · ${L2('stanza','room')} ${netEsc(x.n)}</div>`).join('')}</div>`)}catch(err){console.warn(err)}return r}}
+/* nome dell'amico, nome della stanza e conto delle sfide */
+{const S=netSlow;netSlow=function(m){if(m&&m.k==='hi'&&NWK.host&&RM.cur)m.rn=RM.cur.n;return S.call(this,m)}}
+{const N=netMsg;netMsg=function(m){const r=N.apply(this,arguments);if(m&&m.k==='hi'){if(NWK.host&&RM.cur){if(NWK.names[1]&&RM.cur.f!==NWK.names[1])rmSet(RM.cur.id,{f:NWK.names[1]});else rmSet(RM.cur.id,{})}else if(!NWK.host){const x=ROOMS.find(q=>q.c===NWK.code),n=nmClean(m.rn,18);if(x&&n&&x.r!==n){x.r=n;pfSet('igs_rooms',JSON.stringify(ROOMS))}NWK.rn=n}}return r}}
+{const E=endMatch;endMatch=function(){try{if(netH()&&!NWK.co&&state==='3v3'&&RM.cur){const s=(RM.cur.sc||[0,0,0]).slice(),[a,b]=M.score;s[a>b?0:b>a?1:2]++;rmSet(RM.cur.id,{sc:s})}}catch(_){}return E.apply(this,arguments)}}
+/* ---------- pannello ---------- */
+document.head.insertAdjacentHTML('beforeend',`<style>.rm84{display:grid;gap:8px;margin:8px 0 12px;text-align:left}.rm84>div{border-radius:12px;background:#ffffff0f;padding:10px 12px}.rm84 .h{display:flex;align-items:center;gap:10px;justify-content:space-between}.rm84 .h>span{min-width:0;overflow-wrap:anywhere;font:800 16px Inter,sans-serif}.rm84 small{display:block;color:#AAB9D5;font:600 13px/1.4 Inter,sans-serif;margin-top:2px}.rm84 .op{border:0;border-radius:10px;background:#91E51C;color:#071632;font:800 15px Inter,sans-serif;padding:10px 16px;cursor:pointer;flex:none}.rm84 .op:disabled{opacity:.5}.rm84 .t{display:flex;gap:14px}.rm84 .t button{background:none;border:0;padding:6px 0 0;color:#cfe0ff;text-decoration:underline;font:600 13px Inter,sans-serif;cursor:pointer}.rm84 input{margin:0!important;text-align:left!important}</style>`);
+function rmOpen(id){RM.cur=rmGet(id);if(!RM.cur)return;rmSet(id,{});netName();netHost()}
+{const P=netPanel;netPanel=function(){const r=P.apply(this,arguments);try{const C=$('netC'),H=$('netH');if(!C||!$('netOv').classList.contains('on'))return r;
+ if((NWK.wait||NWK.host&&coConn())&&NWK.host&&RM.cur&&!$('rmT')){const h=C.querySelector('h3');h.insertAdjacentHTML('afterend',`<div id="rmT" class="muted2"><b style="color:#fff">${netEsc(RM.cur.n)}</b><br>${netEsc(rmStat(RM.cur))}</div>`)}
+ if(H&&!$('rmL')){const L=rmList();H.style.display='none';H.insertAdjacentHTML('afterend',`<label>${L2('Le tue stanze','Your rooms')}</label><div class="rm84" id="rmL">${L.map(x=>`<div>${RM.ren===x.id?`<div class="h"><input id="rmI" maxlength="18" value="${netEsc(x.n)}" aria-label="${L2('Nome della stanza','Room name')}"><button class="op" data-ro="${x.id}">${L2('Salva','Save')}</button></div>`:`<div class="h"><span>${netEsc(x.n)}<small>${x.f?L2('con ','with ')+netEsc(x.f)+' · ':''}${netEsc(rmStat(x))}</small></span><button class="op" data-rp="${x.id}" ${NWK.busy?'disabled':''}>${L2('Apri','Open')}</button></div><div class="t"><button data-rr="${x.id}">${L2('Cambia nome','Rename')}</button><button data-rd="${x.id}">${RM.del===x.id?L2('Sicuro? Si cancella anche la coppa','Sure? Its cup goes too'):L2('Elimina','Delete')}</button></div>`}</div>`).join('')}</div><button class="go" id="rmN" ${NWK.busy||L.length>=12?'disabled':''}>${L2('Nuova stanza','New room')}</button>`);
+  const on=(q,f)=>C.querySelectorAll(`[data-${q}]`).forEach(b=>b.onclick=()=>{au();f(b.dataset[q])});on('rp',rmOpen);on('rr',id=>{netName();RM.ren=id;RM.del='';netPanel();$('rmI').focus()});on('ro',id=>{const n=nmClean($('rmI').value,18);if(n)rmSet(id,{n});RM.ren='';netPanel()});
+  on('rd',id=>{netName();if(RM.del!==id){RM.del=id;netPanel();return}const A=rmAll(),x=A.find(q=>q.id===id);Object.assign(x,{del:1,t:Date.now()});rmPut(A);pfSet(rmCupK(id),null);if(RM.cur&&RM.cur.id===id)RM.cur=null;RM.del='';netPanel()});
+  const I=$('rmI');if(I)for(const n of['keydown','keyup'])I.addEventListener(n,e=>e.stopPropagation());$('rmN').onclick=()=>{au();if(!nmAsk())return;rmOpen(rmNew('').id)}}
+ /* stanze degli amici: col nome che hanno dato loro */
+ C.querySelectorAll('[data-rm]').forEach(b=>{const x=ROOMS[+b.dataset.rm];if(x&&x.r&&!b.dataset.k){b.dataset.k=1;b.textContent=x.r+L2(' (di ',' (by ')+(x.n||x.c)+')'}})}catch(err){console.warn(err)}return r}}
+/* ---------- nel profilo ---------- */
+Object.assign(pfPart,{stanze:()=>{const h=localStorage.getItem(RMK)||'',g=localStorage.getItem('igs_rooms')||'';return h||g?JSON.stringify([h,g]):''}});
+function rmMerge(a,b){const m=new Map();for(const r of[...a,...b]){const o=m.get(r.id);if(!o||(r.t||0)>(o.t||0))m.set(r.id,r)}return[...m.values()]}
+{const Q=cupSave;let t=0;cupSave=function(){const r=Q.apply(this,arguments),k=RM.use?'c_'+RM.use:'coppa';clearTimeout(t);t=setTimeout(()=>{if(PF.on&&!pfSafe())pfOne(k)},1500);return r}}
+/* <<<V84 *//* <<<V77 */
 if(FINAL)appApply();renderHome();
 /* ---------------- ciclo ---------------- */
 let tNow=0,last=performance.now();
@@ -9661,27 +9855,28 @@ function menuBG(){const n=5;for(let i=0;i<n;i++){const ch=LETS[i];if(!imgOK)brea
  const bx=(tNow*.15%1)*W,by=H-Math.min(W,H)*.2-Math.abs(Math.sin(tNow*2.2))*Math.min(W,H)*.2;drawBall(bx,by,Math.min(W,H)*.025,tNow*5)}
 requestAnimationFrame(frame);
 </script>
-<script type="module">/* Rigor · account di Igor Time (stesso progetto Firebase dell'isola e di Igor Tune).
- Ogni carriera va in users/<uid>/rigor/<slot>. Se la rete o le regole dicono di no, resta il salvataggio locale. */
+<script type="module">/* Igor Soccer Stars · account di Igor Time (stesso progetto Firebase dell'isola e di Igor Tune).
+ Qui c'è solo il collegamento: tutto sta in users/<uid>/rigor/…; cosa salvare e quando lo decide il gioco (EXTRA 84). */
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import{getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,updateProfile,signOut}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import{getFirestore,doc,setDoc,deleteDoc,getDocs,collection}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import{getFirestore,doc,setDoc,deleteDoc,getDocFromServer,getDocsFromServer,collection,runTransaction}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const app=initializeApp({apiKey:"AIzaSyBcUoKJT0s_kHpydzjr5qIsxh5AXTurw-0",authDomain:"igortime-f69b3.firebaseapp.com",projectId:"igortime-f69b3",storageBucket:"igortime-f69b3.firebasestorage.app",messagingSenderId:"191774217559",appId:"1:191774217559:web:1604f911cbb70652321a12"});
 const auth=getAuth(app),db=getFirestore(app);try{auth.useDeviceLanguage()}catch(e){}
-const IDX='rigor_car_index',idx=()=>{try{return JSON.parse(localStorage.getItem(IDX))||[]}catch(e){return[]}};
+const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code:'tempo'}),ms||15000))]);
 const RC={user:null,ready:false,err:'',subs:new Set(),
  on(cb){this.subs.add(cb);if(this.ready)cb(this.user)},
  async google(){const p=new GoogleAuthProvider();try{await signInWithPopup(auth,p)}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return signInWithRedirect(auth,p);throw e}},
  login:(m,p)=>signInWithEmailAndPassword(auth,m,p),
  async register(m,p,n){const r=await createUserWithEmailAndPassword(auth,m,p);if(n)try{await updateProfile(r.user,{displayName:n})}catch(e){}return r},
  reset:m=>sendPasswordResetEmail(auth,m),logout:()=>signOut(auth),
- async pushSlot(id){if(!this.user)return;const raw=localStorage.getItem('rigor_car_'+id);if(!raw)return;const meta=idx().find(s=>s.id===id)||{id,t:Date.now()};
-  try{await setDoc(doc(db,'users',this.user.uid,'rigor',id),{json:raw,meta});this.err=''}catch(e){this.err=e&&e.code||'err';console.warn('rigor push',this.err)}},
- async delSlot(id){if(!this.user)return;try{await deleteDoc(doc(db,'users',this.user.uid,'rigor',id))}catch(e){console.warn('rigor del',e&&e.code||e)}},
- async pullAll(){if(!this.user)return 0;let n=0;try{const qs=await getDocs(collection(db,'users',this.user.uid,'rigor'));let L=idx();const seen=new Set();
-   qs.forEach(d=>{seen.add(d.id);const v=d.data();if(!v||!v.json)return;const loc=L.find(s=>s.id===d.id);if(!loc||((v.meta&&v.meta.t)||0)>(loc.t||0)){try{localStorage.setItem('rigor_car_'+d.id,v.json)}catch(e){}L=L.filter(s=>s.id!==d.id);L.push(Object.assign({id:d.id},v.meta||{}));n++}});
-   L.sort((a,b)=>(b.t||0)-(a.t||0));localStorage.setItem(IDX,JSON.stringify(L));for(const s of L)if(!seen.has(s.id))await this.pushSlot(s.id);this.err=''}catch(e){this.err=e&&e.code||'err';console.warn('rigor pull',this.err)}return n}};
-onAuthStateChanged(auth,u=>{RC.user=u;RC.ready=true;RC.subs.forEach(cb=>{try{cb(u)}catch(e){}});if(u)RC.pullAll().then(n=>window.dispatchEvent(new CustomEvent('rigorcloud',{detail:n})))});
+ ref(id){return doc(db,'users',this.user.uid,'rigor',id)},
+ async list(){const q=await wait(getDocsFromServer(collection(db,'users',this.user.uid,'rigor')),25000),m=new Map();q.forEach(d=>m.set(d.id,d.data()));return m},
+ async put(id,o,merge){try{await wait(setDoc(this.ref(id),o,merge?{merge:true}:{}));this.err='';return true}catch(e){this.err=e&&e.code||'err';return false}},
+ async putNew(id,o,base){const ref=this.ref(id);return wait(runTransaction(db,async tx=>{const c=await tx.get(ref),t=c.exists()&&c.data().meta&&+c.data().meta.t||0;if(t>base&&t!==o.meta.t)return'old';tx.set(ref,o);return'ok'}),25000)},
+ async del(id){try{await wait(deleteDoc(this.ref(id)));this.err='';return true}catch(e){this.err=e&&e.code||'err';return false}},
+ /* quali giochi sono attivi su questo account: si guarda e basta, non si crea niente */
+ async sys(){const u=this.user.uid,g=async(...p)=>{try{const s=await wait(getDocFromServer(doc(db,...p)));return s.exists()?s.data():null}catch(e){return null}},[i,t]=await Promise.all([g('users',u),g('users',u,'tune','state')]);return{isola:!!(i&&(i.at||i.farm)),tune:!!t,nick:String(i&&i.nick||t&&t.nick||'').slice(0,14)}}};
+onAuthStateChanged(auth,u=>{RC.user=u;RC.ready=true;RC.subs.forEach(cb=>{try{cb(u)}catch(e){console.warn(e)}})});
 window.RC=RC;window.dispatchEvent(new Event('rigorcloudready'));
 </script>
 
