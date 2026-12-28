@@ -6,7 +6,7 @@ R("s=window.RC&&RC.user&&RC.user.displayName||localStorage.getItem('rigor_coachn
 R("const CUPK='rigor_cup';let CUP","let CUPK='rigor_cup';let CUP")
 R("function psPack(){let cup=null;try{cup=JSON.parse(localStorage.getItem(CUPK))","function psPack(){let cup=null;try{cup=JSON.parse(localStorage.getItem('rigor_cup'))")
 R("try{const old=localStorage.getItem(CUPK);if(old&&old!=='null')put(CUPK+'_prev',old)}catch(_){}CUP=o.cup;put(CUPK,JSON.stringify(CUP))}","rmUse(null);try{const old=localStorage.getItem(CUPK);if(old&&old!=='null')put(CUPK+'_prev',old)}catch(_){}CUP=o.cup;put(CUPK,JSON.stringify(CUP))}")
-R("const APPVER='83'","const APPVER='88'")
+R("const APPVER='83'","const APPVER='88b'")
 s=s.replace(m,m+"\n"+open('/home/claude/v88/profilo84.js').read()+open('/home/claude/v88/stanze84.js').read()+open('/home/claude/v88/giudice85.js').read()+open('/home/claude/v88/avvio86.js').read()+open('/home/claude/v88/tut86.js').read()+open('/home/claude/v88/nav86.js').read()+open('/home/claude/v88/help86.js').read()+open('/home/claude/v88/partita87.js').read()+open('/home/claude/v88/carica87.js').read()+open('/home/claude/v88/partita88.js').read()+"/* <<<V87 */")
 R("dx=c.x-a.x,dy=c.y-a.y,d=hyp(dx,dy),m=PR*2;","dx=c.x-a.x,dy=c.y-a.y,d=hyp(dx,dy),m=PR*2+(a.team!==c.team&&!a.gk&&!c.gk&&a.state!=='slide'&&c.state!=='slide'&&!M.sp?IGS.gap87*(NP===11?1:.7):0);")
 R("d=Math.min(hyp(o.x-b.x,o.y-b.y),hyp(o.x-p.x,o.y-p.y)-PR);if(d<PR+BRr+.35+","d=Math.min(hyp(o.x-b.x,o.y-b.y),hyp(o.x-p.x,o.y-p.y)-PR);if(d<PR+BRr+.35+IGS.gap87*.9+")
