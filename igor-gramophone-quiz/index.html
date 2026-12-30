@@ -27,7 +27,7 @@ button:disabled{cursor:default;color:var(--ink)}
 #langs button{display:flex;gap:10px;align-items:center;border:0;box-shadow:none;background:none;padding:8px 12px;border-radius:10px}
 #langs button[aria-checked=true]{background:var(--green)}
 .bubble{background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:20px;padding:11px 16px;margin:10px 0;font-size:17px;line-height:1.35;text-wrap:balance}
-.bubble small{display:block;font-size:14px;margin-top:4px}
+.pti{font-size:24px}.mdl{display:inline-block;margin:0 0 6px 10px;padding:1px 12px;border:2px solid var(--ink);border-radius:999px;background:var(--green);font-size:15px;font-weight:600;vertical-align:3px}.bubble small{display:block;font-size:14px;margin-top:4px}
 #hud{display:flex;gap:10px;align-items:center;font-size:15px;margin-top:8px;font-variant-numeric:tabular-nums}
 #bar{flex:1;height:12px;border:2px solid var(--ink);border-radius:8px;background:#0004;overflow:hidden}
 #bar i{display:block;height:100%;width:100%;background:var(--green);transform-origin:left}
@@ -65,7 +65,9 @@ body.b .gr,body:not(.b) .li,body:not(.p) .pp{display:none}
 #sheet{padding:8px;background:#fff;margin:0 0 4px;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:12px;cursor:zoom-in}
 #sv{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a86f00 #f7ecd4;max-height:44dvh}.p #sv{max-height:27dvh}
 #sv img{display:block;width:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}
-#zb{position:absolute;right:8px;bottom:12px;width:44px;height:44px;padding:0;background:var(--green);border-width:2px;border-radius:50%;box-shadow:0 2px 0 var(--ink);touch-action:none;cursor:pointer;display:grid;place-items:center;opacity:.94}#zb svg{width:26px;height:26px;pointer-events:none}
+#zb{position:absolute;right:-10px;bottom:-22px;width:78px;height:78px;padding:0;background:none;border:0;box-shadow:none;touch-action:none;cursor:pointer;z-index:3;filter:drop-shadow(0 3px 3px #0006);transform-origin:40% 40%}#zb:active{transform:none;box-shadow:none}#zb svg{width:100%;height:100%;display:block;pointer-events:none}
+#zb.acceso{animation:lume 1.25s ease-in-out infinite alternate}@keyframes lume{from{filter:drop-shadow(0 0 2px #ffe27a);transform:scale(1)}to{filter:drop-shadow(0 0 7px #ffe27a) drop-shadow(0 0 16px #ffc400);transform:scale(1.09)}}
+#sheet{margin-bottom:20px!important}@media (min-width:900px) and (min-height:541px){.fog #sheet{margin-bottom:0!important}.fog:not(.full) #zb{width:112px;height:112px;right:-48px;bottom:-48px}}
 #sheet,#zb{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.lens #sheet,.lens #lens{cursor:none;touch-action:none}
 .rule{display:flex;align-items:center;gap:12px;margin-top:8px}
 #recap .rule p,.rule p{flex:1;margin:0;font-size:12.5px;line-height:1.35;text-align:left;text-wrap:pretty}
@@ -161,11 +163,25 @@ dialog textarea{font:inherit;width:100%;min-height:110px;padding:10px;border:2px
 .play #sv,.play.p #sv,.play.ans #sv,.play.p.ans #sv{max-height:calc(100dvh - 38px);width:100%}
 }
 [hidden]{display:none!important}
+/* durante il gioco: prima la stanza, poi la domanda, poi foglio e risposte */
+.play #stage{order:1}.play .top{order:2;max-width:none;background:var(--floor);padding-bottom:1px}.play .top>*{max-width:512px;margin-left:auto;margin-right:auto}.play #low{order:3;padding-top:4px}.play .top #hud{margin-top:0;padding-top:8px}
+@media (orientation:landscape) and (max-height:540px){.play .top,.play #low{background:none}.play .top>*{max-width:none}}
+/* computer: il foglio prende tutta la meta' sinistra, il salotto sparisce, a destra domanda, risposte e Stravigor */
+@media (min-width:900px) and (min-height:541px){
+.fog #stage{display:none}.fog #sw{position:fixed;left:0;top:0;bottom:0;width:56vw;padding:18px 46px 44px 18px;display:flex;flex-direction:column;justify-content:center;z-index:4}
+.fog #sheet{min-height:0;display:flex;margin:0}.fog #sv,.fog.p #sv,.fog.ans #sv,.fog.p.ans #sv{max-height:calc(100dvh - 84px);width:100%}
+.fog header,.fog .top,.fog #low{margin-left:56vw;width:44vw;max-width:none;background:none}.fog header{padding-right:26px}.fog #low .in{max-width:none;padding-right:26px}.fog .top{padding-right:26px}.fog .top>*{max-width:none}
+.fog #opts button{font-size:18px;padding:12px 14px}.fog .bubble{font-size:19px}
+}
+/* tutto schermo */
+#fg{position:relative;min-height:0}.fog #fg{display:flex;flex-direction:column}#fs{position:absolute;left:-9px;top:-12px;width:40px;height:40px;padding:0;border-width:2px;border-radius:12px;box-shadow:0 2px 0 var(--ink);display:grid;place-items:center;z-index:2;opacity:.92}#fs svg{width:22px;height:22px;pointer-events:none}
+.fog:not(.full) #sheet{position:relative}
+.full #sw{position:fixed!important;inset:0!important;width:auto!important;padding:0!important;z-index:30!important;background:#fff;display:flex;flex-direction:column;justify-content:center}.full #sheet{border:0;border-radius:0;margin:0;box-shadow:none;padding:0 6px;min-height:0;display:flex}.full #sv{max-height:100dvh!important;width:100%}.full #lens{z-index:33}.full #fg{height:100%;justify-content:center}.full #fs{left:14px;top:14px}.full #zb{right:14px;bottom:18px}.full #sw #again{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.playing .note{opacity:1}}
 </style></head><body>
 <main>
 <header class="in"><button id="homeb" hidden></button><h1 id="title"></h1><a id="site" href="https://igortime.com/" target="_blank" rel="noopener">igortime.com</a><button class="sm" id="acct"></button><button id="lang" aria-haspopup="true"></button><div id="langs" role="menu" hidden></div></header>
-<div class="in"><div id="hud" hidden><span id="num"></span><div id="bar"><i></i></div><span id="sec" class="bn"></span><b id="pts"></b></div>
+<div class="in top"><div id="hud" hidden><span id="num"></span><div id="bar"><i></i></div><span id="sec" class="bn"></span><b id="pts"></b></div>
 <div class="bubble" id="say" aria-live="polite"></div></div>
 <div id="stage"><button id="again" hidden></button>
 <svg id="room" viewBox="50 -104 400 534" aria-hidden="true">
@@ -239,7 +255,11 @@ dialog textarea{font:inherit;width:100%;min-height:110px;padding:10px;border:2px
   <image id="igor" href="igor.webp" width="112" height="123"/>
 </svg></div>
 <div id="low"><div class="in">
-<div id="sw" hidden><div id="sheet" tabindex="-1"><div id="sv"><img alt="" draggable="false"></div></div><button id="zb"><svg viewBox="0 0 24 24" fill="none" stroke="#2b2018" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="#fff8"/><path d="M15 15l6 6"/></svg></button></div>
+<div id="sw" hidden><div id="fg"><div id="sheet" tabindex="-1"><div id="sv"><img alt="" draggable="false"></div></div><button id="fs"><svg viewBox="0 0 24 24" fill="none" stroke="#2b2018" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="fsp" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button id="zb"><svg viewBox="0 0 112 112" aria-hidden="true">
+<defs><linearGradient id="ot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".45" stop-color="#d9a23a"/><stop offset="1" stop-color="#8f5f17"/></linearGradient><linearGradient id="le" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#6b3a1e"/><stop offset=".5" stop-color="#c07a45"/><stop offset="1" stop-color="#7d4524"/></linearGradient><radialGradient id="ve" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".55" stop-color="#cfeef8" stop-opacity=".45"/><stop offset="1" stop-color="#7fc4ea" stop-opacity=".55"/></radialGradient></defs>
+<g stroke="#2b2018" stroke-linejoin="round"><g transform="rotate(45 46 46)"><rect x="80" y="40.5" width="9" height="11" fill="url(#ot)" stroke-width="2.5"/><path d="M89 38.5q16-4 38 0q6 7.500 0 15q-22 4-38 0Z" fill="url(#le)" stroke-width="3"/><path d="M95 41.500q14-2 28 0" fill="none" stroke="#f0b98a" stroke-width="2" stroke-linecap="round" opacity=".8"/><path d="M93 38v16M121 38v16" stroke-width="1.500" opacity=".6"/></g>
+<circle cx="46" cy="46" r="32" fill="url(#ve)" stroke-width="13"/><circle cx="46" cy="46" r="32" fill="none" stroke="url(#ot)" stroke-width="8"/><circle cx="46" cy="46" r="27.500" fill="none" stroke-width="1.500"/></g>
+<path d="M27 43a20 20 0 0113-16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="26.500" cy="51" r="2.500" fill="#fff"/><path d="M52 34v22M52 34l10 3.500v6l-10-3.500" fill="none" stroke="#2b2018" stroke-width="2.500" stroke-linejoin="round" opacity=".75"/><ellipse cx="47.500" cy="56.500" rx="5" ry="3.800" transform="rotate(-20 47.500 56.500)" fill="#2b2018" opacity=".75"/></svg></button></div></div>
 <div class="lvs" id="lvs" role="radiogroup" hidden></div>
 <div class="modes" id="modes"><button id="mg"></button><button id="mb"></button><button id="mp"></button></div>
 <div id="opts"></div>
@@ -269,7 +289,7 @@ dialog textarea{font:inherit;width:100%;min-height:110px;padding:10px;border:2px
 <dialog id="sdl"><h2 id="st"></h2><div class="tabs" role="tablist" id="tabs"></div><div class="lvs" id="ltabs" role="radiogroup"></div><div class="tiles" id="tiles"></div><p id="ct"></p><div id="chart"></div><p id="trend"></p><p class="err" id="serr"></p><p id="ssp"></p><div class="row"><button type="button" class="main sh" id="ssh"></button><button type="button" id="sx"></button></div></dialog>
 <dialog id="edl"><h2 id="et"></h2><p id="ep"></p><p id="ew"></p><textarea id="ex" maxlength="1000"></textarea><p class="err" id="ee" role="alert"></p><div class="row"><button type="button" class="main" id="es"></button><a class="btn" id="em" hidden></a><button type="button" id="ec"></button></div></dialog>
 <dialog id="shd"><h2 id="sht"></h2><div id="shf"><button type="button" id="sh1"></button><button type="button" id="sh2"></button></div><img id="shi" alt=""><p id="shp" role="status"></p><div class="row"><button type="button" class="main" id="shgo"></button><button type="button" id="shs"></button><button type="button" id="shx"></button></div></dialog>
-<script src="dati.js?v=12"></script>
+<script src="dati.js?v=13"></script>
 <script>
 const {W,D,S,P,E}=DATI;
 const Y=(n,k)=>[`Symphony No. ${n}`+(k?` “${k[0]}”`:''),`Sinfonia n. ${n}`+(k?` «${k[1]}»`:''),`Symphonie n° ${n}`+(k?` « ${k[2]} »`:''),`Sinfonía n.º ${n}`+(k?` «${k[3]}»`:''),`Sinfonie Nr. ${n}`+(k?` „${k[4]}“`:'')],Z=s=>Array(5).fill(s);
@@ -357,7 +377,7 @@ de:{rot:"Dreh dein Handy quer, dann siehst du die Noten größer.",sh:"Teilen",r
 er:"Fehler melden",ep:"Hast du in einer Antwort einen Fehler gefunden? Sag uns, was nicht stimmt, und wir prüfen es.",eh:"Was stimmt nicht?",es:"E-Mail vorbereiten",em:"Klick hier, um sie mit deinem Mailprogramm zu senden",ee:"OK, die E-Mail ist fertig!",e0:"Schreib zuerst ein paar Worte.",gu:"Erratene Komponisten"}};
 /* altri compositori, solo come risposte sbagliate */
 const EX=['Franz Schubert','Johannes Brahms','Franz Liszt','Giuseppe Verdi','Vincenzo Bellini','Gaetano Donizetti','Luigi Cherubini','Gaspare Spontini','Étienne Méhul','Georges Bizet','Charles Gounod','Jean-Philippe Rameau','Antonio Vivaldi','Antonio Salieri','Domenico Cimarosa','François-Adrien Boieldieu','Louis Spohr','Camille Saint-Saëns'].filter(n=>!Object.values(NM).includes(n));
-const VER=12,VD='2026-12-30';
+const VER=13,VD='2026-12-30';
 const TB={en:{jk:["In doubt? Ask Maestro Igor Stravigor", "Consultations left: ", "In my opinion… it is one of these two!", "With my help this answer is worth only 25 points.", "= answer given with Maestro Igor Stravigor's help (25 points)"],was:[n=>`It was ${n}! And do you know which piece it is?`],lens:["Here is the magnifying glass! Drag it over the score.", "Put the glass away"],out:["Do you really want to leave?", "You will lose your progress in this game.", "Keep playing", "Leave"],r:['','Well-known','Rare','Epic'],q:{c:'Composer',t:'Title',m:'Movement'},h:['Question','Base','Bonus','Points'],tot:'Total',how:"Help me with 5 pieces! A right answer is worth 50 to 100 points, plus a bonus: the faster you are, the bigger it gets!",v:'Version'},
 it:{jk:["Dubbio? Chiedi a Maestro Igor Stravigor", "Consulti rimasti: ", "Secondo me… è una di queste due!", "Con il mio aiuto questa risposta vale solo 25 punti.", "= risposta data con l'aiuto di Maestro Igor Stravigor (25 punti)"],was:[n=>`Era ${n}! E sai che pezzo è?`],lens:["Eccoti la lente d'ingrandimento! Trascinala sulla partitura.", "Togli la lente"],out:["Vuoi veramente uscire?", "Perdi il progresso di questa partita.", "Continuo a giocare", "Esci"],r:['','Conosciuto','Raro','Epico'],q:{c:'Compositore',t:'Titolo',m:'Movimento'},h:['Domanda','Base','Bonus','Punti'],tot:'Totale',how:"Aiutami con 5 brani! Ogni risposta esatta vale da 50 a 100 punti, più un bonus: prima rispondi, più è alto!",v:'Versione'},
 fr:{jk:["Un doute ? Demande à Maestro Igor Stravigor", "Consultations restantes : ", "À mon avis… c'est l'une de ces deux !", "Avec mon aide, cette réponse ne vaut que 25 points.", "= réponse donnée avec l'aide de Maestro Igor Stravigor (25 points)"],was:[n=>`C'était ${n} ! Et tu sais quel morceau c'est ?`],lens:["Voici la loupe ! Fais-la glisser sur la partition.", "Ranger la loupe"],out:["Tu veux vraiment sortir ?", "Tu perdras ta progression dans cette partie.", "Je continue", "Sortir"],r:['','Connu','Rare','Épique'],q:{c:'Compositeur',t:'Titre',m:'Mouvement'},h:['Question','Base','Bonus','Points'],tot:'Total',how:"Aide-moi avec 5 morceaux ! Une bonne réponse vaut de 50 à 100 points, plus un bonus : plus tu es rapide, plus il est grand !",v:'Version'},
@@ -373,8 +393,9 @@ let au=new Audio(),au2=new Audio();const $=id=>document.getElementById(id),t=()=
 const NQ=5,BASE=[0,50,75,100],BON=50,BF=50,LIM={g:20,b:40,p:30},MODES=['g','b','p'];
 const DI=Object.fromEntries(D.map(r=>[r[0],r])),SI=Object.fromEntries(S.map(r=>[r[0],r]));
 /* ogni sorgente: {id, a: disco, s: partitura, k: opera, m: movimento, p: crediti} */
-const SRC={g:D.map(r=>({id:r[0],a:r[0],k:r[1],m:r[2],p:r[3]})),b:S.map(r=>({id:r[0],s:r[0],k:r[1],m:r[2]})),p:P.map(([a,s])=>({id:a,a,s,k:DI[a][1],m:DI[a][2],p:DI[a][3]}))};
-let lens=false,joker=3,help=null,mode='g',run=[],n=0,state='home',step='c',opts=[],picked=null,t0=0,raf=0,tok=0,points=0,right=0,asked=0,total=0,isRec=false,noSave=false;
+/* i dischi che finiscono per p sono tagliati apposta per il loro foglio: solo Sala della musica */
+const SRC={g:D.filter(r=>!/p$/.test(r[0])).map(r=>({id:r[0],a:r[0],k:r[1],m:r[2],p:r[3]})),b:S.map(r=>({id:r[0],s:r[0],k:r[1],m:r[2]})),p:P.map(([a,s])=>({id:a,a,s,k:DI[a][1],m:DI[a][2],p:DI[a][3]}))};
+let full=false,lens=false,joker=3,help=null,mode='g',run=[],n=0,state='home',step='c',opts=[],picked=null,t0=0,raf=0,tok=0,points=0,right=0,asked=0,total=0,isRec=false,noSave=false;
 const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const r1=v=>Math.round(v*10)/10,num=(v,d=0)=>v.toLocaleString(L,{minimumFractionDigits:d,maximumFractionDigits:1});
 const cur=()=>run[n],POOL=[...new Set(Object.values(W).map(w=>w.c))],snd=()=>mode!=='b',pag=()=>mode!=='g';
@@ -452,6 +473,7 @@ function arrow(){const b=el('button',null,'dn');b.setAttribute('aria-label','↓
 function rule(){const d=el('div',null,'rule');d.append(el('p',TB[L].how));if(state==='story'){d.append(arrow());if(mode!=='g'&&matchMedia('(pointer:coarse) and (orientation:portrait)').matches)d.firstChild.append(el('br'),'📱↻ '+TS[L].rot)}return d}
 const below=()=>{const g=$('go'),off=!g.hidden&&g.getBoundingClientRect().bottom>innerHeight-4;document.querySelectorAll('.dn').forEach(b=>b.style.display=off?'':'none')};
 addEventListener('scroll',below,{passive:true});addEventListener('resize',below);$('stage').addEventListener('transitionend',below);
+const MD={en:['Normal mode','Hard mode','Super expert mode'],it:['Modalità normale','Modalità difficile','Modalità super esperto'],fr:['Mode normal','Mode difficile','Mode super expert'],es:['Modo normal','Modo difícil','Modo superexperto'],de:['Modus Normal','Modus Schwer','Modus Superprofi']};
 function table(){const T=TB[L],tb=el('table'),row=(p,c,tag='td')=>{const e=el('tr');c.forEach(x=>{const d=el(tag);d.append(x);e.append(d)});p.append(e);return e};row(tb.createTHead(),T.h,'th');
  run.forEach((q,i)=>{const bd=tb.createTBody(),e=el('tr',null,'pz'),c=el('th');c.colSpan=4;const pl=el('span',null,'pill r'+q.w.f);pl.append(`${i+1}. `,el('b',NM[q.w.c]),el('br'),q.w.t[li()]+' ',el('span',`(${T.r[q.w.f].toLowerCase()})`,'nw'));c.append(pl);e.append(c);bd.append(e);
   q.ans.forEach(a=>{const l=el('span',T.q[a.k],'mk');l.prepend(el('i',a.ok?'✓':'✗'));if(a.j){const f=el('img',null,'jf');f.src='stravigor.webp';f.alt='Maestro Igor Stravigor';l.append(f)}const z=row(bd,[l,num(a.b*a.ok),num(a.x*a.ok,1),num(a.b*a.ok+a.x*a.ok,1)]);if(!a.ok)z.className='ko';if(a.j)z.classList.add('jy')})});
@@ -460,7 +482,7 @@ function info(q){const w=q.w,b=el('small'),m=q.m&&w.m?w.m[q.m-1]:'';b.append(el(
 function render(){
  const s=t(),q=cur(),play=state==='ask'||state==='answer'||state==='flash',near=play;
  document.documentElement.lang=L;document.title=s.title;$('title').textContent=s.title;$('lang').innerHTML=flag(L);$('lang').setAttribute('aria-label',LN[li()]);
- $('acct').textContent=acc.user?acc.name():s.in;document.body.className=(mode==='g'?'':mode)+(state==='end'?' bare':'')+(state==='answer'?' ans':'')+(play||state==='picking'?' play':'');
+ $('acct').textContent=acc.user?acc.name():s.in;if(!(play&&pag())||state!=='ask')full=false;document.body.className=(mode==='g'?'':mode)+(state==='end'?' bare':'')+(state==='answer'?' ans':'')+(play||state==='picking'?' play':'')+(play&&pag()?' fog':'')+(play&&pag()&&full?' full':'');
  const say=$('say');say.textContent='';let btn='';
  if(state==='home')say.append(s.hello);
  if(state==='story'){say.append(el('b',TL[L].n[mode](SRC[mode].length),'cnt'),s.story[mode],rule());btn=s.go}
@@ -469,9 +491,9 @@ function render(){
   else{const la=q.ans.at(-1);say.append(la&&!la.ok?TB[L].was[0](NM[q.w.c]):s.ask[step])}}
  if(state==='flash'){const la=q.ans.at(-1);say.append(la.ok?'✓ '+(mode==='b'?s.yesb:s.yes):'✗ '+TB[L].was[0](NM[q.w.c]).split('!')[0]+'!')}
  if(state==='answer'){const all=q.ans.every(a=>a.ok);say.append(q.w.e&&q.ans[0].ok?TS[L].egg:all?(q.ans.length>1?s.full:mode==='b'?s.yesb:s.yes):s.no,info(q));btn=n<NQ-1?s.next[mode]:s.see}
- if(state==='end'){const f=points/run.reduce((a,q)=>a+BASE[q.w.f]+BON+(q.kind==='c'?0:BF+BON),0);say.append(el('b',s.res(num(points))),el('br'),s.rank[f<.2?0:f<.4?1:f<.6?2:f<.8?3:4],el('small',TL[L].v[LV.indexOf(plv)]+' · '+s.det(right,asked,Math.round(total))));if(isRec)say.append(el('small','★ '+s.rec));if(noSave)say.append(el('small',s.nos));btn=s.restart}
+ if(state==='end'){const f=points/run.reduce((a,q)=>a+BASE[q.w.f]+BON+(q.kind==='c'?0:BF+BON),0);say.append(el('b',s.res(num(points)),'pti'),el('span',MD[L][LV.indexOf(plv)],'mdl'),el('br'),s.rank[f<.2?0:f<.4?1:f<.6?2:f<.8?3:4],el('small',s.det(right,asked,Math.round(total))));if(isRec)say.append(el('small','★ '+s.rec));if(noSave)say.append(el('small',s.nos));btn=s.restart}
  $('go').textContent=btn;$('go').hidden=!btn;$('again').textContent='↻ '+s.again;
- $('lvs').hidden=state!=='story'&&state!=='end';$('lvs').textContent='';$('lvs').setAttribute('aria-label',TL[L].l);LV.forEach((v,i)=>{const b=el('button',TL[L].v[i]);b.append(el('small',TL[L].d[i]));b.setAttribute('role','radio');b.setAttribute('aria-checked',v===lv);b.onclick=()=>{lv=v;ls.set('igor_gram_lv',v);render()};$('lvs').append(b)});
+ $('lvs').hidden=state!=='story';$('lvs').textContent='';$('lvs').setAttribute('aria-label',TL[L].l);LV.forEach((v,i)=>{const b=el('button',TL[L].v[i]);b.append(el('small',TL[L].d[i]));b.setAttribute('role','radio');b.setAttribute('aria-checked',v===lv);b.onclick=()=>{lv=v;ls.set('igor_gram_lv',v);render()};$('lvs').append(b)});
  $('modes').hidden=state!=='home';for(const m of MODES){const b=$('m'+m);b.textContent=s[m];b.append(el('small',s[m+'s']));const r=best(m);if(r)b.append(el('small','★ '+num(r)+' · '+TL[L].v[LV.indexOf(lv)]))}
  const o2=$('others');o2.textContent='';if(state==='end')MODES.filter(m=>m!==mode).forEach(m=>{const b=el('button',s.to[m]);b.onclick=()=>story(m);o2.append(b)});if(state==='end'){const b=el('button',null,'hb');b.innerHTML=HI;b.append('Home');b.onclick=home;o2.append(b)}
  if(state==='end'&&points>0){const b=el('button',null,'sh');b.innerHTML=SI2;b.append(TS[L].sh);b.onclick=()=>share('run');o2.prepend(b)}
@@ -484,7 +506,7 @@ function render(){
  if(play)opts.forEach(x=>{const b=el('button',x.l[li()]);if(state==='answer'||state==='flash'){b.disabled=true;if(x.ok){b.className='ok';b.textContent='✓ '+b.textContent}else if(x===picked){b.className='ko';b.textContent='✗ '+b.textContent}}else{if(x.glow)b.classList.add('glow');else if(help&&help.done)b.classList.add('dim');b.onclick=()=>{if(performance.now()>jkt-1600&&(!help||help.done||!help.talked))answer(x)}}o.append(b);x.el=b});
  const r=$('recap');r.textContent='';
  if(state==='end')r.append(table());if(state==='end'&&run.some(q=>q.ans.some(a=>a.j))){const p=el('p',null,'jx'),f=el('img',null,'jl');f.src='stravigor.webp';f.alt='';p.append(f,TB[L].jk[4]);r.append(p)}if(state==='end'){const f=arrow();f.classList.add('fix');r.append(f)}
- if($('dlg').open)dlg();if($('sdl').open)stats();below();setTimeout(below,60);riascolta();
+ if($('dlg').open)dlg();if($('sdl').open)stats();below();setTimeout(below,60);riascolta();fsl();if(state!=='ask')$('zb').classList.remove('acceso');
 }
 const secs=()=>t0?(performance.now()-t0)/1000:0;
 const bonus=()=>r1(BON*Math.max(0,1-secs()/LIM[mode]));
@@ -516,7 +538,7 @@ function pick(){
 }
 /* domanda nuova: per 2 secondi niente bottone di Stravigor e per un attimo niente risposte, cosi' un tocco in ritardo non fa danni */
 let jkt=0,jkT=0;
-function ask(){state='ask';jkt=performance.now()+2000;clearTimeout(jkT);jkT=setTimeout(()=>{if(state==='ask'&&!help)$('jk').classList.remove('wait')},2020);render()}
+function ask(){state='ask';$('zb').classList.remove('acceso');jkt=performance.now()+2000;clearTimeout(jkT);jkT=setTimeout(()=>{if(state==='ask'&&!help)$('jk').classList.remove('wait');if(state==='ask'&&!lens)$('zb').classList.add('acceso')},2020);render()}
 function answer(x){
  if(state!=='ask')return;const solo=help&&!help.talked;if(solo){show(bonus());joker++;via(help,!!x.ok);help=null}const s=secs(),J2=!!help,x2=x.ok&&!J2?bv:0,q=cur(),b=J2?25:step==='c'?BASE[q.w.f]:BF;help=null;total+=s;asked++;q.ans.push({ok:!!x.ok,s,k:step,b,x:x2,j:J2});
  if(x.ok){right++;points=r1(points+b+x2);q.pt=r1(q.pt+b+x2)}
@@ -587,8 +609,8 @@ function maestro(){
  /* la punta del muso sta a circa 88% x 92% del disegno */
  const go=(o,up)=>{const r=o.el.getBoundingClientRect(),w=G.offsetWidth,h=G.offsetHeight;G.style.transform=`translate(${r.left+r.width*.2-w*.88}px,${r.top+r.height*.42-h*.92-(up?26:0)}px) rotate(${up?-9:4}deg)`};
  const hit=o=>{go(o,false);o.glow=true;setTimeout(()=>{if(o.el)o.el.classList.add('glow','bump')},slow?130:0)};
- G.hidden=false;G.style.transition='none';G.style.transform=`translate(-240px,${innerHeight*.25}px)`;G.getBoundingClientRect();G.style.transition='';
- const Q=$('joke'),txt=joke(),px=Math.max(8,innerWidth/2-150),py=Math.min(innerHeight*.52,innerHeight-190);
+ G.hidden=false;G.style.transition='none';G.style.transform=`translate(${document.body.classList.contains('fog')&&innerWidth>=900?innerWidth+40:-240}px,${innerHeight*.25}px)`;G.getBoundingClientRect();G.style.transition='';
+ const Q=$('joke'),txt=joke(),OB=$('opts').getBoundingClientRect(),px=Math.max(8,OB.left+OB.width/2-150),py=Math.min(innerHeight*.52,innerHeight-190);
  const point=()=>{if(me.talked)return;if(k!==tok||help!==me)return;me.talked=true;show(0);Q.hidden=true;Q.onclick=null;render();
   at(100,()=>go(two[0],true));at(800,()=>hit(two[0]));at(1150,()=>go(two[0],true));at(1400,()=>go(two[1],true));at(2100,()=>hit(two[1]));at(2450,()=>go(two[1],true));
   at(2750,()=>{me.done=true;render();G.style.transform=`translate(${innerWidth+240}px,${innerHeight*.1}px) rotate(-14deg)`});at(3550,()=>{G.hidden=true})};
@@ -598,11 +620,11 @@ function maestro(){
 $('jk').onclick=maestro;
 /* hai risposto prima che lui indicasse: il consulto torna indietro, i punti restano interi e lui saluta */
 const VIA={it:["Alla fine ce l'hai fatta senza il mio aiuto!","Volevi provare senza di me. Va bene, il consulto ti resta."],en:["You made it without my help after all!","You wanted to try without me. Fine, you keep the consultation."],fr:["Finalement, tu as réussi sans mon aide !","Tu voulais essayer sans moi. D'accord, tu gardes la consultation."],es:["¡Al final lo has conseguido sin mi ayuda!","Querías intentarlo sin mí. Está bien, conservas la consulta."],de:["Am Ende hast du es ohne meine Hilfe geschafft!","Du wolltest es ohne mich versuchen. Gut, die Frage an mich bleibt dir."]};
-function via(me,ok){me.via=true;const G=$('sg'),Q=$('joke'),k=tok,px=innerWidth/2-20,ot=$('opts').getBoundingClientRect().top,py=Math.max(110,Math.min(innerHeight-G.offsetHeight-10,ot-G.offsetHeight+14));Q.onclick=null;G.hidden=false;G.style.transform=`translate(${px}px,${py}px)`;Q.textContent=VIA[L][ok?0:1];Q.hidden=false;Q.style.left=Math.max(10,Math.min(px-90,innerWidth-Q.offsetWidth-10))+'px';Q.style.top=Math.max(8,py-Q.offsetHeight-12)+'px';
+function via(me,ok){me.via=true;const G=$('sg'),Q=$('joke'),k=tok,OB=$('opts').getBoundingClientRect(),px=OB.left+OB.width/2-20,duo=document.body.classList.contains('fog')&&innerWidth>=900&&innerHeight>540,py=duo?Math.min(innerHeight-G.offsetHeight-6,OB.bottom+150):Math.max(110,Math.min(innerHeight-G.offsetHeight-10,OB.top-G.offsetHeight+14));Q.onclick=null;G.hidden=false;G.style.transform=`translate(${px}px,${py}px)`;Q.textContent=VIA[L][ok?0:1];Q.hidden=false;Q.style.left=Math.max(10,Math.min(px-90,innerWidth-Q.offsetWidth-10))+'px';Q.style.top=Math.max(8,py-Q.offsetHeight-12)+'px';
  setTimeout(()=>{if(k!==tok||help)return;Q.hidden=true;G.style.transform=`translate(${innerWidth+240}px,${innerHeight*.3}px) rotate(-14deg)`;setTimeout(()=>{if(k===tok&&!help)G.hidden=true},900)},2900)}
 /* ---- lente d'ingrandimento: segue il mouse, oppure si trascina col dito; vicino ai bordi fa scorrere la partitura ---- */
 const LE={x:0,y:0,g:null,t:0};
-function glass(on){if(on===lens)return;lens=on;LE.stay=false;document.body.classList.toggle('lens',on);$('lens').hidden=!on;LE.g=null;if(on){const v=$('sv').getBoundingClientRect();$('lens').style.setProperty('--d',Math.round(Math.min(270,innerWidth*.52,innerHeight*.5))+'px');$('lens').firstElementChild.style.backgroundImage=`url("${$('sv').firstElementChild.src}")`;LE.x=v.width*.3;LE.y=v.height*.45;LE.t=performance.now();requestAnimationFrame(glide)}}
+function glass(on){if(on===lens)return;if(on)$('zb').classList.remove('acceso');lens=on;LE.stay=false;document.body.classList.toggle('lens',on);$('lens').hidden=!on;LE.g=null;if(on){const v=$('sv').getBoundingClientRect();$('lens').style.setProperty('--d',Math.round(Math.min(270,innerWidth*.52,innerHeight*.5))+'px');$('lens').firstElementChild.style.backgroundImage=`url("${$('sv').firstElementChild.src}")`;LE.x=v.width*.3;LE.y=v.height*.45;LE.t=performance.now();requestAnimationFrame(glide)}}
 function glide(now){
  if(!lens)return;const sv=$('sv'),im=sv.firstElementChild,v=sv.getBoundingClientRect(),dt=Math.min(50,now-LE.t);LE.t=now;
  LE.x=Math.max(0,Math.min(v.width,LE.x));LE.y=Math.max(0,Math.min(v.height,LE.y));
@@ -615,6 +637,10 @@ const at=e=>{const v=$('sv').getBoundingClientRect();return[e.clientX-v.left,e.c
    Un clic veloce sul bottoncino la lascia li' pronta da prendere; al rilascio successivo sparisce. */
 const grab=(e,far)=>{const[x,y]=at(e);LE.g=far?[20,70]:[0,0];LE.x=x-LE.g[0];LE.y=y-LE.g[1];LE.go=true};
 let hold=0;const noHold=()=>{clearTimeout(hold);hold=0};
+const FSN={en:['Full screen','Close full screen'],it:['Tutto schermo','Chiudi tutto schermo'],fr:['Plein écran','Quitter le plein écran'],es:['Pantalla completa','Cerrar pantalla completa'],de:['Vollbild','Vollbild schließen']};
+function schermo(on){if(on&&state!=='ask')return;glass(false);full=on;document.body.classList.toggle('full',on);fsl()}
+function fsl(){$('fsp').setAttribute('d',full?'M5 5l14 14M19 5L5 19':'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5');$('fs').setAttribute('aria-label',FSN[L][+full]);$('fs').title=FSN[L][+full];$('fs').hidden=state!=='ask'}
+$('fs').onclick=()=>schermo(!full);
 $('zb').onpointerdown=e=>{e.preventDefault();const was=lens;if(was)glass(false);glass(true);$('zb').setPointerCapture(e.pointerId);grab(e,e.pointerType!=='mouse');LE.z=[performance.now(),e.clientX,e.clientY,was]};
 $('zb').onpointermove=e=>{if(!lens||!LE.g||!LE.z)return;const[x,y]=at(e);LE.x=x-LE.g[0];LE.y=y-LE.g[1]};
 $('zb').onpointerup=e=>{const z=LE.z;LE.z=LE.g=null;if(z&&!z[3]&&performance.now()-z[0]<300&&Math.hypot(e.clientX-z[1],e.clientY-z[2])<8){LE.stay=true;LE.go=false;const v=$('sv').getBoundingClientRect();LE.x=v.width*.5;LE.y=v.height*.5}else glass(false)};
@@ -631,7 +657,7 @@ for(const n of['sheet','lens']){const o=$(n);
  o.addEventListener('touchmove',e=>{if(lens&&e.cancelable)e.preventDefault()},{passive:false})}
 document.addEventListener('pointerdown',e=>{if(lens&&LE.stay&&!e.target.closest('#sheet,#lens,#zb'))glass(false)});
 $('sheet').addEventListener('wheel',e=>{if(lens){$('sv').scrollTop+=e.deltaY;e.preventDefault()}},{passive:false});
-addEventListener('keydown',e=>{if(e.key==='Escape'){$('langs').hidden=true;glass(false)}
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('langs').hidden=true;if(lens)glass(false);else if(full)schermo(false)}
  const a={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(lens&&a){e.preventDefault();LE.x+=a[0]*22;const v=$('sv').clientHeight,y=LE.y+a[1]*22;if(y<v*.2||y>v*.8)$('sv').scrollTop+=a[1]*22;else LE.y=y}});
 /* ---- statistiche ---- */
 let tab='g',slv='n';
