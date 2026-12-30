@@ -451,16 +451,8 @@ canvas.igl{position:fixed;bottom:-90px;width:84px;height:84px;z-index:40;pointer
 .gymtip.off{opacity:0}
 
 /* the goal of the day */
-.goalfx{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(circle at 50% 42%,rgba(255,207,74,.35),rgba(4,7,12,.88) 62%);text-align:center;padding:20px;animation:fadein .4s}
-.goalfx .gstar{color:#ffcf4a;filter:drop-shadow(0 0 30px #ffcf4a);animation:gstar 1s cubic-bezier(.2,1.4,.4,1) both}
-.goalfx .gstar .i{width:180px;height:180px}
 @keyframes gstar{0%{transform:translate(38vw,-40vh) scale(.15)}100%{transform:none}}
-.goalfx .gcast{position:absolute;left:50%;top:34%;width:0;height:0}
-.goalfx .gcast canvas{position:absolute;width:88px;height:88px;margin:-44px 0 0 -44px;transform:rotate(var(--a)) translate(150px) rotate(calc(-1 * var(--a))) scale(0);animation:gcast .5s ease forwards}
 @keyframes gcast{to{transform:rotate(var(--a)) translate(150px) rotate(calc(-1 * var(--a))) scale(1)}}
-.goalfx h2{margin:8px 0 0;font:400 italic 38px/1.05 var(--serif);color:#ffe9a8}
-.goalfx p{margin:0;font-size:19px;font-weight:600}.goalfx small{color:#cfc6ff;font-size:14px}
-.goalfx.out{animation:none;transition:opacity .6s;opacity:0}.goalfx.out .gstar{transition:transform .6s;transform:translate(38vw,-40vh) scale(.15)}
 
 /* Carla is a whale and Sofia a dolphin: next to Igor they are drawn bigger (their eyes about as big as his) */
 .hostrow canvas.ch-carla{width:190px;height:200px}.hostrow canvas.ch-sofia{width:160px;height:170px}
@@ -506,6 +498,17 @@ canvas.igl{position:fixed;bottom:-90px;width:84px;height:84px;z-index:40;pointer
 .wback{display:flex;align-items:center;gap:6px;margin:4px 0 0;border:0;background:rgba(255,255,255,.1);color:#e6eef0;border-radius:999px;padding:7px 14px;font:600 14px Fredoka,sans-serif;cursor:pointer}
 .wback .i{font-size:18px}
 .alertdot{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e0463c;color:#fff;vertical-align:middle}.alertdot .i{font-size:22px}
+
+.goalfx{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 40%,#3a2f10 0,#0b1018 55%,#04070c 100%);text-align:center;padding:24px;animation:fadein .4s;overflow:auto}
+.goalfx .gcast{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;max-width:520px}
+.goalfx .gcast canvas{width:68px;height:68px;transform:scale(0);animation:gcast .5s ease forwards}
+@keyframes gcast{to{transform:scale(1)}}
+.goalfx .gstar{color:#ffcf4a;filter:drop-shadow(0 0 30px #ffcf4a);animation:gstar 1s cubic-bezier(.2,1.4,.4,1) both}
+.goalfx .gstar .i{width:130px;height:130px}
+.goalfx h2{margin:6px 0 0;font:400 italic 38px/1.1 var(--serif);color:#ffe9a8;max-width:560px}
+.goalfx p{margin:0;font-size:19px;font-weight:600;color:#fff}.goalfx small{color:#cfc6ff;font-size:15px}
+.goalfx .btn{margin-top:18px;min-width:240px}
+.goalfx.out{animation:none;transition:opacity .6s;opacity:0}.goalfx.out .gstar{transition:transform .6s;transform:translate(38vw,-40vh) scale(.15)}
 </style></head>
 <body>
 <canvas id="sky"></canvas>
@@ -1980,7 +1983,7 @@ function showIntro(it){const s=SK[it.sk],st=$('stage');pickTimbre(it.sk==='slide
    go.disabled=false;go.className='btn';go.textContent=tt('Continua senza canto','Continue without singing');go.onclick=()=>{LES.i++;LES.done++;skipSing(LES.items[LES.i]||{},false)}}}
  $('lfoot').appendChild(go);
  /* the examples play once by themselves, one after the other */
- if(auto.length){let i=0;const nx=()=>{if(!LES||LES.cur!==it||i>=auto.length)return;const b=auto[i++];if(X.isBusy()){setTimeout(()=>{i--;nx()},250);return}b.click();setTimeout(nx,250)};setTimeout(nx,500)}}
+ if(auto.length){let i=0,wait=0;const nx=()=>{if(!LES||LES.cur!==it||i>=auto.length)return;if(X.isBusy()){wait=1;setTimeout(nx,100);return}if(wait){wait=0;setTimeout(nx,1000);return}auto[i++].click();setTimeout(nx,100)};setTimeout(nx,500)}}
 /* the example of "catch the note": the teacher stands on a rung and sings; Igor climbs, misses, comes back, and lands on the same rung */
 function slideDemo(X){const w=el('div','sdemo',`<div class="sl"></div>`),lad=w.firstChild;for(let i=0;i<=8;i++){const r=el('div','rung');r.style.top=(100*i/8)+'%';lad.appendChild(r)}
  const h=el('canvas','sh'),me=el('canvas','sme'),ok=el('span','sok',I('check'));w.append(h,me,ok);igorCanvas(h,CAST.strav.look);igorCanvas(me,ME);X.body.appendChild(w);
@@ -2310,9 +2313,10 @@ function finishLesson(){stopSing();const L=LES.L,acc=LES.first?LES.firstOk/LES.f
  setTimeout(()=>{eatTofu(big,Math.min(ants,8))},700);if(goalNow)setTimeout(goalParty,1700);
  const go=el('button','btn',tt('Continua','Continue'));go.onclick=()=>{if(window.TUNE_LAB){labScreen();return}if(firstToday)showStreak();else{show('scr-home');renderHome()}};ft.appendChild(go);LES.sheetGo=go;LES=null}
 /* the goal of the day reached: the star of the top bar grows big, everybody comes to light it up, then it goes back to its corner */
-function goalParty(){if($('goalfx'))return;const o=el('div','goalfx',`<div class="gstar">${I('star')}</div><div class="gcast"></div><h2>${tt('Obiettivo del giorno raggiunto!','Daily goal reached!')}</h2><p>${S.goal} XP · ${tt('la serie continua: a domani!','your streak goes on: see you tomorrow!')}</p><small>${tt('Puoi continuare a giocare: l’album ti aspetta','You can keep playing: the album is waiting')}</small>`);o.id='goalfx';
- const gc=o.querySelector('.gcast');['carla','dingo','sofia','strav','nadia'].forEach((k,i)=>{const c=el('canvas','');c.style.animationDelay=(.25+i*.12)+'s';c.style.setProperty('--a',(i*45-180)+'deg');gc.appendChild(c);igorCanvas(c,CAST[k].look)});
- document.body.appendChild(o);SFX.fanfare();confetti(90);const end=()=>{o.classList.add('out');setTimeout(()=>o.remove(),700)};o.onclick=end;setTimeout(end,4200)}
+function goalParty(){if($('goalfx'))return;const o=el('div','goalfx',`<div class="gcast"></div><div class="gstar">${I('star')}</div><h2>${tt('Obiettivo del giorno raggiunto!','Daily goal reached!')}</h2><p>${S.goal} XP · ${tt('la serie continua: a domani!','your streak goes on: see you tomorrow!')}</p><small>${tt('Puoi continuare a giocare: l’album ti aspetta','You can keep playing: the album is waiting')}</small>`);o.id='goalfx';
+ const gc=o.querySelector('.gcast');['dingo','carla','sofia','strav','nadia'].forEach((k,i)=>{const c=el('canvas','');c.style.animationDelay=(.25+i*.12)+'s';gc.appendChild(c);igorCanvas(c,CAST[k].look)});
+ const b=el('button','btn',tt('Continua','Continue'));o.appendChild(b);
+ document.body.appendChild(o);SFX.fanfare();confetti(90);let done=0;const end=()=>{if(done)return;done=1;o.classList.add('out');setTimeout(()=>o.remove(),700)};b.onclick=end}
 function eatTofu(target,n){const fx=FX;const r=target.getBoundingClientRect();for(let i=0;i<n;i++){fx.items.push({kind:'tofu',x:Math.random()*innerWidth,y:innerHeight+20,tx:r.left+r.width*.82,ty:r.top+r.height*.78,t:-i*.12,d:.8})}
  setTimeout(()=>{SFX.gnam();anim(target,'hop')},900)}
 function showStreak(){const st=$('stage'),ft=$('lfoot');show('scr-lesson');st.innerHTML='';ft.innerHTML='';$('lbar').style.width='100%';
@@ -2455,7 +2459,7 @@ function boot(){document.documentElement.lang=S.lang;
  requestAnimationFrame(loop);
  if(window.TUNE_LAB){S.onb=true;labScreen();return}
  if(!S.onb)onboarding(0);else{show('scr-home');renderHome()}}
-window.__igt={solo:(sk,lv,kid,n=1)=>{audio();const ctx={has:new Set(Object.keys(SK)),L:100,key:KEYS[kid||'C'],clefB:true};LES={L:S.done,practice:true,tier:0,items:Array.from({length:n},()=>({type:'ex',sk,lv,ctx})),i:0,done:0,first:0,firstOk:0,combo:0,maxCombo:0,xp:0,t0:Date.now(),cur:null,theme:'lago',variant:0,host:'gond'};show('scr-lesson');next()},les:()=>LES,tapPlan:(err=0)=>{if(!TAPG)return null;const g=TAPG,spb=60/g.ex.bpm,base=(g.t0-AC.currentTime)*1000;ronsets(g.ex.bars).forEach((o,i)=>setTimeout(()=>LES&&LES.tapHit&&LES.tapHit(),base+(o.t*spb+(i%2?err:-err))*1000));return ronsets(g.ex.bars).length},dev:{SK,KEYS,ALLKEYS,buildLesson,lessonInfo,COURSE,GIRO,unitOf,keyFor,drawStaff,drawScore,spellK,nameK,COLL,collSVG,rhythmSVG,dailyEx,practiceItems,tierize,S,startLesson,renderAlbum,show,unlockIn,islandLook,chordName},target:()=>SG&&!SG.done?SG.ex.seq[SG.i]:null,ex:()=>LES&&LES.cur&&LES.cur.ex,tg:()=>TG&&!TG.done?{t:AC.currentTime-TG.t0,win:TG.win.map(w=>[w.s,w.e,w.m])}:null};
+window.__igt={solo:(sk,lv,kid,n=1)=>{audio();const ctx={has:new Set(Object.keys(SK)),L:100,key:KEYS[kid||'C'],clefB:true};LES={L:S.done,practice:true,tier:0,items:Array.from({length:n},()=>({type:'ex',sk,lv,ctx})),i:0,done:0,first:0,firstOk:0,combo:0,maxCombo:0,xp:0,t0:Date.now(),cur:null,theme:'lago',variant:0,host:'gond'};show('scr-lesson');next()},les:()=>LES,tapPlan:(err=0)=>{if(!TAPG)return null;const g=TAPG,spb=60/g.ex.bpm,base=(g.t0-AC.currentTime)*1000;ronsets(g.ex.bars).forEach((o,i)=>setTimeout(()=>LES&&LES.tapHit&&LES.tapHit(),base+(o.t*spb+(i%2?err:-err))*1000));return ronsets(g.ex.bars).length},dev:{goalParty,SK,KEYS,ALLKEYS,buildLesson,lessonInfo,COURSE,GIRO,unitOf,keyFor,drawStaff,drawScore,spellK,nameK,COLL,collSVG,rhythmSVG,dailyEx,practiceItems,tierize,S,startLesson,renderAlbum,show,unlockIn,islandLook,chordName},target:()=>SG&&!SG.done?SG.ex.seq[SG.i]:null,ex:()=>LES&&LES.cur&&LES.cur.ex,tg:()=>TG&&!TG.done?{t:AC.currentTime-TG.t0,win:TG.win.map(w=>[w.s,w.e,w.m])}:null};
 boot();
 
 })();</script>
