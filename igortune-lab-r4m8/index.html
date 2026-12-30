@@ -509,6 +509,10 @@ canvas.igl{position:fixed;bottom:-90px;width:84px;height:84px;z-index:40;pointer
 .goalfx p{margin:0;font-size:19px;font-weight:600;color:#fff}.goalfx small{color:#cfc6ff;font-size:15px}
 .goalfx .btn{margin-top:18px;min-width:240px}
 .goalfx.out{animation:none;transition:opacity .6s;opacity:0}.goalfx.out .gstar{transition:transform .6s;transform:translate(38vw,-40vh) scale(.15)}
+.exrow{display:grid;grid-template-columns:repeat(var(--h,3),1fr)}
+.exrow .btn{min-width:0;padding:0 10px;gap:5px;font-size:18px;white-space:nowrap}
+.exrow .btn .i{flex:none;width:18px;height:18px}
+.exrow .btn span{overflow:hidden;text-overflow:clip}
 </style></head>
 <body>
 <canvas id="sky"></canvas>
@@ -1972,7 +1976,7 @@ function showIntro(it){const s=SK[it.sk],st=$('stage');pickTimbre(it.sk==='slide
  const X=exampleBox();const auto=[];
  if(it.sk==='slide'){const d=slideDemo(X);auto.push(d)}
  else if(s.demoStaff){const cv=el('canvas','staff demo');X.body.appendChild(cv);const ns=s.demoStaff.map(m=>({m,lab:nm(m)}));const draw=h=>drawStaff(cv,{clef:'t',notes:ns.map((n,i)=>Object.assign({},n,i===h?{hl:1}:{}))});requestAnimationFrame(()=>draw(-1));
-  const row=el('div','exrow');X.body.appendChild(row);s.demoStaff.forEach((m,i)=>{const b=X.add(nm(m),()=>{draw(i);piano(m,0,1);setTimeout(()=>{if(cv.isConnected)draw(-1)},1100);return 1.1});row.appendChild(b);auto.push(b)})}
+  const row=el('div','exrow');X.body.appendChild(row);row.style.setProperty('--n',s.demoStaff.length);row.style.setProperty('--h',s.demoStaff.length<=4?s.demoStaff.length:Math.ceil(s.demoStaff.length/2));s.demoStaff.forEach((m,i)=>{const b=X.add(nm(m),()=>{draw(i);piano(m,0,1);setTimeout(()=>{if(cv.isConnected)draw(-1)},1100);return 1.1});row.appendChild(b);auto.push(b)})}
  else if(s.cat==='sing'&&!s.demo){const b=singDemo(X,s.demoSing||{a:[60],b:[60]},tk);auto.push(b)}
  else if(s.demo)s.demo.forEach(([lab,fn,pic])=>{const b=X.add(lab,fn,pic?'pic':'');if(pic)b.insertAdjacentHTML('afterbegin',pic);auto.push(b)});
  box.appendChild(X.el);st.appendChild(box);
