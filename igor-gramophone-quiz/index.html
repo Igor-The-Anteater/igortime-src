@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Igor's record library</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b2018;--cream:#f7ecd4;--wall:#2c5f5e;--wall2:#275655;--floor:#8a5a38;--floor2:#7b4e2f;--green:#a6d61e;--red:#b8412e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--cream);font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;text-align:center}
+body.b{--wall:#7a4038;--wall2:#6f3932;--floor:#5b3b2b;--floor2:#4f3225}
+body.p{--wall:#34467a;--wall2:#2e3e6e;--floor:#80563c;--floor2:#724b33}
+main{min-height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.in{width:100%;max-width:540px;margin:0 auto;padding:0 14px}
+header{display:flex;align-items:center;gap:8px;padding-top:10px!important;position:relative;z-index:3}
+h1{min-width:0;font-size:18px;line-height:1.05;margin:0;flex:1;text-align:left;text-wrap:balance}
+#site{color:var(--cream);font-size:14px;padding:6px 2px}
+button,.btn{font:inherit;cursor:pointer;color:var(--ink);background:var(--cream);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:10px 14px;text-align:center}
+.btn{display:block;text-decoration:none;font-weight:600;background:var(--green)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{cursor:default;color:var(--ink)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sm{padding:6px 10px;font-size:14px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lang{padding:5px 7px;line-height:0}
+.fl{width:28px;height:19px;border-radius:4px;display:block}
+#langs{position:absolute;right:14px;top:calc(100% + 6px);background:var(--cream);border:3px solid var(--ink);border-radius:16px;padding:6px;display:grid;gap:4px;z-index:9}
+#langs button{display:flex;gap:10px;align-items:center;border:0;box-shadow:none;background:none;padding:8px 12px;border-radius:10px}
+#langs button[aria-checked=true]{background:var(--green)}
+.bubble{background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:20px;padding:11px 16px;margin:10px 0;font-size:17px;line-height:1.35;text-wrap:balance}
+.bubble small{display:block;font-size:14px;margin-top:4px}
+#hud{display:flex;gap:10px;align-items:center;font-size:15px;margin-top:8px;font-variant-numeric:tabular-nums}
+#bar{flex:1;height:12px;border:2px solid var(--ink);border-radius:8px;background:#0004;overflow:hidden}
+#bar i{display:block;height:100%;width:100%;background:var(--green);transform-origin:left}
+#stage{position:relative;width:100%;height:min(113vw,50dvh,470px);min-height:250px;overflow:hidden;transition:height .7s ease}
+#stage::before{content:"";position:absolute;inset:0 0 auto;height:26px;background:linear-gradient(var(--wall),transparent);z-index:1}
+#stage.near{height:min(70vw,33dvh,300px);min-height:170px}
+.p #stage.near{height:min(50vw,22dvh,220px);min-height:130px}
+@media (max-height:820px){.ans #stage.near{height:16dvh;min-height:104px}.ans #sheet{max-height:24dvh}.p.ans #sheet{max-height:15dvh}}
+#stage svg{width:100%;height:100%;overflow:visible;display:block}
+#low{flex:1;background:var(--floor);padding:12px 0 calc(24px + env(safe-area-inset-bottom))}
+.bare #low{background:none;padding-top:0}
+#igor{transition:transform .7s ease;transform:translate(6px,238px);pointer-events:none}
+#igor.shelf{transform:translate(34px,104px) rotate(-10deg)}
+#igor.place{transform:translate(84px,176px) rotate(6deg)}
+#disc,#leaf{transition:transform .9s cubic-bezier(.5,0,.3,1),opacity .25s;opacity:0}
+body.b .gr,body:not(.b) .li,body:not(.p) .pp{display:none}
+#label{transform-box:fill-box;transform-origin:center}
+.playing #label{animation:spin 1.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#arm{transform-origin:322px 268px;transform:rotate(9deg);transition:transform .55s ease}
+#stage.up #arm{transform:rotate(27deg)}
+.playing #arm{transform:rotate(0)}
+#shell{transform-origin:322px 268px}
+.playing #shell{animation:hum 1.2s ease-in-out infinite alternate}
+@keyframes hum{to{transform:rotate(-1.6deg) scale(1.012)}}
+.note{opacity:0;font-size:26px;fill:var(--cream)}
+.playing .note{animation:fly 2.6s ease-out infinite}
+@keyframes fly{0%{opacity:0;transform:translate(0,8px)}20%{opacity:1}100%{opacity:0;transform:translate(-86px,-40px)}}
+#boat{animation:bob 5s ease-in-out infinite alternate}@keyframes bob{to{transform:translate(9px,1px) rotate(1deg)}}
+#sheet{display:block;width:100%;padding:8px;background:#fff;margin:0 0 4px;overflow:hidden;max-height:44dvh;position:relative;border-radius:12px}
+.p #sheet{max-height:27dvh}
+#sheet img{display:block;width:100%}
+#sheet span{position:absolute;right:8px;bottom:8px;background:var(--green);border:2px solid var(--ink);border-radius:10px;padding:2px 10px;font-size:14px}
+#zoom{position:fixed;inset:0;z-index:15;background:#fff;overflow:auto}
+#zoom img{display:block;width:max(100%,1100px);height:auto}
+#zoom button{position:fixed;right:12px;top:12px;z-index:16}
+#opts{display:grid;gap:9px;margin-top:8px}
+#opts button{font-size:17px;line-height:1.2}
+#opts .ok{background:var(--green)}#opts .ko{background:var(--red);color:#fff}
+.row{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.main{background:var(--green);font-weight:600;font-size:19px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modes button{padding:12px 8px;font-weight:600;font-size:18px}
+.modes button:last-child{grid-column:1/-1}
+.modes small{display:block;font-weight:400;font-size:14px;margin-top:2px}
+#recap{list-style:none;padding:0;margin:8px 0 0}
+#recap li{background:#0003;border-radius:12px;padding:8px 12px;margin-top:6px;font-size:15px;line-height:1.3}
+dialog{border:3px solid var(--ink);border-radius:20px;background:var(--cream);color:var(--ink);width:min(94vw,440px);padding:18px;text-align:center}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 8px;font-size:20px}
+dialog label{display:block;margin-top:10px;font-size:14px}
+dialog input{font:inherit;width:100%;padding:10px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);text-align:center}
+dialog p{margin:10px 0;font-size:15px;line-height:1.35;text-wrap:balance}
+dialog summary{cursor:pointer;text-decoration:underline;padding:10px;font-size:15px}
+.err{color:var(--red);font-weight:600}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tabs button{font-size:14px;padding:8px 4px;line-height:1.15}.tabs [aria-selected=true]{background:var(--green)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}
+.tiles b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.tiles span{font-size:13px;line-height:1.2;display:block}
+#chart svg{width:100%;height:auto;display:block}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.playing .note{opacity:1}}
+</style></head><body>
+<main>
+<header class="in"><h1 id="title"></h1><a id="site" href="https://igortime.com/" target="_blank" rel="noopener">igortime.com</a><button class="sm" id="acct"></button><button id="lang" aria-haspopup="true"></button><div id="langs" role="menu" hidden></div></header>
+<div class="in"><div id="hud" hidden><span id="num"></span><div id="bar"><i></i></div><span id="sec"></span><b id="pts"></b></div>
+<div class="bubble" id="say" aria-live="polite"></div></div>
+<div id="stage">
+<svg id="room" viewBox="0 -24 400 454" aria-hidden="true">
+  <!-- parete, battiscopa, pavimento: continuano oltre i bordi per gli schermi larghi -->
+  <g id="stripes"></g>
+  <rect x="-1600" y="352" width="3600" height="14" fill="#f7ecd4" stroke="#2b2018" stroke-width="3"/>
+  <rect x="-1600" y="366" width="3600" height="600" style="fill:var(--floor)"/>
+  <path d="M-1600 386H2000M-1600 412H2000" style="stroke:var(--floor2)" stroke-width="3"/>
+  <ellipse cx="214" cy="404" rx="250" ry="21" fill="#e58f6f" stroke="#2b2018" stroke-width="3"/><ellipse cx="214" cy="404" rx="222" ry="15" fill="none" stroke="#f7ecd4" stroke-width="3" stroke-dasharray="12 9"/>
+  <g stroke="#2b2018" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <!-- sinistra: quadro, poltrona a conchiglia, lampada medusa -->
+    <g transform="translate(-300 0)">
+      <rect x="150" y="50" width="96" height="116" rx="6" fill="#c08a4a"/><rect x="162" y="62" width="72" height="92" fill="#bfe0dc"/>
+      <path d="M198 76v56M184 90h28M172 116c2 18 14 24 26 24s24-6 26-24" fill="none" stroke-width="6"/><circle cx="198" cy="74" r="6" fill="#bfe0dc"/>
+      <path d="M60 372l8-26h150l8 26" fill="#8a5533"/>
+      <path d="M44 300C20 210 78 176 143 176S266 210 242 300Z" fill="#e58f6f"/><path d="M143 180V296M104 186L118 296M182 186L168 296M68 208L92 296M218 208L194 296" fill="none" stroke-width="2.5"/>
+      <rect x="40" y="292" width="206" height="56" rx="22" fill="#f2b093"/>
+    </g>
+    <g transform="translate(-430 0)"><path d="M60 378V170M34 378h52" stroke-width="7"/><path d="M18 170C18 110 102 110 102 170Z" fill="#f3d98b"/><path d="M30 172c-6 16 6 22 0 40M50 172c-6 18 6 26 0 48M72 172c6 18-6 26 0 48M90 172c6 16-6 22 0 40" fill="none" stroke="#f3d98b" stroke-width="4"/></g>
+    <!-- destra: acquario sul mobile, corallo in vaso, rete con stella -->
+    <g transform="translate(430 0)">
+      <rect x="20" y="262" width="150" height="100" rx="6" fill="#a8693f"/><path d="M95 262v100M20 312h150" fill="none"/><circle cx="84" cy="288" r="4" fill="#f7ecd4"/><circle cx="106" cy="288" r="4" fill="#f7ecd4"/><circle cx="84" cy="338" r="4" fill="#f7ecd4"/><circle cx="106" cy="338" r="4" fill="#f7ecd4"/>
+      <path d="M54 262C24 236 30 176 66 170h58c36 6 42 66 12 92Z" fill="#8fd0d6"/><path d="M36 200q15-9 30 0t30 0 30 0 28 0" fill="none" stroke="#f7ecd4"/>
+      <path d="M80 232c10-12 28-12 36 0l12-9v18l-12-9c-8 12-26 12-36 0Z" fill="#f0a23c"/><circle cx="90" cy="230" r="1.5"/><path d="M60 260c-6-14 6-18 0-32M140 260c6-12-6-16 0-26" fill="none" stroke="#4f8f3a" stroke-width="5"/>
+      <path d="M214 300l10 66h50l10-66Z" fill="#4f86a6"/><path d="M249 300V210M249 264C222 258 218 232 220 212M249 250c30-6 32-34 28-54M249 232c-14-10-16-26-12-44M277 214c10-4 14-14 14-24M220 226c-10-4-12-12-12-20" fill="none" stroke="#2b2018" stroke-width="15"/><path d="M249 300V210M249 264C222 258 218 232 220 212M249 250c30-6 32-34 28-54M249 232c-14-10-16-26-12-44M277 214c10-4 14-14 14-24M220 226c-10-4-12-12-12-20" fill="none" stroke="#e56f5f" stroke-width="9"/>
+      <circle cx="96" cy="86" r="46" fill="#c08a4a"/><circle cx="96" cy="86" r="33" fill="#cfe9ee"/><path d="M78 96l28-30M92 104l20-20" stroke="#fff" stroke-width="5"/>
+    </g>
+    <!-- scaffale -->
+    <rect x="8" y="8" width="190" height="146" rx="8" fill="#a8693f"/>
+    <rect x="17" y="17" width="172" height="60" fill="#5b3622"/><rect x="17" y="86" width="172" height="60" fill="#5b3622"/>
+    <g id="sleeves"></g>
+    <g class="li" id="rings"></g>
+    <!-- finestra sul mare -->
+    <rect x="214" y="6" width="178" height="82" rx="10" fill="#f7ecd4"/>
+    <g stroke="none"><rect x="222" y="14" width="162" height="66" fill="#aee0ec"/><circle cx="350" cy="30" r="9" fill="#f8d35e"/>
+    <path d="M232 28h26a6 6 0 000-9 9 9 0 00-17-2 7 7 0 00-9 11Z" fill="#fff"/>
+    <path d="M222 48h162v32H222Z" fill="#3f9fb4"/><path d="M340 50c4-10 24-12 36 0Z" fill="#7cb342"/>
+    <path d="M222 60q9-5 18 0t18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0V80H222Z" fill="#2f8aa3"/><path d="M222 74q22-9 60-3t102-4V80H222Z" fill="#f0dba6"/></g>
+    <g id="boat" stroke-width="2"><path d="M262 54h26l-5 8h-16Z" fill="#c9523f"/><path d="M275 53V30l12 20h-12M273 34l-9 16h9" fill="#fff"/></g>
+    <path d="M303 14v66" stroke="#2b2018" stroke-width="8"/><path d="M303 14v66" stroke="#f7ecd4" stroke-width="3"/><rect x="222" y="14" width="162" height="66" fill="none"/>
+    <!-- tavolo -->
+    <path d="M136 350v34M378 350v34" stroke-width="13" stroke="#5c3721"/>
+    <rect x="116" y="336" width="284" height="17" rx="6" fill="#a8693f"/>
+    <g class="gr">
+      <path d="M160 336v-6h20v6M324 336v-6h20v6" fill="#f3d98b"/>
+      <rect x="146" y="272" width="212" height="58" rx="10" fill="#3f9c98"/>
+      <path d="M147 306q9-11 18 0t18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 18 0 13-2V320a10 10 0 01-10 10H157a10 10 0 01-10-10Z" fill="#bfe8df" stroke-width="2.5"/>
+      <path d="M252 284l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z" fill="#f0a23c"/>
+      <path d="M358 298h20v18" fill="none" stroke-width="6"/><circle cx="378" cy="319" r="7" fill="#fff6e6"/>
+      <ellipse cx="228" cy="268" rx="80" ry="16" fill="#26514f"/>
+      <g id="shell"><path d="M322 274V232" stroke-width="22"/><path d="M322 274V232" stroke="#f3d98b" stroke-width="16"/><g id="shg"></g></g>
+    </g>
+    <g class="li">
+      <path d="M285 336V262" stroke-width="12"/><path d="M250 334h70" stroke-width="10"/>
+      <path d="M206 138L364 138L376 266L194 266Z" fill="#c08a4a"/><rect x="190" y="260" width="190" height="14" rx="5" fill="#8a5533"/>
+      <!-- fogli sparsi -->
+      <g fill="#fff" stroke-width="2.5"><path d="M20 384l44-6 10 26-46 7ZM88 408l40 5-7 17-42-6ZM318 392l44 7-9 24-45-8Z"/><path d="M29 391l34-4M31 398l35-5M94 416l28 4M324 401l32 5M321 408l32 5" stroke-width="1.5"/></g>
+      <path d="M128 336v-30h52v30Z" fill="#c9523f"/><path d="M132 304h44M135 300h40" stroke="#fff" stroke-width="3"/><circle cx="154" cy="321" r="5" fill="#f7ecd4"/>
+    </g>
+    <g class="pp"><path d="M14 236h104" stroke-width="9"/><path d="M28 238v12M104 238v12" stroke-width="5"/></g>
+  </g>
+  <g id="disc" class="gr">
+    <ellipse cx="228" cy="262" rx="72" ry="14.5" fill="#171313" stroke="#2b2018" stroke-width="3"/>
+    <ellipse cx="228" cy="262" rx="50" ry="10" fill="none" stroke="#575050" stroke-width="1.5"/>
+    <g transform="translate(228 262) scale(1 .21)"><g id="label"><circle r="27" fill="#e56f5f"/><path d="M0 0L27 0A27 27 0 010 27Z" fill="#f7ecd4"/><circle r="4" fill="#2b2018"/></g></g>
+  </g>
+  <g id="arm" class="gr" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M322 268L314 244L262 254" stroke="#2b2018" stroke-width="10"/><path d="M322 268L314 244L262 254" stroke="#f3d98b" stroke-width="5"/><rect x="250" y="249" width="17" height="11" rx="3" fill="#fff6e6" stroke="#2b2018" stroke-width="3"/></g>
+  <g id="leaf"><path id="lf0" fill="#fff" stroke="#2b2018" stroke-width="3"/><path id="lf1" fill="none" stroke="#2b2018" stroke-width="1.5"/></g>
+  <text class="note" x="250" y="150">♪</text><text class="note" x="244" y="128" style="animation-delay:.9s">♫</text><text class="note" x="254" y="172" style="animation-delay:1.7s">♪</text>
+  <image id="igor" href="igor.webp" width="112" height="123"/>
+</svg></div>
+<div id="low"><div class="in">
+<button id="sheet" hidden><img alt=""><span></span></button>
+<div class="modes" id="modes"><button id="mg"></button><button id="mb"></button><button id="mp"></button></div>
+<div id="opts"></div>
+<ul id="recap"></ul>
+<div class="row"><button class="main" id="go"></button><button id="again" hidden></button></div>
+<div class="row" id="others"></div>
+<div class="row"><button id="stat" hidden></button></div>
+</div></div>
+</main>
+<div id="zoom" hidden><button></button><img alt=""></div>
+<dialog id="dlg">
+<h2 id="lt"></h2><p id="lp"></p>
+<div id="lin"><a class="btn" id="lreg" href="https://igortime.com/" target="_blank" rel="noopener"></a><p id="lback"></p>
+<details><summary id="lhave"></summary><button type="button" id="lg"></button>
+<form id="lf"><label><span id="le"></span><input id="lm" type="email" autocomplete="username"></label>
+<label><span id="lw"></span><input id="lpw" type="password" autocomplete="current-password"></label>
+<div class="row"><button type="submit" class="main" id="lo"></button></div></form></details></div>
+<p class="err" id="lerr" role="alert"></p>
+<div class="row"><button type="button" id="lst"></button><button type="button" id="lx"></button></div>
+</dialog>
+<dialog id="sdl"><h2 id="st"></h2><div class="tabs" role="tablist" id="tabs"></div><div class="tiles" id="tiles"></div><p id="ct"></p><div id="chart"></div><p id="trend"></p><p class="err" id="serr"></p><div class="row"><button type="button" id="sx"></button></div></dialog>
+<script src="dati.js?v=1"></script>
+<script>
+const {W,D,S,P}=DATI;
+const Y=(n,k)=>[`Symphony No. ${n}`+(k?` “${k[0]}”`:''),`Sinfonia n. ${n}`+(k?` «${k[1]}»`:''),`Symphonie n° ${n}`+(k?` « ${k[2]} »`:''),`Sinfonía n.º ${n}`+(k?` «${k[3]}»`:''),`Sinfonie Nr. ${n}`+(k?` „${k[4]}“`:'')],Z=s=>Array(5).fill(s);
+const X={Raff:[Y(5,Z('Lenore')),Y(1,Z('An das Vaterland')),Y(8,Z('Frühlingsklänge')),Y(9,['In Summer','In estate','En été','En verano','Im Sommer'])],
+Rossini:[['The Barber of Seville','Il barbiere di Siviglia','Le Barbier de Séville','El barbero de Sevilla','Der Barbier von Sevilla'],['Cinderella','La Cenerentola','Cendrillon','La Cenicienta','Aschenputtel'],['The Thieving Magpie','La gazza ladra','La Pie voleuse','La urraca ladrona','Die diebische Elster'],Z('Semiramide'),['The Italian Girl in Algiers','L’italiana in Algeri','L’Italienne à Alger','La italiana en Argel','Die Italienerin in Algier']],
+Berlioz:[['Symphonie fantastique','Sinfonia fantastica','Symphonie fantastique','Sinfonía fantástica','Symphonie fantastique'],['Harold in Italy','Aroldo in Italia','Harold en Italie','Haroldo en Italia','Harold in Italien'],['Romeo and Juliet','Romeo e Giulietta','Roméo et Juliette','Romeo y Julieta','Roméo et Juliette'],['The Trojans','I Troiani','Les Troyens','Los troyanos','Die Trojaner']],
+Schumann:[Y(2),Y(4),Z('Genoveva'),['Scenes from Goethe’s Faust','Scene dal Faust di Goethe','Scènes de Faust','Escenas del Fausto de Goethe','Szenen aus Goethes Faust']],
+Haydn:[Y(94,['Surprise','La sorpresa','La Surprise','La sorpresa','Mit dem Paukenschlag']),Y(101,['The Clock','La pendola','L’Horloge','El reloj','Die Uhr']),Y(104,['London','Londra','Londres','Londres','London']),['The Seasons','Le stagioni','Les Saisons','Las estaciones','Die Jahreszeiten']],
+Weber:[Z('Preciosa'),Z('Abu Hassan')],Wagner:[Z('Tannhäuser'),['The Flying Dutchman','L’olandese volante','Le Vaisseau fantôme','El holandés errante','Der fliegende Holländer'],Z('Parsifal'),['Tristan and Isolde','Tristano e Isotta','Tristan et Isolde','Tristán e Isolda','Tristan und Isolde']],
+Mendelssohn:[['The Hebrides','Le Ebridi','Les Hébrides','Las Hébridas','Die Hebriden'],Z('Elias'),['St Paul','Paulus','Paulus','San Pablo','Paulus']],
+Halévy:[Z('La reine de Chypre'),Z('Charles VI'),Z('L’éclair'),Z('Le val d’Andorre')],Hérold:[Z('Marie'),Z('La clochette'),Z('Le muletier')],
+Auber:[Z('Fra Diavolo'),Z('Le domino noir'),Z('Le cheval de bronze'),Z('Gustave III')],
+Grétry:[['Richard the Lionheart','Riccardo Cuor di Leone','Richard Cœur de Lion','Ricardo Corazón de León','Richard Löwenherz'],Z('Zémire et Azor'),Z('Céphale et Procris'),Z('La caravane du Caire')],
+Handel:[['Messiah','Il Messia','Le Messie','El Mesías','Der Messias'],['Water Music','Musica sull’acqua','Water Music','Música acuática','Wassermusik'],['Music for the Royal Fireworks','Musica per i reali fuochi d’artificio','Musique pour les feux d’artifice royaux','Música para los reales fuegos artificiales','Feuerwerksmusik'],['Judas Maccabaeus','Giuda Maccabeo','Judas Maccabée','Judas Macabeo','Judas Maccabäus']],
+Bach:[['St Matthew Passion','Passione secondo Matteo','Passion selon saint Matthieu','Pasión según san Mateo','Matthäus-Passion'],Z('Magnificat'),['Christmas Oratorio','Oratorio di Natale','Oratorio de Noël','Oratorio de Navidad','Weihnachtsoratorium']]};
+const NM={Beethoven:'Ludwig van Beethoven',Mendelssohn:'Felix Mendelssohn',Mozart:'Wolfgang Amadeus Mozart',Haydn:'Joseph Haydn',Schumann:'Robert Schumann',Raff:'Joachim Raff',Weber:'Carl Maria von Weber',Berlioz:'Hector Berlioz',Rossini:'Gioachino Rossini',Gluck:'Christoph Willibald Gluck',Meyerbeer:'Giacomo Meyerbeer',Wagner:'Richard Wagner',Halévy:'Fromental Halévy',Hérold:'Ferdinand Hérold',Auber:'Daniel Auber',Grétry:'André Grétry',Lully:'Jean-Baptiste Lully',Handel:'Georg Friedrich Händel',Bach:'Johann Sebastian Bach'};
+
+const TX={
+en:{title:"Igor's record library",hello:"Hello! I listen to so much music that I get things mixed up. Will you help me tidy up?",story:{g:"I'm not sure my records are in the right sleeves any more. Shall we listen to five, so I can put them back?",b:"I have all these loose sheets of music, and I no longer know which piece they belong to. Will you help me put them in the right binder?",p:"One record and one sheet at a time, together. Do they belong to the same piece? Yes! But I forgot which one…"},go:"I'll help you!",
+g:"Gramophone",gs:"Listen",b:"Library",bs:"Read the score",p:"Music room",ps:"Listen and read together",to:{g:"Go to the gramophone",b:"Go to the library",p:"Go to the music room"},look:{g:"Mmm… which record shall I take?",b:"Mmm… which sheet shall I take?",p:"Mmm… a record and its sheet…"},ask:{c:"Who wrote this music?",t:"Yes! And do you know which piece it is?",m:"Wow! Last one: which movement?"},yes:"Yes! You have lovely ears.",yesb:"Yes! You have lovely eyes.",full:"You knew all of it! I am speechless.",no:"Ooh, a tricky one! Now we both know it.",next:{g:"Next record",b:"Next sheet",p:"Next piece"},see:"How did I do?",again:"Listen again",zoom:"Enlarge",close:"Close",restart:"Play again",err:"My record is stuck. Press “Listen again”.",
+tier:["","Very famous piece","Fairly well-known piece","Rare piece"],res:p=>`${p} points!`,det:(k,n,s)=>`${k} right answers out of ${n} · ${s} s in total`,rec:"New personal best!",rank:["Every ear starts somewhere. Shall we try again?","A good start! The shelf is full of friends to meet.","Well done! You and I are getting along.","Wonderful! You could look after my shelves.","Superb! Everything is back in its place."],
+in:"Sign in",lt:"Your Igor Time account",lp:"The island and the record library share one account. It keeps your scores and shows a chart of how you improve.",reg:"Click here to go to igortime.com and register",back:"Once you are signed in there, come back here: I will recognise you by myself.",have:"I already have an account: sign in here",goog:"Continue with Google",mail:"Email",pw:"Password",ok:"Sign in",x:"Close",hi:n=>`Hello ${n}! Your scores are saved in your account.`,out:"To sign out, go to igortime.com.",bad:"Email or password don't match. Shall we try again?",net:"I can't reach the account right now. You can play anyway.",nos:"I could not save to your account. Your score is safe on this device.",
+stats:"My stats",d1:"Today",d7:"Last 7 days",d30:"Last month",chart:"Best score of each day",none:"No games here yet. Shall we play one?",one:"Come back tomorrow: with two days I can draw the line.",up:n=>`You are improving: ${n} points more than at the start!`,flat:"You are steady. Keep listening!",down:n=>`${n} points less than at the start. It happens to me too!`},
+it:{title:"La fonoteca di Igor",hello:"Ciao! Ascolto così tanta musica che faccio una gran confusione. Mi aiuti a rimettere in ordine?",story:{g:"Non sono più sicuro che i dischi siano nella copertina giusta. Ne ascoltiamo cinque insieme, così li rimetto a posto?",b:"Ho questi fogli sparsi di partiture e non so più a che pezzo corrispondono. Mi aiuti a metterli nel raccoglitore giusto?",p:"Un disco e il suo foglio, tutti e due insieme. Sono dello stesso pezzo, questo lo so! Ma quale…?"},go:"Ti aiuto io!",
+g:"Grammofono",gs:"Ascolta",b:"Biblioteca",bs:"Leggi la partitura",p:"Sala della musica",ps:"Ascolta e leggi insieme",to:{g:"Vai al grammofono",b:"Vai alla biblioteca",p:"Vai alla sala della musica"},look:{g:"Mmm… quale disco prendo?",b:"Mmm… quale foglio prendo?",p:"Mmm… un disco e il suo foglio…"},ask:{c:"Chi ha scritto questa musica?",t:"Sì! E sai anche che pezzo è?",m:"Wow! Ultima: quale movimento?"},yes:"Sì! Che belle orecchie che hai.",yesb:"Sì! Che begli occhi che hai.",full:"Sapevi proprio tutto! Sono senza parole.",no:"Ooh, questo era birichino! Adesso lo sappiamo in due.",next:{g:"Un altro disco",b:"Un altro foglio",p:"Un altro pezzo"},see:"Com'è andata?",again:"Riascolta",zoom:"Ingrandisci",close:"Chiudi",restart:"Gioca ancora",err:"Il disco si è incantato. Premi «Riascolta».",
+tier:["","Pezzo famosissimo","Pezzo abbastanza noto","Pezzo raro"],res:p=>`${p} punti!`,det:(k,n,s)=>`${k} risposte giuste su ${n} · ${s} s in tutto`,rec:"Nuovo record personale!",rank:["Ogni orecchio comincia da qualche parte. Riproviamo?","Un buon inizio! Lo scaffale è pieno di amici da conoscere.","Che bravura! Noi due andiamo d'accordo.","Splendido! Potresti badare ai miei scaffali.","Superbo! È tornato tutto al suo posto."],
+in:"Accedi",lt:"Il tuo account Igor Time",lp:"L'isola e la fonoteca usano lo stesso account. Conserva i tuoi punteggi e ti mostra il grafico dei tuoi miglioramenti.",reg:"Clicca qui per andare su igortime.com e registrarti",back:"Quando hai fatto l'accesso lì, torna qui: ti riconosco da solo.",have:"Ho già un account: accedo qui",goog:"Continua con Google",mail:"Email",pw:"Password",ok:"Accedi",x:"Chiudi",hi:n=>`Ciao ${n}! I tuoi punteggi si salvano nel tuo account.`,out:"Per uscire dall'account vai su igortime.com.",bad:"Email o password non corrispondono. Riproviamo?",net:"Adesso non riesco a raggiungere l'account. Puoi giocare lo stesso.",nos:"Non sono riuscito a salvare nell'account. Il punteggio è al sicuro su questo dispositivo.",
+stats:"Le mie statistiche",d1:"Oggi",d7:"Ultimi 7 giorni",d30:"Ultimo mese",chart:"Il miglior punteggio di ogni giorno",none:"Qui non hai ancora giocato. Ne facciamo una?",one:"Torna domani: con due giorni posso disegnare la linea.",up:n=>`Stai migliorando: ${n} punti in più rispetto all'inizio!`,flat:"Sei costante. Continua ad ascoltare!",down:n=>`${n} punti in meno rispetto all'inizio. Capita anche a me!`},
+fr:{title:"La discothèque d'Igor",hello:"Bonjour ! J'écoute tellement de musique que je mélange tout. Tu m'aides à ranger ?",story:{g:"Je ne suis plus sûr que mes disques soient dans la bonne pochette. On en écoute cinq, pour que je les range ?",b:"J'ai toutes ces feuilles de partition éparpillées et je ne sais plus à quel morceau elles appartiennent. Tu m'aides à les mettre dans le bon classeur ?",p:"Un disque et sa feuille, tous les deux ensemble. C'est le même morceau, ça je le sais ! Mais lequel… ?"},go:"Je t'aide !",
+g:"Gramophone",gs:"Écoute",b:"Bibliothèque",bs:"Lis la partition",p:"Salon de musique",ps:"Écoute et lis ensemble",to:{g:"Aller au gramophone",b:"Aller à la bibliothèque",p:"Aller au salon de musique"},look:{g:"Mmm… quel disque je prends ?",b:"Mmm… quelle feuille je prends ?",p:"Mmm… un disque et sa feuille…"},ask:{c:"Qui a écrit cette musique ?",t:"Oui ! Et tu sais aussi quel morceau c'est ?",m:"Waouh ! Dernière question : quel mouvement ?"},yes:"Oui ! Tu as de belles oreilles.",yesb:"Oui ! Tu as de beaux yeux.",full:"Tu savais tout ! Je reste sans voix.",no:"Ooh, celui-là était coquin ! Maintenant on le sait tous les deux.",next:{g:"Un autre disque",b:"Une autre feuille",p:"Un autre morceau"},see:"Alors, le résultat ?",again:"Réécouter",zoom:"Agrandir",close:"Fermer",restart:"Rejouer",err:"Le disque est coincé. Appuie sur « Réécouter ».",
+tier:["","Morceau très célèbre","Morceau assez connu","Morceau rare"],res:p=>`${p} points !`,det:(k,n,s)=>`${k} bonnes réponses sur ${n} · ${s} s au total`,rec:"Nouveau record personnel !",rank:["Chaque oreille commence quelque part. On réessaie ?","Un bon début ! L'étagère est pleine d'amis à rencontrer.","Bravo ! On s'entend bien, toi et moi.","Magnifique ! Tu pourrais t'occuper de mes étagères.","Superbe ! Tout est revenu à sa place."],
+in:"Connexion",lt:"Ton compte Igor Time",lp:"L'île et la discothèque utilisent le même compte. Il garde tes scores et te montre le graphique de tes progrès.",reg:"Clique ici pour aller sur igortime.com et t'inscrire",back:"Une fois connecté là-bas, reviens ici : je te reconnais tout seul.",have:"J'ai déjà un compte : je me connecte ici",goog:"Continuer avec Google",mail:"E-mail",pw:"Mot de passe",ok:"Connexion",x:"Fermer",hi:n=>`Bonjour ${n} ! Tes scores sont gardés dans ton compte.`,out:"Pour te déconnecter, va sur igortime.com.",bad:"L'e-mail ou le mot de passe ne correspondent pas. On réessaie ?",net:"Je n'arrive pas à joindre le compte. Tu peux jouer quand même.",nos:"Je n'ai pas pu enregistrer dans ton compte. Ton score est à l'abri sur cet appareil.",
+stats:"Mes statistiques",d1:"Aujourd'hui",d7:"7 derniers jours",d30:"Dernier mois",chart:"Le meilleur score de chaque jour",none:"Tu n'as pas encore joué ici. On en fait une ?",one:"Reviens demain : avec deux jours je peux tracer la ligne.",up:n=>`Tu progresses : ${n} points de plus qu'au début !`,flat:"Tu es régulier. Continue à écouter !",down:n=>`${n} points de moins qu'au début. Ça m'arrive aussi !`},
+es:{title:"La fonoteca de Igor",hello:"¡Hola! Escucho tanta música que lo confundo todo. ¿Me ayudas a ordenar?",story:{g:"Ya no estoy seguro de que los discos estén en la funda correcta. ¿Escuchamos cinco y así los coloco?",b:"Tengo estas hojas de partitura sueltas y ya no sé de qué pieza son. ¿Me ayudas a ponerlas en la carpeta correcta?",p:"Un disco y su hoja, los dos juntos. Son de la misma pieza, ¡eso lo sé! Pero ¿cuál…?"},go:"¡Yo te ayudo!",
+g:"Gramófono",gs:"Escucha",b:"Biblioteca",bs:"Lee la partitura",p:"Sala de música",ps:"Escucha y lee a la vez",to:{g:"Ir al gramófono",b:"Ir a la biblioteca",p:"Ir a la sala de música"},look:{g:"Mmm… ¿qué disco cojo?",b:"Mmm… ¿qué hoja cojo?",p:"Mmm… un disco y su hoja…"},ask:{c:"¿Quién escribió esta música?",t:"¡Sí! ¿Y sabes también qué pieza es?",m:"¡Guau! Última: ¿qué movimiento?"},yes:"¡Sí! Qué oídos tan bonitos tienes.",yesb:"¡Sí! Qué ojos tan bonitos tienes.",full:"¡Lo sabías todo! Me quedo sin palabras.",no:"¡Uy, esta era traviesa! Ahora ya lo sabemos los dos.",next:{g:"Otro disco",b:"Otra hoja",p:"Otra pieza"},see:"¿Cómo ha ido?",again:"Volver a escuchar",zoom:"Ampliar",close:"Cerrar",restart:"Jugar otra vez",err:"El disco se ha atascado. Pulsa «Volver a escuchar».",
+tier:["","Pieza famosísima","Pieza bastante conocida","Pieza rara"],res:p=>`¡${p} puntos!`,det:(k,n,s)=>`${k} respuestas correctas de ${n} · ${s} s en total`,rec:"¡Nuevo récord personal!",rank:["Todo oído empieza en algún sitio. ¿Probamos otra vez?","¡Buen comienzo! La estantería está llena de amigos por conocer.","¡Muy bien! Tú y yo nos entendemos.","¡Espléndido! Podrías cuidar de mis estanterías.","¡Soberbio! Todo ha vuelto a su sitio."],
+in:"Entrar",lt:"Tu cuenta de Igor Time",lp:"La isla y la fonoteca usan la misma cuenta. Guarda tus puntuaciones y te muestra el gráfico de tus progresos.",reg:"Haz clic aquí para ir a igortime.com y registrarte",back:"Cuando hayas entrado allí, vuelve aquí: te reconozco yo solo.",have:"Ya tengo cuenta: entro aquí",goog:"Continuar con Google",mail:"Correo",pw:"Contraseña",ok:"Entrar",x:"Cerrar",hi:n=>`¡Hola, ${n}! Tus puntuaciones se guardan en tu cuenta.`,out:"Para salir de la cuenta ve a igortime.com.",bad:"El correo o la contraseña no coinciden. ¿Probamos otra vez?",net:"Ahora no consigo llegar a la cuenta. Puedes jugar igualmente.",nos:"No he podido guardar en tu cuenta. La puntuación está a salvo en este dispositivo.",
+stats:"Mis estadísticas",d1:"Hoy",d7:"Últimos 7 días",d30:"Último mes",chart:"La mejor puntuación de cada día",none:"Aquí aún no has jugado. ¿Jugamos una?",one:"Vuelve mañana: con dos días puedo dibujar la línea.",up:n=>`Estás mejorando: ¡${n} puntos más que al principio!`,flat:"Eres constante. ¡Sigue escuchando!",down:n=>`${n} puntos menos que al principio. ¡A mí también me pasa!`},
+de:{title:"Igors Plattenregal",hello:"Hallo! Ich höre so viel Musik, dass ich alles durcheinanderbringe. Hilfst du mir beim Aufräumen?",story:{g:"Ich bin nicht mehr sicher, ob die Platten in der richtigen Hülle stecken. Hören wir fünf an, damit ich sie einsortieren kann?",b:"Ich habe all diese losen Notenblätter und weiß nicht mehr, zu welchem Stück sie gehören. Hilfst du mir, sie in den richtigen Ordner zu legen?",p:"Eine Platte und ihr Notenblatt, beide zusammen. Sie gehören zum selben Stück, das weiß ich! Aber zu welchem…?"},go:"Ich helfe dir!",
+g:"Grammophon",gs:"Hör zu",b:"Bibliothek",bs:"Lies die Noten",p:"Musikzimmer",ps:"Hören und mitlesen",to:{g:"Zum Grammophon",b:"Zur Bibliothek",p:"Zum Musikzimmer"},look:{g:"Mmm… welche Platte nehme ich?",b:"Mmm… welches Blatt nehme ich?",p:"Mmm… eine Platte und ihr Blatt…"},ask:{c:"Wer hat diese Musik geschrieben?",t:"Ja! Und weißt du auch, welches Stück das ist?",m:"Wow! Letzte Frage: welcher Satz?"},yes:"Ja! Du hast wunderbare Ohren.",yesb:"Ja! Du hast wunderbare Augen.",full:"Du wusstest alles! Ich bin sprachlos.",no:"Ooh, das war knifflig! Jetzt wissen wir es beide.",next:{g:"Noch eine Platte",b:"Noch ein Blatt",p:"Noch ein Stück"},see:"Wie war ich?",again:"Noch mal hören",zoom:"Vergrößern",close:"Schließen",restart:"Noch mal spielen",err:"Die Platte hängt. Drück auf „Noch mal hören“.",
+tier:["","Sehr berühmtes Stück","Ziemlich bekanntes Stück","Seltenes Stück"],res:p=>`${p} Punkte!`,det:(k,n,s)=>`${k} von ${n} Antworten richtig · ${s} s insgesamt`,rec:"Neuer persönlicher Rekord!",rank:["Jedes Ohr fängt irgendwo an. Versuchen wir es noch mal?","Ein guter Anfang! Das Regal ist voller Freunde.","Gut gemacht! Wir zwei verstehen uns.","Wunderbar! Du könntest auf meine Regale aufpassen.","Großartig! Alles ist wieder an seinem Platz."],
+in:"Anmelden",lt:"Dein Igor-Time-Konto",lp:"Die Insel und die Plattensammlung nutzen dasselbe Konto. Es bewahrt deine Punkte auf und zeigt dir, wie du besser wirst.",reg:"Klick hier, um zu igortime.com zu gehen und dich zu registrieren",back:"Wenn du dort angemeldet bist, komm zurück: Ich erkenne dich von allein.",have:"Ich habe schon ein Konto: hier anmelden",goog:"Weiter mit Google",mail:"E-Mail",pw:"Passwort",ok:"Anmelden",x:"Schließen",hi:n=>`Hallo ${n}! Deine Punkte werden in deinem Konto gespeichert.`,out:"Zum Abmelden geh zu igortime.com.",bad:"E-Mail oder Passwort stimmen nicht. Versuchen wir es noch mal?",net:"Ich erreiche das Konto gerade nicht. Du kannst trotzdem spielen.",nos:"Ich konnte nicht im Konto speichern. Deine Punkte sind auf diesem Gerät sicher.",
+stats:"Meine Statistik",d1:"Heute",d7:"Letzte 7 Tage",d30:"Letzter Monat",chart:"Bestes Ergebnis jedes Tages",none:"Hier hast du noch nicht gespielt. Spielen wir eine Runde?",one:"Komm morgen wieder: Mit zwei Tagen kann ich die Linie zeichnen.",up:n=>`Du wirst besser: ${n} Punkte mehr als am Anfang!`,flat:"Du bist beständig. Hör weiter zu!",down:n=>`${n} Punkte weniger als am Anfang. Das passiert mir auch!`}};
+
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const J=(s,d)=>{try{return JSON.parse(s)||d}catch(e){return d}};
+/* lingua: quella scelta qui, altrimenti quella del browser */
+const LG=['en','it','fr','es','de'],LN=['English','Italiano','Français','Español','Deutsch'];
+const auto=()=>{for(const l of navigator.languages||[navigator.language||'']){const s=String(l).slice(0,2).toLowerCase();if(LG.includes(s))return s}return'en'};
+let L=ls.get('igor_gram_lang','');if(!LG.includes(L))L=auto();
+const $=id=>document.getElementById(id),au=new Audio(),t=()=>TX[L],li=()=>LG.indexOf(L);
+const NQ=5,BASE=[0,50,75,100],LIM={g:20,b:40,p:30},MODES=['g','b','p'];
+const DI=Object.fromEntries(D.map(r=>[r[0],r])),SI=Object.fromEntries(S.map(r=>[r[0],r]));
+/* ogni sorgente: {id, a: disco, s: partitura, k: opera, m: movimento, p: crediti} */
+const SRC={g:D.map(r=>({id:r[0],a:r[0],k:r[1],m:r[2],p:r[3]})),b:S.map(r=>({id:r[0],s:r[0],k:r[1],m:r[2]})),p:P.map(([a,s])=>({id:a,a,s,k:DI[a][1],m:DI[a][2],p:DI[a][3]}))};
+let mode='g',run=[],n=0,state='home',step='c',opts=[],picked=null,t0=0,raf=0,tok=0,points=0,right=0,asked=0,total=0,isRec=false,noSave=false;
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cur=()=>run[n],POOL=[...new Set(Object.values(W).map(w=>w.c))],snd=()=>mode!=='b',pag=()=>mode!=='g';
+/* un giro: 3 brani famosi, 1 medio, 1 raro; al massimo un Beethoven e due per gli altri; la quinta domanda e' quella col movimento.
+   Dei concerti si chiede solo il compositore. */
+function build(){
+ const src=SRC[mode],key='igor_gram3_seen_'+mode,seen=J(ls.get(key,''),[]),old=id=>{const i=seen.indexOf(id);return i<0?1e6:i};let o=null;
+ for(let z=0;z<200&&!o;z++){
+  const f=mix([1,1,1,2,3]),kinds=['m','t','c','c','c'],used=new Set(),cnt={},out=[];
+  for(let j=0;j<5;j++){const kind=kinds[j],by={};
+   src.forEach(r=>{const w=W[r.k],x=cnt[w.c]||0;if(w.f===f[j]&&!used.has(r.k)&&x<(w.c==='Beethoven'?1:2)&&(kind==='c'||!w.k)&&(kind!=='m'||(r.m&&w.m)))(by[w.c]=by[w.c]||[]).push(r)});
+   const k=Object.keys(by);if(!k.length)break;
+   /* prima il compositore (chi ha tanti esempi non deve dominare), poi un suo brano fra quelli che non escono da piu' tempo */
+   const w=k.map(x=>Math.cbrt(by[x].length)/(1+3*(cnt[x]||0)));let q=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<k.length-1&&(q-=w[i])>0)i++;
+   const c=mix(by[k[i]]).sort((a,b)=>old(b.id)-old(a.id)),r=c[Math.random()*Math.ceil(c.length/2)|0],wk=W[r.k];used.add(r.k);cnt[wk.c]=(cnt[wk.c]||0)+1;out.push({...r,w:wk,kind,ans:[]});
+  }
+  if(out.length===5)o=out;
+ }
+ ls.set(key,JSON.stringify([...o.map(q=>q.id),...seen.filter(i=>!o.some(q=>q.id===i))]));
+ return[...mix(o.slice(1)),o[0]];
+}
+function options(){
+ const q=cur(),w=q.w;
+ if(step==='c')return mix([w.c,...mix(POOL.filter(c=>c!==w.c)).slice(0,4)]).map(c=>({v:c,l:Z(NM[c]),ok:c===w.c}));
+ if(step==='t'){const o=[...Object.values(W).filter(x=>x.c===w.c&&x!==w&&!x.k).map(x=>x.t),...(X[w.c]||[])];return mix([{l:w.t,ok:true},...mix(o).slice(0,4).map(l=>({l}))]).map(x=>({...x,v:x.l[0]}))}
+ return w.m.map((l,i)=>({v:i,l:(Array.isArray(l)?l:Z(l)).map(s=>['I','II','III','IV','V'][i]+'. '+s),ok:i===q.m-1}));
+}
+/* ---- disegno ---- */
+const NS='http://www.w3.org/2000/svg',sv=(tag,a,p)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+for(let x=-1600;x<2000;x+=56)sv('rect',{x,y:-900,width:28,height:1260,style:'fill:var(--wall2)'},$('stripes'));
+const COL=['#c9523f','#e3b341','#4f86a6','#a6d61e','#f7ecd4','#8d6aa8'];
+for(let r=0;r<2;r++)for(let i=0;i<11;i++){const h=42+(i*7+r*5)%14,x=20+i*15.2,y=(r?146:77)-h;sv('rect',{id:'s'+(r*11+i),x,y,width:13,height:h,fill:COL[(i+r*3)%6]},$('sleeves'));sv('circle',{cx:x+6.5,cy:(r?146:77)-11,r:3,fill:'#f7ecd4','stroke-width':2},$('rings'))}
+{/* padiglione: conchiglia a spirale logaritmica (triplica a ogni giro), con la bocca verso Igor */
+ const C=[322,190],pt=(u,k=1)=>{const a=(-100+u*360)*Math.PI/180,r=88*Math.pow(3,-u)*k;return[C[0]+r*Math.cos(a),C[1]+r*Math.sin(a)]},f=p=>p.map(v=>v.toFixed(1)).join(' '),arc=(a,b)=>{let s='';for(let i=0;i<=60;i++)s+=(i?'L':'M')+f(pt(a+(b-a)*i/60));return s},g=$('shg');
+ sv('path',{d:arc(0,1.04)+'Z',fill:'#fbe3c8'},g);
+ for(let u=.1;u<1;u+=.115){const a=pt(u),b=pt(u+.045),m=pt(u+.07,.62),m2=pt(u+.115,.62),e=pt(u+.03,.36);sv('path',{d:`M${f(a)}Q${f(m)} ${f(e)}Q${f(m2)} ${f(b)}Z`,fill:'#e58f6f',stroke:'none'},g)}
+ sv('path',{d:arc(0,3.2),fill:'none'},g);
+ const o=pt(0),i=pt(1);
+ sv('path',{d:`M${f([o[0]+14,o[1]+1])}C290 100 280 92 264 88L276 184C290 180 300 172 ${f([i[0]+6,i[1]+3])}Z`,fill:'#fbe3c8'},g);
+ sv('ellipse',{cx:269,cy:136,rx:19,ry:49,transform:'rotate(-6 269 136)',fill:'#e58f6f'},g);
+ sv('ellipse',{cx:271,cy:137,rx:12,ry:38,transform:'rotate(-6 271 137)',fill:'#8f3f3a'},g)}
+function leafAt(){const b=mode==='b',[x,y,w,h]=b?[232,150,106,110]:[44,178,44,54];$('lf0').setAttribute('d',`M${x} ${y}h${w}v${h}h${-w}Z`);let s='';for(const k of[.16,.42,.68])for(let i=0;i<4;i++)s+=`M${x+w*.08} ${y+h*(k+i*.045)}h${w*.84}`;$('lf1').setAttribute('d',s);return[x+w/2,y+h/2]}
+/* fiore di bandierine: inglese = mezza britannica, mezza americana */
+const FL={en:'<rect width="30" height="20" fill="#22408c"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.5"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.4"/><g clip-path="url(#ID)"><rect width="30" height="20" fill="#fff"/><path d="M0 1.5H30M0 5H30M0 8.5H30M0 12H30M0 15.5H30M0 19H30" stroke="#c8102e" stroke-width="1.8"/><rect x="17" width="13" height="10.5" fill="#22408c"/><path d="M20 3h.01M24 3h.01M28 3h.01M22 5.4h.01M26 5.4h.01M24 7.8h.01M28 7.8h.01" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></g><path d="M30 0L0 20" stroke="#fff" stroke-width="1.2"/><clipPath id="ID"><path d="M30 0V20H0Z"/></clipPath>',
+it:'<rect width="30" height="20" fill="#f4f1ea"/><rect width="10" height="20" fill="#2f9e4f"/><rect x="20" width="10" height="20" fill="#d23b33"/>',fr:'<rect width="30" height="20" fill="#f4f1ea"/><rect width="10" height="20" fill="#24408e"/><rect x="20" width="10" height="20" fill="#d23b33"/>',es:'<rect width="30" height="20" fill="#c8202c"/><rect y="5" width="30" height="10" fill="#f6c432"/><rect x="7" y="7.5" width="4" height="5" rx="1" fill="#c8202c"/>',de:'<rect width="30" height="20" fill="#1d1a18"/><rect y="6.67" width="30" height="6.67" fill="#d0212b"/><rect y="13.33" width="30" height="6.67" fill="#f2c230"/>'};
+let fid=0;const flag=l=>`<svg class="fl" viewBox="0 0 30 20" aria-hidden="true">${FL[l].replaceAll('ID','f'+(++fid))}</svg>`;
+/* inquadratura: si avvicina al grammofono quando il disco suona */
+let cam=[0,-24,400,454],camT=0;
+function look(near){const to=near?[0,96,400,mode==='p'?262:284]:[0,-24,400,454],from=cam.slice(),k=++camT,s=performance.now(),R=$('room');if(from.join()===to.join())return;
+ const set=c=>{cam=c;R.setAttribute('viewBox',c.map(v=>v.toFixed(1)).join(' '))};if(matchMedia('(prefers-reduced-motion:reduce)').matches)return set(to);
+ const f=now=>{if(k!==camT)return;let x=Math.min(1,(now-s)/700);const e=x*x*(3-2*x);set(from.map((v,i)=>v+(to[i]-v)*e));if(x<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+/* ---- storico: il miglior punteggio di ogni giorno, per ogni gioco ---- */
+const empty=()=>({g:{},b:{},p:{}}),HK=u=>'igor_gram3_h'+(u?'_'+u:''),day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ago=k=>{const d=new Date();d.setDate(d.getDate()-k);return day(d)};
+const okH=h=>{const o=empty();for(const m of MODES)for(const k in(h&&h[m])||{})if(/^\d{4}-\d\d-\d\d$/.test(k)&&h[m][k]>0)o[m][k]=Math.round(h[m][k]);return o};
+const join=(a,b)=>{const o=okH(a),x=okH(b);for(const m of MODES)for(const k in x[m])o[m][k]=Math.max(o[m][k]||0,x[m][k]);return o};
+let H=okH(J(ls.get(HK(),''),{}));
+const best=(m,days)=>Math.max(0,...Object.entries(H[m]).filter(([k])=>!days||k>=ago(days-1)).map(x=>x[1]));
+/* ---- schermate ---- */
+const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+function info(q){const w=q.w,b=el('small'),m=q.m&&w.m?w.m[q.m-1]:'';b.append(el('b',NM[w.c]),' · '+w.t[li()]+(m?' · '+(Array.isArray(m)?m[li()]:m):'')+(q.p?' · '+q.p:''),el('br'),`${t().tier[w.f]} · ${BASE[w.f]}`+(q.pt?` → +${q.pt}`:''));return b}
+function render(){
+ const s=t(),q=cur(),play=state==='ask'||state==='answer',near=play&&snd();
+ document.documentElement.lang=L;document.title=s.title;$('title').textContent=s.title;$('lang').innerHTML=flag(L);$('lang').setAttribute('aria-label',LN[li()]);
+ $('acct').textContent=acc.user?acc.name():s.in;document.body.className=(mode==='g'?'':mode)+((state==='end'||(play&&!snd()))?' bare':'')+(state==='answer'?' ans':'');
+ const say=$('say');say.textContent='';let btn='';
+ if(state==='home')say.append(s.hello);
+ if(state==='story'){say.append(s.story[mode]);btn=s.go}
+ if(state==='picking')say.append(s.look[mode]);
+ if(state==='ask')say.append(s.ask[step]);
+ if(state==='answer'){const all=q.ans.every(a=>a.ok);say.append(all?(q.ans.length>1?s.full:mode==='b'?s.yesb:s.yes):s.no,info(q));btn=n<NQ-1?s.next[mode]:s.see}
+ if(state==='end'){const mx=run.reduce((a,q)=>a+BASE[q.w.f]*1.5*(q.kind==='c'?1:q.kind==='t'?2:3),0),f=points/mx;say.append(el('b',s.res(points)),el('br'),s.rank[f<.2?0:f<.4?1:f<.6?2:f<.8?3:4],el('small',s.det(right,asked,Math.round(total))));if(isRec)say.append(el('small','★ '+s.rec));if(noSave)say.append(el('small',s.nos));btn=s.restart}
+ $('go').textContent=btn;$('go').hidden=!btn;$('again').textContent=s.again;$('again').hidden=!near;
+ $('modes').hidden=state!=='home';for(const m of MODES){const b=$('m'+m);b.textContent=s[m];b.append(el('small',s[m+'s']));const r=best(m);if(r)b.append(el('small','★ '+r))}
+ const o2=$('others');o2.textContent='';if(state==='end')MODES.filter(m=>m!==mode).forEach(m=>{const b=el('button',s.to[m]);b.onclick=()=>story(m);o2.append(b)});
+ $('stat').textContent=s.stats;$('stat').hidden=!acc.user||!(state==='home'||state==='end');
+ $('stage').hidden=state==='end'||(play&&!snd());$('stage').classList.toggle('near',near);look(near);
+ $('sheet').hidden=!(play&&pag());$('sheet').lastElementChild.textContent=s.zoom;$('zoom').firstElementChild.textContent=s.close;
+ $('hud').hidden=!(play||state==='picking');$('num').textContent=`${n+1}/${NQ}`;$('pts').textContent=points;
+ const o=$('opts');o.textContent='';
+ if(play)opts.forEach(x=>{const b=el('button',x.l[li()]);if(state==='answer'){b.disabled=true;if(x.ok){b.className='ok';b.textContent='✓ '+b.textContent}else if(x===picked){b.className='ko';b.textContent='✗ '+b.textContent}}else b.onclick=()=>answer(x);o.append(b)});
+ const r=$('recap');r.textContent='';
+ if(state==='end')run.forEach(q=>{const e=el('li');e.append(q.ans.map(a=>a.ok?'✓':'✗').join(' ')+' ',el('b',NM[q.w.c]),' · '+q.w.t[li()]+` · +${q.pt||0} · ${Math.round(q.ans.reduce((a,b)=>a+b.s,0))}\u00a0s`);r.append(e)});
+ if($('dlg').open)dlg();if($('sdl').open)stats();
+}
+const secs=()=>t0?(performance.now()-t0)/1000:0;
+function tick(){cancelAnimationFrame(raf);const s=secs(),f=Math.max(0,1-s/LIM[mode]);$('bar').firstElementChild.style.transform=`scaleX(${f})`;$('sec').textContent=Math.floor(s)+' s';if(state==='ask')raf=requestAnimationFrame(tick)}
+function clock(){t0=performance.now();tick()}
+/* la puntina scende, poi parte la musica; il tempo conta da quando suona davvero */
+function play(first){const k=tok;$('stage').classList.remove('up');au.muted=false;au.currentTime=0;au.play().then(()=>{if(k!==tok)return;$('stage').classList.add('playing');if(first&&!t0)clock()}).catch(()=>{if(k!==tok)return;$('say').textContent=t().err;if(!t0)clock()})}
+function stop(){au.pause();$('stage').classList.remove('playing')}
+au.onended=()=>$('stage').classList.remove('playing');
+function hide(){for(const i of['disc','leaf']){const d=$(i);d.style.transition='none';d.style.opacity=0;d.getBoundingClientRect();d.style.transition=''}document.querySelectorAll('#sleeves rect').forEach(r=>r.style.visibility='')}
+function story(m){tok++;stop();mode=m;state='story';leafAt();hide();render();scrollTo(0,0)}
+function pick(){
+ const k=++tok,q=cur(),later=(f,ms)=>setTimeout(()=>{if(k===tok)f()},ms);
+ stop();state='picking';step='c';picked=null;t0=0;opts=options();q.pt=0;
+ const im=$('sheet').firstElementChild,G=$('stage').classList;
+ if(snd()){/* sblocca l'audio dentro il tocco (iPhone) */au.src=`d${q.a}.mp3`;au.muted=true;au.play().then(()=>{if(state==='picking'){au.pause();au.currentTime=0}}).catch(()=>{});G.add('up')}
+ if(pag()){im.src=`s${q.s}.webp`;$('zoom').lastElementChild.src=im.src}
+ const lc=leafAt(),go=[];if(snd())go.push([$('disc'),228,262]);if(pag())go.push([$('leaf'),...lc]);hide();
+ const sl=$('s'+(Math.random()*22|0));$('igor').setAttribute('class','shelf');render();scrollTo(0,0);$('sec').textContent='0 s';$('bar').firstElementChild.style.transform='';
+ later(()=>{sl.style.visibility='hidden';const x=+sl.getAttribute('x')+7,y=+sl.getAttribute('y')+25;for(const[d,cx,cy]of go){d.style.transition='none';d.style.transform=`translate(${x-cx}px,${y-cy}px)`;d.getBoundingClientRect();d.style.transition='';d.style.opacity=1}},750);
+ later(()=>{$('igor').setAttribute('class','place');for(const[d]of go)d.style.transform='translate(0,0)'},900);
+ later(()=>{G.remove('up');G.add('playing')},snd()?1750:1e9);
+ later(async()=>{$('igor').setAttribute('class','');if(pag())try{await im.decode()}catch(e){}if(k!==tok)return;state='ask';render();if(snd())play(true);else clock()},snd()?2250:1900);
+}
+function answer(x){
+ if(state!=='ask')return;const s=secs(),q=cur(),b=BASE[q.w.f];total+=s;asked++;q.ans.push({ok:!!x.ok,s});
+ if(x.ok){right++;const p=b+Math.round(b/2*Math.max(0,1-s/LIM[mode]));points+=p;q.pt+=p}
+ const nx=x.ok&&(step==='c'&&q.kind!=='c'?'t':step==='t'&&q.kind==='m'?'m':'');
+ if(nx){step=nx;opts=options();render();clock();return}
+ picked=x;state='answer';render();tick();$('go').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function begin(){run=build();n=points=right=asked=total=0;isRec=noSave=false;pick()}
+function finish(){stop();tok++;state='end';const d=day();isRec=points>0&&points>best(mode);if(points>(H[mode][d]||0)){H[mode][d]=points;keep();acc.save()}render();scrollTo(0,0)}
+const keep=()=>ls.set(HK(acc.user&&acc.user.uid),JSON.stringify(H));
+for(const m of MODES)$('m'+m).onclick=()=>story(m);
+$('go').onclick=()=>{if(state==='end'||state==='story')begin();else if(n<NQ-1){n++;pick()}else finish()};
+$('again').onclick=()=>play(false);
+LG.forEach((l,i)=>{const b=el('button');b.setAttribute('role','menuitemradio');b.innerHTML=flag(l);b.append(LN[i]);b.dataset.l=l;b.onclick=()=>{L=l;ls.set('igor_gram_lang',l);$('langs').hidden=true;$('lang').focus();render();if(state==='ask')tick()};$('langs').append(b)});
+$('lang').onclick=e=>{e.stopPropagation();const m=$('langs');m.hidden=!m.hidden;for(const b of m.children)b.setAttribute('aria-checked',b.dataset.l===L)};
+addEventListener('click',e=>{if(!$('langs').contains(e.target))$('langs').hidden=true});
+$('sheet').onclick=()=>{$('zoom').hidden=false;$('zoom').firstElementChild.focus()};
+$('zoom').onclick=e=>{if(e.target.tagName==='BUTTON'){$('zoom').hidden=true;$('sheet').focus()}};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').hidden=$('langs').hidden=true});
+/* ---- statistiche ---- */
+let tab='g';
+function stats(){const s=t();$('st').textContent=s.stats;$('sx').textContent=s.close;$('ct').textContent=s.chart;$('serr').textContent=acc.bad?s.nos:'';
+ $('tabs').textContent='';for(const m of MODES){const b=el('button',s[m]);b.setAttribute('role','tab');b.setAttribute('aria-selected',m===tab);b.onclick=()=>{tab=m;stats()};$('tabs').append(b)}
+ $('tiles').textContent='';for(const[k,d]of[['d1',1],['d7',7],['d30',30]]){const e=el('div');e.append(el('b',best(tab,d)||'–'),el('span',s[k]));$('tiles').append(e)}
+ const a=Object.entries(H[tab]).sort((x,y)=>x[0]<y[0]?-1:1).slice(-90),c=$('chart');c.textContent='';$('ct').hidden=!a.length;let tr='';
+ if(!a.length)tr=s.none;else{
+  const T=k=>Date.parse(k+'T12:00'),x0=T(a[0][0]),x1=T(a[a.length-1][0]),mx=Math.max(...a.map(v=>v[1])),st=[50,100,200,250,500].find(v=>mx/v<=4)||500,top=Math.ceil(mx/st)*st,X0=40,X1=386,Y0=170,Y1=18,px=k=>x1===x0?(X0+X1)/2:X0+8+(T(k)-x0)/(x1-x0)*(X1-X0-16),py=v=>Y0-(Y0-Y1)*v/top;
+  const g=sv('svg',{viewBox:'0 0 400 200',role:'img','aria-label':s.chart});c.append(g);const tx=(x,y,v,an,b)=>{const e=sv('text',{x,y,'text-anchor':an,'font-size':13,fill:'#2b2018','font-weight':b?600:400},g);e.textContent=v};
+  for(let v=0;v<=top;v+=st){sv('line',{x1:X0,x2:X1,y1:py(v),y2:py(v),stroke:'#2b2018','stroke-opacity':v?.15:.6},g);tx(X0-6,py(v)+4,v,'end')}
+  const fm=k=>new Date(T(k)).toLocaleDateString(L,{day:'numeric',month:'short'});
+  if(a.length>1){sv('polyline',{points:a.map(v=>px(v[0])+','+py(v[1])).join(' '),fill:'none',stroke:'#1f7a78','stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'},g);tx(X0+4,190,fm(a[0][0]),'start');tx(X1,190,fm(a[a.length-1][0]),'end')}else tx((X0+X1)/2,190,fm(a[0][0]),'middle');
+  a.forEach(([k,v],i)=>{const e=sv('circle',{cx:px(k),cy:py(v),r:a.length>40?2.5:4.5,fill:'#1f7a78',stroke:'#f7ecd4','stroke-width':1.5},g);sv('title',{},e).textContent=fm(k)+': '+v;if(i===a.length-1)tx(px(k),py(v)-10,v,a.length>1?'end':'middle',1)});
+  if(a.length===1)tr=s.one;else{const h=Math.max(1,Math.floor(a.length/2)),av=z=>z.reduce((p,v)=>p+v[1],0)/z.length,df=Math.round(av(a.slice(-h))-av(a.slice(0,h)));tr=Math.abs(df)<15?s.flat:df>0?s.up(df):s.down(-df)}}
+ $('trend').textContent=tr}
+const openStats=()=>{tab=mode;$('dlg').close();stats();$('sdl').showModal()};
+$('stat').onclick=$('lst').onclick=openStats;$('sx').onclick=()=>$('sdl').close();
+/* ---- account di Igor Time (stesso Firebase del sito: chi e' gia' entrato su igortime.com qui e' gia' riconosciuto).
+   Scrive solo in users/<uid>/gram/v3: il salvataggio dell'isola non si tocca. ---- */
+const acc={user:null,nick:'',f:null,bad:false,name(){return this.nick||this.user.displayName||(this.user.email||'').split('@')[0]||'Igor'},
+ async load(){const G='https://www.gstatic.com/firebasejs/10.12.2/firebase-';const[a,b,c]=await Promise.all([import(G+'app.js'),import(G+'auth.js'),import(G+'firestore.js')]);
+  const app=a.initializeApp({apiKey:"AIzaSyBcUoKJT0s_kHpydzjr5qIsxh5AXTurw-0",authDomain:"igortime-f69b3.firebaseapp.com",projectId:"igortime-f69b3",storageBucket:"igortime-f69b3.firebasestorage.app",messagingSenderId:"191774217559",appId:"1:191774217559:web:1604f911cbb70652321a12"});
+  this.f={...b,...c,auth:b.getAuth(app),db:c.getFirestore(app)};b.onAuthStateChanged(this.f.auth,u=>this.enter(u))},
+ async enter(u){this.user=u;this.nick='';this.bad=false;
+  if(u){/* le partite fatte da ospite passano all'account, una volta sola */H=join(J(ls.get(HK(u.uid),''),{}),J(ls.get(HK(),''),{}));keep();ls.del(HK());refresh();
+   const{getDoc,doc,db}=this.f;try{const s=await getDoc(doc(db,'users',u.uid));if(s.exists())this.nick=String(s.data().nick||'').slice(0,16)}catch(e){}
+   if(this.user===u)await this.save()}
+  else H=okH(J(ls.get(HK(),''),{}));
+  refresh()},
+ /* legge, unisce giorno per giorno tenendo il punteggio piu' alto, riscrive: due dispositivi non si cancellano */
+ async save(){const u=this.user,f=this.f;if(!u||!f)return;try{const r=f.doc(f.db,'users',u.uid,'gram','v3'),s=await f.getDoc(r),c=s.exists()?s.data().h:{};if(this.user!==u)return;const old=JSON.stringify(okH(c));H=join(H,c);keep();if(JSON.stringify(join(c,H))!==old)await f.setDoc(r,{h:H,at:f.serverTimestamp()},{merge:true});this.bad=noSave=false}
+  catch(e){console.warn('gram',e&&e.code||e);this.bad=true;if(state==='end')noSave=true}refresh()}};
+/* non ridisegna la domanda sotto le dita: aggiorna solo quello che dipende dall'account */
+function refresh(){if(state==='ask'||state==='answer'||state==='picking'){$('acct').textContent=acc.user?acc.name():t().in;if($('dlg').open)dlg();if($('sdl').open)stats()}else render()}
+function dlg(){const s=t(),u=!!acc.user;$('lt').textContent=s.lt;$('lp').textContent=u?s.hi(acc.name())+' '+s.out:s.lp;$('lin').hidden=u;$('lreg').textContent=s.reg;$('lback').textContent=s.back;$('lhave').textContent=s.have;$('lg').textContent=s.goog;$('le').textContent=s.mail;$('lw').textContent=s.pw;$('lx').textContent=s.x;$('lo').textContent=s.ok;$('lst').textContent=s.stats;$('lst').hidden=!u;if(u)$('lerr').textContent=acc.bad?s.nos:''}
+const lerr=e=>{const c=e&&e.code||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;$('lerr').textContent=/invalid|wrong|not-found|missing/.test(c)?t().bad:t().net};
+$('acct').onclick=()=>{$('lerr').textContent='';dlg();$('dlg').showModal()};$('lx').onclick=()=>$('dlg').close();
+$('lg').onclick=async()=>{$('lerr').textContent='';if(!acc.f)return lerr();try{await acc.f.signInWithPopup(acc.f.auth,new acc.f.GoogleAuthProvider());$('dlg').close()}catch(e){lerr(e)}};
+$('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';if(!acc.f)return lerr();try{await acc.f.signInWithEmailAndPassword(acc.f.auth,$('lm').value.trim(),$('lpw').value);$('lpw').value='';$('dlg').close()}catch(e){lerr(e)}};
+render();
+acc.load().catch(e=>console.warn('account',e));
+</script>
+</body></html>
