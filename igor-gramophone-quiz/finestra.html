@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>La finestra di Igor</title></head><body style="margin:0;background:#aee0ec"><script>
+/* La finestra della fonoteca: l'isola vera (/index.html) vista da dentro, in sola lettura.
+   Prende la pagina dell'isola cosi' com'e' online, toglie suoni, account, chat e statistiche, e sposta la telecamera.
+   Qui non si salva MAI niente: localStorage e' finto e ogni salvataggio dell'isola e' spento (__igFrozen, __igInspect).
+   Se l'isola cambia troppo e gli agganci non si trovano piu', la stanza tiene la finestra disegnata. */
+(async()=>{
+ const tell=k=>{try{parent.postMessage({finestra:k},location.origin)}catch(e){}};
+ try{
+  if(parent===window)return location.replace('./');
+  const real=window.localStorage,get=Storage.prototype.getItem.bind(real),mem={},hide=/^igortime_(view|return|pending|home|acct)$/;
+  let S=null;try{S=JSON.parse(parent.__isola||get('igortime_v1')||'null')}catch(e){}
+  if(!S||typeof S!=='object')S={v:2,ants:0,seeds:1,plots:[{c:null},{c:null},{c:null}],scores:{},avatar:'igor',rim:null,ball:null,glasses:null,gcol:'#141414'};
+  S.seen=Math.max(2,S.seen|0);mem.igortime_v1=JSON.stringify(S);
+  const fake={getItem:k=>k in mem?mem[k]:hide.test(k)?null:get(k),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{mem[k]=null},clear(){},key:()=>null,length:0};
+  Object.defineProperty(window,'localStorage',{configurable:true,get:()=>fake});
+  for(const k of['__igFrozen','__igInspect'])Object.defineProperty(window,k,{get:()=>true,set(){}});
+  const F=window.fetch.bind(window);let h=await(await F('/')).text();
+  window.fetch=(u,o)=>/ver\.txt|firestore/.test(String(u&&u.url||u))?Promise.reject(new Error('finestra')):F(u,o);
+  let miss=[];const rep=(a,b)=>{if(!h.includes(a))miss.push(a.slice(0,50));h=h.replace(a,()=>b)};
+  h=h.replace(/<script type="module">[\s\S]*?<\/script>/g,'').replace(/<script src="\/(sound|pres)\.js[^>]*><\/script>/g,'');
+  /* la telecamera: ferma alla finestra, con uno sguardo che gira piano */
+  rep('camera.lookAt(lookS.x,where===\'out\'?.9+rideCamY():1.1,lookS.z);camera.updateMatrixWorld();try{igPost()}catch(e){}\n','window.__fin&&__fin({camera,igor,FOC,CURV,T,S,igObjs,lvlOf,ISLES,SKY,renderer,VEH,mkVeh,igTex,IGW,IGH2,IGL_RIDE,curve,THREE,FM,world,igorAcc,EYES,where,dt});camera.updateMatrixWorld();\n');
+  h=h.replace(/camera\.lookAt\(lookS\.x,where==='out'\?\.9\+rideCamY\(\):1\.1,lookS\.z\);camera\.updateMatrixWorld\(\);try\{igPost\(\)\}catch\(e\)\{\}\}/g,'}');
+  rep(' renderer.render(scene,camera)}','window.__fin2&&__fin2();renderer.render(scene,camera)}');
+  rep("function frame(){requestAnimationFrame(frame);try{frameBody()}catch(e){window.__igErr&&__igErr(e,'frame')}}","let _nx=0;function frame(){requestAnimationFrame(frame);const a=performance.now();if(window.__stop||a<_nx)return;try{frameBody()}catch(e){}const b=performance.now();_nx=Math.max(a+30,b+Math.min(170,(b-a)*1.5))}");
+  rep('renderer.setPixelRatio(Math.min(devicePixelRatio,2))','renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))');
+  if(miss.length)throw new Error('agganci: '+miss.join(' | '));
+  h=h.replace('</head>','<style>html,body{overflow:hidden!important;background:#aee0ec!important}body>*:not(#stage){display:none!important}#stage{pointer-events:none!important}</style></head>');
+  let nf=0;window.__fin=o=>{window.__o=o;finestra(o);if(++nf===5)tell('ok')};
+  window.__igErr=()=>{};
+  document.open();document.write(h);document.close();
+ }catch(e){console.warn('finestra',e&&e.message||e);tell('no')}
+ /* si guarda dal piano di sopra della casa; lo sguardo va piano dal ponte del lago alla scuola di musica e torna */
+ function finestra(o){const c=window.__cam,still=matchMedia('(prefers-reduced-motion:reduce)').matches,a=c?c.a:still?.55:.62+.42*Math.sin(o.T*.075),p=c&&c.p||[-1,5.6,-1.5];
+  o.igor.visible=false;o.CURV.value=.004;o.camera.fov=50;o.camera.updateProjectionMatrix();o.camera.position.set(...p);o.look=a;o.camera.lookAt(p[0]-Math.sin(a)*14,-2.4,p[2]+Math.cos(a)*14);
+  document.documentElement.style.filter='brightness('+(1.12+.75*(o.SKY.nk||0)).toFixed(2)+')';window.__fin2=()=>passa(o)}
+ /* chi passa sotto la finestra: gli Igorlet dell'isola (sui mezzi di terra che si possiedono), i maestri della scuola, Carla se il bar e' aperto */
+ window.__pk=()=>P&&Math.abs((window.__o.T-P.t0)*P.sp-P.len)<.5?P.k:'';let P=null,next=4,last='';const CV={};
+ function figura(o,k,done){if(CV[k])return done(CV[k]);const c=document.createElement('canvas'),x=c.getContext('2d'),im=new Image();
+  im.onload=()=>{const C=/^[a-z]+$/.test(k);if(C){c.height=420;c.width=Math.round(420*im.width/im.height);x.drawImage(im,0,0,c.width,420)}
+   else{const s=.62;c.width=663*s;c.height=800*s;x.setTransform(s,0,0,s,0,66*s);x.drawImage(im,0,0,663,730);try{
+    if(k==='A'){IgorWig.wig(x);IgorWig.baton(x,.15)}
+    if(k==='N'){o.igorAcc(x,o.EYES,IgorNadia.LOOK);IgorNadia.hair(x);IgorNadia.dress(x)}
+    if(k==='S'){IgorSchoen.head(x);IgorSchoen.suit(x);IgorSchoen.chalk(x,.1)}}catch(e){}}
+   done(CV[k]={t:new o.THREE.CanvasTexture(c),r:c.width/c.height})};
+  im.src=/^[a-z]+$/.test(k)?'/chars/'+k+'.webp':'/igor.webp'}
+ function passa(o){const T=o.THREE,t=o.T;
+  if(!P){if(t<next||window.__ferma)return;const L=[],igs=(o.FM().igs||[]).filter(g=>!g.rest),cars=['scooter','bike','moto','tractor','car'].filter(k=>(o.FM().veh||{})[k]);
+   igs.slice(0,8).forEach(g=>{L.push('i'+g.id);if(cars.length)L.push('v'+g.id)});L.push('A','N','S','sofia','dingo');if(o.ISLES[0].on)L.push('carla','carla');
+   const A=L.filter(k=>k!==last),k=window.__chi||A[Math.floor(Math.random()*A.length)];last=k;next=t+9e9;const dir=Math.random()<.5?1:-1;
+   const go=(tex,w,h,veh)=>{const g=new T.Group(),m=o.curve(new T.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.15,side:T.DoubleSide})),pl=new T.Mesh(new T.PlaneGeometry(w,h).translate(0,h/2,0),m);g.add(pl);
+     let V=null;if(veh){V=o.mkVeh(veh);V.paint.color.set(o.FM().veh[veh].c);g.add(V.g);pl.position.y=o.VEH[veh].seat+o.IGL_RIDE;g.scale.setScalar(1.35)}
+     const d=(window.__v?6.4:10.5)+(k==='carla'?1:0),a=o.look,c=o.camera.position;P={g,pl,V,veh,dir,t0:t,sp:veh?2.1:1.05,c:[c.x-Math.sin(a)*d,c.z+Math.cos(a)*d],u:[-Math.cos(a)*-1,-Math.sin(a)*-1],flip:0,k,big:k==='carla'};
+     P.len=k==='carla'?6.4:5.6;if(!window.__v)g.scale.multiplyScalar(1.35);o.world.add(g)};
+   if(/^[iv]\d/.test(k)){const g=igs.find(x=>x.id===+k.slice(1)),v=k[0]==='v'?cars[Math.floor(Math.random()*cars.length)]:null;const f=v?1:1.6;go(o.igTex(g,''),o.IGW*f,o.IGH2*f,v)}
+   else figura(o,k,q=>{const h=k==='carla'?2.7:k==='sofia'||k==='dingo'?1.75:1.6;go(q.t,h*q.r,h)});return}
+  const s=(t-P.t0)*P.sp-P.len,q=P.dir*s;P.g.position.set(P.c[0]+P.u[0]*q,.02,P.c[1]+P.u[1]*q);P.g.visible=true;
+  P.pl.quaternion.copy(o.camera.quaternion);const r=new T.Euler().setFromQuaternion(o.camera.quaternion,'YXZ');P.pl.rotation.set(r.x*.4,r.y,0);
+  /* i disegni guardano a destra (Carla e Sofia a sinistra) */const scr=P.dir*(P.u[0]*Math.cos(r.y)-P.u[1]*Math.sin(r.y))>0?1:-1,face=/carla|sofia|dingo/.test(P.k)?-1:1;P.pl.scale.x=scr*face;
+  if(!P.veh)P.pl.position.y=Math.abs(Math.sin((t-P.t0)*(P.big?3.2:6)))*(P.big?.07:.1);
+  if(P.V){P.V.g.rotation.y=Math.atan2(-P.u[1]*P.dir,P.u[0]*P.dir);for(const w of P.V.spin)w.o.rotation[w.ax]+=o.dt*w.v}
+  if(s>P.len){o.world.remove(P.g);P=null;next=t+5+Math.random()*9}}
+})();
+</script></body></html>
