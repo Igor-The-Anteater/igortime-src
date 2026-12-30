@@ -126,6 +126,12 @@ dialog summary{cursor:pointer;text-decoration:underline;padding:10px;font-size:1
 #recap .pz b{font-weight:600}#recap .ko td{opacity:.62}#recap td:last-child{font-weight:600}
 #recap tfoot td{font-weight:600;font-size:18px;border-top:3px solid var(--ink);background:#efdcb4;padding:8px 4px}
 #recap p{font-size:14px;line-height:1.35;margin:8px 0 0;text-wrap:balance}
+#er{display:flex;align-items:center;gap:8px;margin:16px auto 0;padding:4px 14px 4px 5px;font-size:14px;border-width:2px;box-shadow:none;border-radius:999px;min-height:40px}
+#er b,.ex{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#e3b341;border:2px solid var(--ink);font-size:17px;line-height:1}
+dialog textarea{font:inherit;width:100%;min-height:110px;padding:10px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}
+#shi{display:block;margin:12px auto 0;max-width:100%;max-height:46dvh;border:3px solid var(--ink);border-radius:14px}
+#shf{display:grid;grid-template-columns:1fr 1fr;gap:8px}#shf button{font-size:15px;padding:8px 4px}#shf [aria-pressed=true]{background:var(--green)}
+.sh{display:inline-flex;gap:8px;align-items:center}.sh svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #ver{font-size:13px;margin:16px 0 0;opacity:.85}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.playing .note{opacity:1}}
@@ -213,6 +219,7 @@ dialog summary{cursor:pointer;text-decoration:underline;padding:10px;font-size:1
 <div class="row"><button class="main" id="go"></button><button id="again" hidden></button></div>
 <div class="row" id="others"></div>
 <div class="row"><button id="stat" hidden></button></div>
+<button id="er" hidden></button>
 <p id="ver"></p>
 </div></div>
 </main>
@@ -229,8 +236,10 @@ dialog summary{cursor:pointer;text-decoration:underline;padding:10px;font-size:1
 <div class="row"><button type="button" id="lst"></button><button type="button" id="lx"></button></div>
 </dialog>
 <dialog id="qdl"><h2 id="qt"></h2><p id="qp"></p><div class="row"><button type="button" class="main" id="qn"></button><button type="button" id="qy"></button></div></dialog>
-<dialog id="sdl"><h2 id="st"></h2><div class="tabs" role="tablist" id="tabs"></div><div class="tiles" id="tiles"></div><p id="ct"></p><div id="chart"></div><p id="trend"></p><p class="err" id="serr"></p><div class="row"><button type="button" id="sx"></button></div></dialog>
-<script src="dati.js?v=5"></script>
+<dialog id="sdl"><h2 id="st"></h2><div class="tabs" role="tablist" id="tabs"></div><div class="tiles" id="tiles"></div><p id="ct"></p><div id="chart"></div><p id="trend"></p><p class="err" id="serr"></p><p id="ssp"></p><div class="row"><button type="button" class="main sh" id="ssh"></button><button type="button" id="sx"></button></div></dialog>
+<dialog id="edl"><h2 id="et"></h2><p id="ep"></p><p id="ew"></p><textarea id="ex" maxlength="1000"></textarea><p class="err" id="ee" role="alert"></p><div class="row"><button type="button" class="main" id="es"></button><a class="btn" id="em" hidden></a><button type="button" id="ec"></button></div></dialog>
+<dialog id="shd"><h2 id="sht"></h2><div id="shf"><button type="button" id="sh1"></button><button type="button" id="sh2"></button></div><img id="shi" alt=""><p id="shp" role="status"></p><div class="row"><button type="button" class="main" id="shgo"></button><button type="button" id="shs"></button><button type="button" id="shx"></button></div></dialog>
+<script src="dati.js?v=6"></script>
 <script>
 const {W,D,S,P}=DATI;
 const Y=(n,k)=>[`Symphony No. ${n}`+(k?` “${k[0]}”`:''),`Sinfonia n. ${n}`+(k?` «${k[1]}»`:''),`Symphonie n° ${n}`+(k?` « ${k[2]} »`:''),`Sinfonía n.º ${n}`+(k?` «${k[3]}»`:''),`Sinfonie Nr. ${n}`+(k?` „${k[4]}“`:'')],Z=s=>Array(5).fill(s);
@@ -275,9 +284,20 @@ tier:["","Sehr berühmtes Stück","Ziemlich bekanntes Stück","Seltenes Stück"]
 in:"Anmelden",lt:"Dein Igor-Time-Konto",lp:"Die Insel und die Plattensammlung nutzen dasselbe Konto. Es bewahrt deine Punkte auf und zeigt dir, wie du besser wirst.",reg:"Klick hier, um zu igortime.com zu gehen und dich zu registrieren",back:"Wenn du dort angemeldet bist, komm zurück: Ich erkenne dich von allein.",have:"Ich habe schon ein Konto: hier anmelden",goog:"Weiter mit Google",mail:"E-Mail",pw:"Passwort",ok:"Anmelden",x:"Schließen",hi:n=>`Hallo ${n}! Deine Punkte werden in deinem Konto gespeichert.`,out:"Zum Abmelden geh zu igortime.com.",bad:"E-Mail oder Passwort stimmen nicht. Versuchen wir es noch mal?",net:"Ich erreiche das Konto gerade nicht. Du kannst trotzdem spielen.",nos:"Ich konnte nicht im Konto speichern. Deine Punkte sind auf diesem Gerät sicher.",
 stats:"Meine Statistik",d1:"Heute",d7:"Letzte 7 Tage",d30:"Letzter Monat",chart:"Bestes Ergebnis jedes Tages",none:"Hier hast du noch nicht gespielt. Spielen wir eine Runde?",one:"Komm morgen wieder: Mit zwei Tagen kann ich die Linie zeichnen.",up:n=>`Du wirst besser: ${n} Punkte mehr als am Anfang!`,flat:"Du bist beständig. Hör weiter zu!",down:n=>`${n} Punkte weniger als am Anfang. Das passiert mir auch!`}};
 
+/* condivisione e segnalazione errori */
+const TS={en:{sh:"Share",run:"Today's game at Igor's",prog:"My progress",sq:"Square",st:"Tall (stories)",save:"Save image",ok:(k,n)=>`${k} right answers out of ${n}`,can:"Can you do better?",three:"Play on at least 3 different days and you can share your chart.",saved:"Image saved!",egg:"Ah! This one reminds me of something… football?",
+er:"Report a mistake",ep:"Have you found a mistake in an answer? Tell us what is wrong and we will check it.",eh:"What is wrong?",es:"Send",em:"Send by email",ee:"I can't send it from here. You can send it by email: I have already filled it in.",e0:"Write a few words first.",ok2:"Thank you! We will check it."},
+it:{sh:"Condividi",run:"La partita di oggi da Igor",prog:"I miei progressi",sq:"Quadrata",st:"Verticale (storie)",save:"Salva immagine",ok:(k,n)=>`${k} risposte giuste su ${n}`,can:"Sai fare di meglio?",three:"Gioca in almeno 3 giorni diversi e potrai condividere il tuo grafico.",saved:"Immagine salvata!",egg:"Ah! Questo mi ricorda qualcosa… di calcistico?",
+er:"Segnala un errore",ep:"Hai trovato un errore in una risposta? Dicci cosa non va e lo controlleremo.",eh:"Che cosa non va?",es:"Invia",em:"Invia per email",ee:"Da qui non riesco a inviarla. Puoi mandarla per email: l'ho già compilata.",e0:"Prima scrivi due parole.",ok2:"Grazie! Lo controlleremo."},
+fr:{sh:"Partager",run:"La partie du jour chez Igor",prog:"Mes progrès",sq:"Carrée",st:"Verticale (stories)",save:"Enregistrer l'image",ok:(k,n)=>`${k} bonnes réponses sur ${n}`,can:"Tu peux faire mieux ?",three:"Joue au moins 3 jours différents et tu pourras partager ton graphique.",saved:"Image enregistrée !",egg:"Ah ! Ça me rappelle quelque chose… du football ?",
+er:"Signaler une erreur",ep:"Tu as trouvé une erreur dans une réponse ? Dis-nous ce qui ne va pas et nous vérifierons.",eh:"Qu'est-ce qui ne va pas ?",es:"Envoyer",em:"Envoyer par e-mail",ee:"Je n'arrive pas à l'envoyer d'ici. Tu peux l'envoyer par e-mail : il est déjà rempli.",e0:"Écris d'abord quelques mots.",ok2:"Merci ! Nous allons vérifier."},
+es:{sh:"Compartir",run:"La partida de hoy con Igor",prog:"Mis progresos",sq:"Cuadrada",st:"Vertical (historias)",save:"Guardar imagen",ok:(k,n)=>`${k} respuestas correctas de ${n}`,can:"¿Puedes hacerlo mejor?",three:"Juega al menos 3 días distintos y podrás compartir tu gráfico.",saved:"¡Imagen guardada!",egg:"¡Ah! Esto me recuerda algo… ¿de fútbol?",
+er:"Avisar de un error",ep:"¿Has encontrado un error en una respuesta? Dinos qué falla y lo comprobaremos.",eh:"¿Qué falla?",es:"Enviar",em:"Enviar por correo",ee:"Desde aquí no puedo enviarlo. Puedes mandarlo por correo: ya está escrito.",e0:"Escribe antes unas palabras.",ok2:"¡Gracias! Lo comprobaremos."},
+de:{sh:"Teilen",run:"Das heutige Spiel bei Igor",prog:"Meine Fortschritte",sq:"Quadratisch",st:"Hochformat (Stories)",save:"Bild speichern",ok:(k,n)=>`${k} von ${n} Antworten richtig`,can:"Schaffst du mehr?",three:"Spiel an mindestens 3 verschiedenen Tagen, dann kannst du deine Kurve teilen.",saved:"Bild gespeichert!",egg:"Ah! Das erinnert mich an etwas… mit Fußball?",
+er:"Fehler melden",ep:"Hast du in einer Antwort einen Fehler gefunden? Sag uns, was nicht stimmt, und wir prüfen es.",eh:"Was stimmt nicht?",es:"Senden",em:"Per E-Mail senden",ee:"Von hier aus klappt es nicht. Du kannst es per E-Mail schicken: Der Text ist schon fertig.",e0:"Schreib zuerst ein paar Worte.",ok2:"Danke! Wir prüfen es."}};
 /* altri compositori, solo come risposte sbagliate */
 const EX=['Franz Schubert','Johannes Brahms','Franz Liszt','Giuseppe Verdi','Vincenzo Bellini','Gaetano Donizetti','Luigi Cherubini','Gaspare Spontini','Étienne Méhul','Georges Bizet','Charles Gounod','Jean-Philippe Rameau','Antonio Vivaldi','Antonio Salieri','Domenico Cimarosa','François-Adrien Boieldieu','Louis Spohr','Camille Saint-Saëns'];
-const VER=5,VD='2026-12-30';
+const VER=6,VD='2026-12-30';
 const TB={en:{jk:["Ask Maestro Stravigor", "once per game · half base, no bonus", "In my opinion… it is one of these two!", "But this answer will be worth half its base, with no bonus.", "Answer given with Maestro Stravigor's help: half base, no bonus."],was:[n=>`It was ${n}! And do you know which piece it is?`,n=>`It was ${n}! Last one: which movement?`],lens:["Here is the magnifying glass! Drag it over the score.", "Put the glass away"],out:["Do you really want to leave?", "You will lose your progress in this game.", "Keep playing", "Leave"],r:['','Well-known','Rare','Epic'],q:{c:'Composer',t:'Title',m:'Movement'},h:['Question','Base','Bonus','Points'],tot:'Total',how:'Always 7 questions: 5 composers and 2 extras (title or movement). Base: well-known 50, rare 75, epic 100, extras 50. Bonus: starts at 50 and shrinks with time.',v:'Version'},
 it:{jk:["Chiedi a Maestro Stravigor", "una volta a partita · metà base, niente bonus", "Secondo me… è una di queste due!", "Però questa risposta varrà la metà della base, e senza bonus.", "Risposta data con l'aiuto di Maestro Stravigor: metà base, niente bonus."],was:[n=>`Era ${n}! E sai che pezzo è?`,n=>`Era ${n}! Ultima: quale movimento?`],lens:["Eccoti la lente d'ingrandimento! Trascinala sulla partitura.", "Togli la lente"],out:["Vuoi veramente uscire?", "Perdi il progresso di questa partita.", "Continuo a giocare", "Esci"],r:['','Conosciuto','Raro','Epico'],q:{c:'Compositore',t:'Titolo',m:'Movimento'},h:['Domanda','Base','Bonus','Punti'],tot:'Totale',how:'Sempre 7 domande: 5 compositori e 2 approfondimenti (titolo o movimento). Base: conosciuto 50, raro 75, epico 100, approfondimenti 50. Bonus: parte da 50 e cala col tempo.',v:'Versione'},
 fr:{jk:["Demander à Maestro Stravigor", "une fois par partie · moitié de la base, sans bonus", "À mon avis… c'est l'une de ces deux !", "Mais cette réponse vaudra la moitié de la base, sans bonus.", "Réponse donnée avec l'aide de Maestro Stravigor : moitié de la base, sans bonus."],was:[n=>`C'était ${n} ! Et tu sais quel morceau c'est ?`,n=>`C'était ${n} ! Dernière question : quel mouvement ?`],lens:["Voici la loupe ! Fais-la glisser sur la partition.", "Ranger la loupe"],out:["Tu veux vraiment sortir ?", "Tu perdras ta progression dans cette partie.", "Je continue", "Sortir"],r:['','Connu','Rare','Épique'],q:{c:'Compositeur',t:'Titre',m:'Mouvement'},h:['Question','Base','Bonus','Points'],tot:'Total',how:'Toujours 7 questions : 5 compositeurs et 2 en plus (titre ou mouvement). Base : connu 50, rare 75, épique 100, questions en plus 50. Bonus : part de 50 et diminue avec le temps.',v:'Version'},
@@ -364,6 +384,7 @@ const best=(m,days)=>Math.max(0,...Object.entries(H[m]).filter(([k])=>!days||k>=
 /* ---- schermate ---- */
 const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
 const HI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg>';
+const SI2='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg>';
 const badge=f=>el('span',TB[L].r[f],'badge r'+f);
 const sum=q=>{const g=q.ans.filter(a=>a.ok);return g.length?`${num(g.reduce((x,a)=>x+a.b,0))} + ${TB[L].h[2].toLowerCase()} ${num(g.reduce((x,a)=>x+a.x,0),1)} = ${num(q.pt,1)}`:'0'};
 function arrow(){const b=el('button',null,'dn');b.setAttribute('aria-label','↓');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M4 12.5l8 8 8-8"/></svg>';b.onclick=()=>$('go').scrollIntoView({block:'center',behavior:'smooth'});return b}
@@ -385,11 +406,13 @@ function render(){
  if(state==='picking')say.append(s.look[mode]);
  if(state==='ask'){if(lens){const g=el('img',null,'ig');g.src='igor.webp';g.alt='';say.append(g,TB[L].lens[0],el('small',s.ask[step]))}else if(help){const g=el('img',null,'ig');g.src='stravigor.webp';g.alt='';say.append(g,TB[L].jk[2],el('small',TB[L].jk[3]))}
   else{const la=q.ans.at(-1);say.append(la&&!la.ok?TB[L].was[step==='t'?0:1](step==='t'?NM[q.w.c]:q.w.t[li()]):s.ask[step])}}
- if(state==='answer'){const all=q.ans.every(a=>a.ok);say.append(all?(q.ans.length>1?s.full:mode==='b'?s.yesb:s.yes):s.no,info(q));btn=n<NQ-1?s.next[mode]:s.see}
+ if(state==='answer'){const all=q.ans.every(a=>a.ok);say.append(q.w.e&&q.ans[0].ok?TS[L].egg:all?(q.ans.length>1?s.full:mode==='b'?s.yesb:s.yes):s.no,info(q));btn=n<NQ-1?s.next[mode]:s.see}
  if(state==='end'){const f=points/MAX;say.append(el('b',s.res(num(points,1))),el('br'),s.rank[f<.2?0:f<.4?1:f<.6?2:f<.8?3:4],el('small',s.det(right,asked,Math.round(total))));if(isRec)say.append(el('small','★ '+s.rec));if(noSave)say.append(el('small',s.nos));btn=s.restart}
  $('go').textContent=btn;$('go').hidden=!btn;$('again').textContent=s.again;$('again').hidden=!near;
  $('modes').hidden=state!=='home';for(const m of MODES){const b=$('m'+m);b.textContent=s[m];b.append(el('small',s[m+'s']));const r=best(m);if(r)b.append(el('small','★ '+num(r)))}
  const o2=$('others');o2.textContent='';if(state==='end')MODES.filter(m=>m!==mode).forEach(m=>{const b=el('button',s.to[m]);b.onclick=()=>story(m);o2.append(b)});if(state==='end'){const b=el('button',null,'hb');b.innerHTML=HI;b.append('Home');b.onclick=home;o2.append(b)}
+ if(state==='end'&&points>0){const b=el('button',null,'sh');b.innerHTML=SI2;b.append(TS[L].sh);b.onclick=()=>share('run');o2.prepend(b)}
+ $('er').hidden=!(state==='answer'||state==='end');$('er').textContent='';$('er').append(el('b','!'),TS[L].er);
  $('stat').textContent=s.stats;$('stat').hidden=!acc.user||!(state==='home'||state==='end');
  $('stage').hidden=state==='end'||(play&&!snd());$('stage').classList.toggle('near',near);$('stage').classList.toggle('tale',state==='story');look(near);
  $('sw').hidden=!(play&&pag());$('zb').textContent=lens?TB[L].lens[1]:s.zoom;document.body.classList.toggle('lens',lens);say.classList.toggle('tip',(lens||!!help)&&state==='ask');$('jk').hidden=!(state==='ask'&&!joker);$('jk').lastElementChild.textContent='';$('jk').lastElementChild.append(TB[L].jk[0],el('small',TB[L].jk[1]));
@@ -491,7 +514,7 @@ function stats(){const s=t();$('st').textContent=s.stats;$('sx').textContent=s.c
   if(a.length>1){sv('polyline',{points:a.map(v=>px(v[0])+','+py(v[1])).join(' '),fill:'none',stroke:'#1f7a78','stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'},g);tx(X0+4,190,fm(a[0][0]),'start');tx(X1,190,fm(a[a.length-1][0]),'end')}else tx((X0+X1)/2,190,fm(a[0][0]),'middle');
   a.forEach(([k,v],i)=>{const e=sv('circle',{cx:px(k),cy:py(v),r:a.length>40?2.5:4.5,fill:'#1f7a78',stroke:'#f7ecd4','stroke-width':1.5},g);sv('title',{},e).textContent=fm(k)+': '+num(v);if(i===a.length-1)tx(px(k),py(v)-10,num(v),a.length>1?'end':'middle',1)});
   if(a.length===1)tr=s.one;else{const h=Math.max(1,Math.floor(a.length/2)),av=z=>z.reduce((p,v)=>p+v[1],0)/z.length,df=Math.round(av(a.slice(-h))-av(a.slice(0,h)));tr=Math.abs(df)<15?s.flat:df>0?s.up(df):s.down(-df)}}
- $('trend').textContent=tr}
+ $('trend').textContent=tr;const can=a.length>2;$('ssh').hidden=!can;$('ssh').innerHTML=SI2;$('ssh').append(TS[L].sh);$('ssp').textContent=can?'':TS[L].three}
 const openStats=()=>{tab=mode;$('dlg').close();stats();$('sdl').showModal()};
 $('stat').onclick=$('lst').onclick=openStats;$('sx').onclick=()=>$('sdl').close();
 /* ---- account di Igor Time (stesso Firebase del sito: chi e' gia' entrato su igortime.com qui e' gia' riconosciuto).
@@ -516,6 +539,48 @@ const lerr=e=>{const c=e&&e.code||'';if(c==='auth/popup-closed-by-user'||c==='au
 $('acct').onclick=()=>{$('lerr').textContent='';dlg();$('dlg').showModal()};$('lx').onclick=()=>$('dlg').close();
 $('lg').onclick=async()=>{$('lerr').textContent='';if(!acc.f)return lerr();try{await acc.f.signInWithPopup(acc.f.auth,new acc.f.GoogleAuthProvider());$('dlg').close()}catch(e){lerr(e)}};
 $('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';if(!acc.f)return lerr();try{await acc.f.signInWithEmailAndPassword(acc.f.auth,$('lm').value.trim(),$('lpw').value);$('lpw').value='';$('dlg').close()}catch(e){lerr(e)}};
+/* ---- condividi: immagine quadrata 1080x1080 oppure verticale 1080x1920 ---- */
+const SH={kind:'run',tall:false,m:'g',blob:null,k:0},IG=new Image();IG.src='igor.webp';
+function share(kind){SH.kind=kind;SH.m=kind==='run'?mode:tab;$('sdl').close();paint();$('shd').showModal()}
+async function card(){
+ const T=TS[L],s=t(),H2=SH.tall?1920:1080,m=SH.m,c=document.createElement('canvas');c.width=1080;c.height=H2;const x=c.getContext('2d'),ink='#2b2018',cream='#f7ecd4',green='#a6d61e';
+ try{await Promise.all([document.fonts.load('600 60px Fredoka'),document.fonts.load('400 40px Fredoka'),IG.decode()])}catch(e){}
+ const[w1,w2,f1,f2]={g:['#2c5f5e','#275655','#8a5a38','#7b4e2f'],b:['#7a4038','#6f3932','#5b3b2b','#4f3225'],p:['#34467a','#2e3e6e','#80563c','#724b33']}[m];
+ const box=(X,Y,w,h,r,fill,lw=8)=>{x.beginPath();x.roundRect(X,Y,w,h,r);x.fillStyle=fill;x.fill();if(lw){x.lineWidth=lw;x.strokeStyle=ink;x.stroke()}};
+ const tx=(v,X,Y,size,max,col=ink,b=600,al='center')=>{do x.font=`${b} ${size}px Fredoka,"Trebuchet MS",sans-serif`;while(x.measureText(v).width>max&&(size-=2)>18);x.textAlign=al;x.textBaseline='middle';x.fillStyle=col;x.fillText(v,X,Y);return x.measureText(v).width};
+ x.fillStyle=w1;x.fillRect(0,0,1080,H2);x.fillStyle=w2;for(let i=0;i<1080;i+=120)x.fillRect(i,0,60,H2);
+ const fy=H2-(SH.tall?330:150);x.fillStyle=f1;x.fillRect(0,fy,1080,H2-fy);x.fillStyle=cream;x.fillRect(0,fy-26,1080,26);x.fillStyle=ink;x.fillRect(0,fy-30,1080,5);x.fillRect(0,fy-3,1080,5);x.fillStyle=f2;for(let y=fy+55;y<H2;y+=60)x.fillRect(0,y,1080,6);
+ const top=SH.tall?(SH.kind==='run'?230:170):34;tx(s.title,540,top+38,68,1000,cream);
+ x.font='600 42px Fredoka';const pw=x.measureText(s[m]).width+80;box(540-pw/2,top+92,pw,72,36,green,6);tx(s[m],540,top+129,42,900);
+ const by=top+(SH.tall&&SH.kind==='run'?250:200),bh=SH.kind==='run'?(SH.tall?620:370):(SH.tall?780:480);box(60,by,960,bh,48,cream);
+ if(SH.kind==='run'){tx((isRec?'★ ':'')+(isRec?s.rec:T.run),540,by+bh*.19,58,860);tx(s.res(num(points,1)),540,by+bh*.52,SH.tall?170:150,860,'#1f7a78');tx(T.ok(right,asked),540,by+bh*.84,42,860,ink,400)}
+ else{tx(T.prog,540,by+56,56,860);
+  const a=Object.entries(H[m]).sort((p,q)=>p[0]<q[0]?-1:1).slice(-90),D8=k=>Date.parse(k+'T12:00'),mx=Math.max(...a.map(v=>v[1])),X0=130,X1=950,Y1=by+150,Y0=by+bh-190,d0=D8(a[0][0]),d1=D8(a.at(-1)[0]),px=k=>X0+(D8(k)-d0)/(d1-d0)*(X1-X0),py=v=>Y0-(Y0-Y1)*v/mx,fm=k=>new Date(D8(k)).toLocaleDateString(L,{day:'numeric',month:'short'});
+  x.strokeStyle='#2b201866';x.lineWidth=4;x.beginPath();x.moveTo(X0-30,Y0);x.lineTo(X1+30,Y0);x.stroke();
+  x.beginPath();a.forEach((v,i)=>x[i?'lineTo':'moveTo'](px(v[0]),py(v[1])));x.lineJoin=x.lineCap='round';x.strokeStyle='#1f7a78';x.lineWidth=11;x.stroke();
+  a.forEach(v=>{x.beginPath();x.arc(px(v[0]),py(v[1]),a.length>30?7:13,0,7);x.fillStyle='#1f7a78';x.fill();x.lineWidth=5;x.strokeStyle=cream;x.stroke()});
+  const l=a.at(-1);tx(num(l[1]),px(l[0]),py(l[1])-38,40,200,ink,600);tx(fm(a[0][0]),X0-30,Y0+30,30,300,ink,400,'left');tx(fm(l[0]),X1+30,Y0+30,30,300,ink,400,'right');
+  [['d1',1],['d7',7],['d30',30]].forEach(([k,d],i)=>{const X=220+i*320,b=best(m,d);tx(b?num(b):'–',X,by+bh-88,54,280);tx(s[k],X,by+bh-38,30,290,ink,400)})}
+ /* Igor per terra, il fumetto e l'indirizzo accanto */
+ const free=H2-(by+bh),iw=Math.min(SH.tall?600:430,(free-(SH.tall?70:16))*420/462),ih=iw*462/420,ix=SH.tall?30:50,iy=H2-ih-(SH.tall?60:10);x.fillStyle='#0003';x.beginPath();x.ellipse(ix+iw*.52,iy+ih*.96,iw*.42,iw*.06,0,0,7);x.fill();x.drawImage(IG,ix,iy,iw,ih);
+ const rx=ix+iw+20,rw=1040-rx,cy=SH.tall?iy+ih*.3:H2-free/2-75;box(rx,cy-52,rw,104,40,cream,6);tx(T.can,rx+rw/2,cy+2,44,rw-50);
+ box(rx,cy+72,rw,118,59,green,8);tx('igortime.com',rx+rw/2,cy+133,72,rw-60);
+ return new Promise(k=>c.toBlob(k,'image/png'))}
+async function paint(){const T=TS[L],s=t(),k=++SH.k;$('sht').textContent=T.sh;$('sh1').textContent=T.sq;$('sh2').textContent=T.st;$('sh1').setAttribute('aria-pressed',!SH.tall);$('sh2').setAttribute('aria-pressed',SH.tall);$('shgo').textContent=T.sh;$('shs').textContent=T.save;$('shx').textContent=s.close;$('shp').textContent='';
+ SH.blob=null;$('shgo').disabled=$('shs').disabled=true;if(!navigator.canShare)$('shgo').hidden=true;const b=await card();if(k!==SH.k)return;SH.blob=b;URL.revokeObjectURL($('shi').src);$('shi').src=URL.createObjectURL(b);$('shi').alt=(SH.kind==='run'?s.res(num(points,1)):T.prog)+' · igortime.com';$('shgo').disabled=$('shs').disabled=false;
+ $('shgo').hidden=!(navigator.canShare&&navigator.canShare({files:[pic()]}));$('shs').classList.toggle('main',$('shgo').hidden)}
+const pic=()=>new File([SH.blob],`igortime-${SH.kind==='run'?'score':'progress'}-${day()}.png`,{type:'image/png'});
+$('sh1').onclick=()=>{SH.tall=false;paint()};$('sh2').onclick=()=>{SH.tall=true;paint()};$('shx').onclick=()=>$('shd').close();$('ssh').onclick=()=>share('prog');
+$('shgo').onclick=async()=>{const s=t(),x=SH.kind==='run'?`${s.title}: ${s.res(num(points,1))} ${TS[L].can}`:`${s.title}: ${TS[L].prog}`;try{await navigator.share({files:[pic()],text:x+' igortime.com'})}catch(e){if(e.name!=='AbortError')$('shs').click()}};
+$('shs').onclick=()=>{const a=el('a');a.href=$('shi').src;a.download=pic().name;document.body.append(a);a.click();a.remove();$('shp').textContent=TS[L].saved};
+/* ---- segnala un errore: chi ha l'account la manda all'archivio (gramerr), altrimenti email gia' compilata ---- */
+let ER=null;
+$('er').onclick=()=>{const T=TS[L],q=state==='answer'?cur():null;ER=q?{game:mode,disc:q.a||0,sheet:q.s||0,work:q.w.c+' - '+q.w.t[0]+(q.m?' - '+q.m:''),step,answers:opts.map(o=>(o.ok?'*':'')+(picked===o?'>':'')+o.l[0]).join(' | ').slice(0,600)}:{game:mode,disc:0,sheet:0,work:run.map(q=>`${q.a||'-'}/${q.s||'-'} ${q.w.c}`).join(', ').slice(0,600),step:'end',answers:''};
+ $('et').textContent=T.er;$('ep').textContent=T.ep;$('ew').textContent=q?`${NM[q.w.c]} · ${q.w.t[li()]}`:'';$('ex').value='';$('ex').placeholder=T.eh;$('ex').setAttribute('aria-label',T.eh);$('ex').hidden=false;$('ee').textContent='';$('es').textContent=T.es;$('es').hidden=false;$('es').disabled=false;$('em').textContent=T.em;$('em').hidden=true;$('ec').textContent=t().close;$('edl').showModal()};
+$('ec').onclick=()=>$('edl').close();
+$('es').onclick=async()=>{const T=TS[L],x=$('ex').value.trim();if(!x){$('ee').textContent=T.e0;$('ex').focus();return}$('ee').textContent='';$('es').disabled=true;const o={...ER,text:x,lang:L,ver:VER};
+ try{const f=acc.f;if(!f||!acc.user)throw 0;await Promise.race([f.addDoc(f.collection(f.db,'gramerr'),{...o,by:acc.user.uid,nick:acc.name().slice(0,40),at:f.serverTimestamp(),st:'open'}),new Promise((_,n)=>setTimeout(()=>n(1),6000))]);$('ep').textContent=T.ok2;$('ex').hidden=$('es').hidden=true;$('ew').textContent=''}
+ catch(e){$('es').hidden=true;$('ee').textContent=T.ee;$('em').hidden=false;$('em').href='mailto:theigortime@gmail.com?subject='+encodeURIComponent('Igor Gramophone Quiz: '+T.er)+'&body='+encodeURIComponent(x+'\n\n---\n'+Object.entries(o).filter(([k])=>k!=='text').map(([k,v])=>k+': '+v).join('\n'))}};
 render();
 acc.load().catch(e=>console.warn('account',e));
 </script>
