@@ -33,9 +33,10 @@ button:disabled{cursor:default;color:var(--ink)}
 #bar i{display:block;height:100%;width:100%;background:var(--green);transform-origin:left}
 #stage{position:relative;width:100%;height:min(113vw,50dvh,470px);min-height:250px;overflow:hidden;transition:height .7s ease}
 #stage::before{content:"";position:absolute;inset:0 0 auto;height:26px;background:linear-gradient(var(--wall),transparent);z-index:1}
+#stage.tale{height:min(113vw,43dvh,470px);min-height:210px}
 #stage.near{height:min(70vw,33dvh,300px);min-height:170px}
 .p #stage.near{height:min(50vw,22dvh,220px);min-height:130px}
-@media (max-height:820px){.ans #stage.near{height:16dvh;min-height:104px}.ans #sheet{max-height:24dvh}.p.ans #sheet{max-height:15dvh}}
+@media (max-height:820px){.ans #stage.near{height:16dvh;min-height:104px}.ans #sv{max-height:24dvh}.p.ans #sv{max-height:15dvh}}
 #stage svg{width:100%;height:100%;overflow:visible;display:block}
 #low{flex:1;background:var(--floor);padding:12px 0 calc(24px + env(safe-area-inset-bottom))}
 .bare #low{background:none;padding-top:0}
@@ -57,13 +58,34 @@ body.b .gr,body:not(.b) .li,body:not(.p) .pp{display:none}
 .playing .note{animation:fly 2.6s ease-out infinite}
 @keyframes fly{0%{opacity:0;transform:translate(0,8px)}20%{opacity:1}100%{opacity:0;transform:translate(-86px,-40px)}}
 #boat{animation:bob 5s ease-in-out infinite alternate}@keyframes bob{to{transform:translate(9px,1px) rotate(1deg)}}
-#sheet{display:block;width:100%;padding:8px;background:#fff;margin:0 0 4px;overflow:hidden;max-height:44dvh;position:relative;border-radius:12px}
-.p #sheet{max-height:27dvh}
-#sheet img{display:block;width:100%}
-#sheet span{position:absolute;right:8px;bottom:8px;background:var(--green);border:2px solid var(--ink);border-radius:10px;padding:2px 10px;font-size:14px}
-#zoom{position:fixed;inset:0;z-index:15;background:#fff;overflow:auto}
-#zoom img{display:block;width:max(100%,1100px);height:auto}
-#zoom button{position:fixed;right:12px;top:12px;z-index:16}
+#sw{position:relative}
+#sheet{padding:8px;background:#fff;margin:0 0 4px;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:12px;cursor:zoom-in}
+#sv{overflow:hidden;max-height:44dvh}.p #sv{max-height:27dvh}
+#sv img{display:block;width:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}
+#zb{position:absolute;right:10px;bottom:10px;background:var(--green);border-width:2px;border-radius:10px;padding:2px 10px;font-size:14px;box-shadow:none}
+.lens #sheet{cursor:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.lens #sv,.p.lens #sv,.p.ans.lens #sv,.ans.lens #sv{max-height:44dvh}
+.lens #zb{position:static;display:block;margin:10px auto 4px;padding:6px 14px}
+.rule{display:flex;align-items:center;gap:12px;margin-top:8px}
+#recap .rule p,.rule p{flex:1;margin:0;font-size:12.5px;line-height:1.35;text-align:left;text-wrap:pretty}
+.dn{flex:none;width:24px;height:24px;border-width:2px;box-shadow:none;padding:0;border-radius:50%;background:var(--green);animation:dn 1.1s ease-in-out infinite alternate}
+.dn svg{animation:dv .55s ease-in-out infinite alternate;width:14px;height:14px;fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+.dn.fix{position:fixed;right:max(1px,calc(50vw - 282px));bottom:calc(18px + env(safe-area-inset-bottom));z-index:5}
+@keyframes dv{from{transform:translateY(-1.5px)}to{transform:translateY(2px)}}
+@keyframes dn{from{box-shadow:0 0 0 1px #d8ff5c88,0 0 4px 1px #c8ff2e}to{box-shadow:0 0 0 3px #d8ff5c66,0 0 12px 5px #c8ff2e}}
+#jk{display:flex;align-items:center;gap:10px;margin:14px auto 0;padding:5px 16px 5px 8px;background:#f3d98b;font-weight:600;line-height:1.2}
+#jk img{width:44px}#jk small{display:block;font-weight:400;font-size:13px}
+#sg{position:fixed;left:0;top:0;width:128px;z-index:13;pointer-events:none;transition:transform .6s cubic-bezier(.45,0,.3,1);filter:drop-shadow(0 6px 6px #0005)}
+#opts .glow{background:#ffe98a;border-color:#a86f00;box-shadow:0 0 0 4px #ffe98a88,0 0 24px 6px #ffd84a,0 4px 0 #a86f00;animation:glow 1.1s ease-in-out infinite alternate}
+#opts .bump{animation:bump .35s ease-out,glow 1.1s .35s ease-in-out infinite alternate}#opts .dim{opacity:.5}
+@keyframes glow{to{box-shadow:0 0 0 7px #ffe98a66,0 0 34px 12px #ffd84a,0 4px 0 #a86f00}}@keyframes bump{35%{transform:translate(9px,5px) rotate(1deg)}}
+#recap .jf{position:absolute;left:calc(100% + 2px);top:50%;width:22px;transform:translateY(-50%)}.jl{width:26px;vertical-align:-8px;margin-right:6px}
+#lens{position:fixed;left:0;top:0;z-index:12;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);pointer-events:none;touch-action:none}
+#lens.touch{pointer-events:auto}
+#lens::before{content:"";position:absolute;left:72%;top:80%;width:58%;height:30px;background:#a8693f;border:4px solid var(--ink);border-radius:8px 18px 18px 8px;transform:rotate(45deg);transform-origin:0 50%}
+#lens i{position:absolute;inset:0;background:#fff no-repeat;border:7px solid #e3b341;outline:4px solid var(--ink);box-shadow:inset 0 0 0 3px var(--ink),inset 10px 14px 26px #7fc4ea55,0 10px 22px #0006;border-radius:56% 44% 52% 48%/47% 55% 45% 53%;animation:blob 5s ease-in-out infinite alternate}
+@keyframes blob{50%{border-radius:47% 53% 45% 55%/55% 46% 54% 45%}to{border-radius:53% 47% 57% 43%/45% 52% 48% 55%}}
+#say.tip{position:relative;padding-left:84px;min-height:78px}#say .ig{position:absolute;left:12px;top:50%;width:62px;transform:translateY(-50%)}
 #opts{display:grid;gap:9px;margin-top:8px}
 #opts button{font-size:17px;line-height:1.2}
 #opts .ok{background:var(--green)}#opts .ko{background:var(--red);color:#fff}
@@ -93,11 +115,14 @@ dialog summary{cursor:pointer;text-decoration:underline;padding:10px;font-size:1
 #homeb{padding:5px 8px;line-height:0}#homeb svg,.hb svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .hb{display:inline-flex;gap:8px;align-items:center}
 @media (max-width:480px){.away h1{font-size:0}}
-#recap table{width:100%;border-collapse:separate;border-spacing:0;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:18px;overflow:hidden;font-variant-numeric:tabular-nums;font-size:15px}
+#recap table{table-layout:fixed;width:100%;border-collapse:separate;border-spacing:0;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:18px;overflow:hidden;font-variant-numeric:tabular-nums;font-size:15px}
 #recap td,#recap th{padding:5px 4px;text-align:center;font-weight:400;line-height:1.25}
 #recap thead th{font-weight:600;background:var(--green);border-bottom:3px solid var(--ink)}
-#recap .pz th{border-top:2px solid #2b201855;padding-top:9px;text-wrap:balance}
+#recap .pz th{border-top:2px solid #2b201855;padding-top:9px}
 #recap tbody:first-of-type .pz th{border-top:0}
+#recap thead th:first-child{width:43%}
+#recap .mk{position:relative}#recap .mk i{position:absolute;right:calc(100% + 5px);font-style:normal}
+.pill{display:block;border:2px solid var(--ink);border-radius:16px;padding:5px 12px;margin:0 6px;line-height:1.3;text-wrap:balance}.nw{white-space:nowrap}
 #recap .pz b{font-weight:600}#recap .ko td{opacity:.62}#recap td:last-child{font-weight:600}
 #recap tfoot td{font-weight:600;font-size:18px;border-top:3px solid var(--ink);background:#efdcb4;padding:8px 4px}
 #recap p{font-size:14px;line-height:1.35;margin:8px 0 0;text-wrap:balance}
@@ -180,9 +205,10 @@ dialog summary{cursor:pointer;text-decoration:underline;padding:10px;font-size:1
   <image id="igor" href="igor.webp" width="112" height="123"/>
 </svg></div>
 <div id="low"><div class="in">
-<button id="sheet" hidden><img alt=""><span></span></button>
+<div id="sw" hidden><div id="sheet" tabindex="-1"><div id="sv"><img alt="" draggable="false"></div></div><button id="zb"></button></div>
 <div class="modes" id="modes"><button id="mg"></button><button id="mb"></button><button id="mp"></button></div>
 <div id="opts"></div>
+<button id="jk" hidden><img src="stravigor.webp" alt=""><span></span></button>
 <div id="recap"></div>
 <div class="row"><button class="main" id="go"></button><button id="again" hidden></button></div>
 <div class="row" id="others"></div>
@@ -190,7 +216,8 @@ dialog summary{cursor:pointer;text-decoration:underline;padding:10px;font-size:1
 <p id="ver"></p>
 </div></div>
 </main>
-<div id="zoom" hidden><button></button><img alt=""></div>
+<div id="lens" hidden><i></i></div>
+<img id="sg" src="stravigor.webp" alt="" hidden>
 <dialog id="dlg">
 <h2 id="lt"></h2><p id="lp"></p>
 <div id="lin"><a class="btn" id="lreg" href="https://igortime.com/" target="_blank" rel="noopener"></a><p id="lback"></p>
@@ -201,8 +228,9 @@ dialog summary{cursor:pointer;text-decoration:underline;padding:10px;font-size:1
 <p class="err" id="lerr" role="alert"></p>
 <div class="row"><button type="button" id="lst"></button><button type="button" id="lx"></button></div>
 </dialog>
+<dialog id="qdl"><h2 id="qt"></h2><p id="qp"></p><div class="row"><button type="button" class="main" id="qn"></button><button type="button" id="qy"></button></div></dialog>
 <dialog id="sdl"><h2 id="st"></h2><div class="tabs" role="tablist" id="tabs"></div><div class="tiles" id="tiles"></div><p id="ct"></p><div id="chart"></div><p id="trend"></p><p class="err" id="serr"></p><div class="row"><button type="button" id="sx"></button></div></dialog>
-<script src="dati.js?v=4"></script>
+<script src="dati.js?v=5"></script>
 <script>
 const {W,D,S,P}=DATI;
 const Y=(n,k)=>[`Symphony No. ${n}`+(k?` “${k[0]}”`:''),`Sinfonia n. ${n}`+(k?` «${k[1]}»`:''),`Symphonie n° ${n}`+(k?` « ${k[2]} »`:''),`Sinfonía n.º ${n}`+(k?` «${k[3]}»`:''),`Sinfonie Nr. ${n}`+(k?` „${k[4]}“`:'')],Z=s=>Array(5).fill(s);
@@ -210,7 +238,7 @@ const X={Raff:[Y(5,Z('Lenore')),Y(1,Z('An das Vaterland')),Y(8,Z('Frühlingsklä
 Rossini:[['The Barber of Seville','Il barbiere di Siviglia','Le Barbier de Séville','El barbero de Sevilla','Der Barbier von Sevilla'],['Cinderella','La Cenerentola','Cendrillon','La Cenicienta','Aschenputtel'],['The Thieving Magpie','La gazza ladra','La Pie voleuse','La urraca ladrona','Die diebische Elster'],Z('Semiramide'),['The Italian Girl in Algiers','L’italiana in Algeri','L’Italienne à Alger','La italiana en Argel','Die Italienerin in Algier']],
 Berlioz:[['Symphonie fantastique','Sinfonia fantastica','Symphonie fantastique','Sinfonía fantástica','Symphonie fantastique'],['Harold in Italy','Aroldo in Italia','Harold en Italie','Haroldo en Italia','Harold in Italien'],['Romeo and Juliet','Romeo e Giulietta','Roméo et Juliette','Romeo y Julieta','Roméo et Juliette'],['The Trojans','I Troiani','Les Troyens','Los troyanos','Die Trojaner']],
 Schumann:[Y(2),Y(4),Z('Genoveva'),['Scenes from Goethe’s Faust','Scene dal Faust di Goethe','Scènes de Faust','Escenas del Fausto de Goethe','Szenen aus Goethes Faust']],
-Haydn:[Y(94,['Surprise','La sorpresa','La Surprise','La sorpresa','Mit dem Paukenschlag']),Y(101,['The Clock','La pendola','L’Horloge','El reloj','Die Uhr']),Y(104,['London','Londra','Londres','Londres','London']),['The Seasons','Le stagioni','Les Saisons','Las estaciones','Die Jahreszeiten']],
+Haydn:[Y(94),Y(101),Y(104),['The Seasons','Le stagioni','Les Saisons','Las estaciones','Die Jahreszeiten']],
 Weber:[Z('Preciosa'),Z('Abu Hassan')],Wagner:[Z('Tannhäuser'),['The Flying Dutchman','L’olandese volante','Le Vaisseau fantôme','El holandés errante','Der fliegende Holländer'],Z('Parsifal'),['Tristan and Isolde','Tristano e Isotta','Tristan et Isolde','Tristán e Isolda','Tristan und Isolde']],
 Mendelssohn:[['The Hebrides','Le Ebridi','Les Hébrides','Las Hébridas','Die Hebriden'],Z('Elias'),['St Paul','Paulus','Paulus','San Pablo','Paulus']],
 Halévy:[Z('La reine de Chypre'),Z('Charles VI'),Z('L’éclair'),Z('Le val d’Andorre')],Hérold:[Z('Marie'),Z('La clochette'),Z('Le muletier')],
@@ -249,12 +277,12 @@ stats:"Meine Statistik",d1:"Heute",d7:"Letzte 7 Tage",d30:"Letzter Monat",chart:
 
 /* altri compositori, solo come risposte sbagliate */
 const EX=['Franz Schubert','Johannes Brahms','Franz Liszt','Giuseppe Verdi','Vincenzo Bellini','Gaetano Donizetti','Luigi Cherubini','Gaspare Spontini','Étienne Méhul','Georges Bizet','Charles Gounod','Jean-Philippe Rameau','Antonio Vivaldi','Antonio Salieri','Domenico Cimarosa','François-Adrien Boieldieu','Louis Spohr','Camille Saint-Saëns'];
-const VER=4,VD='2026-12-30';
-const TB={en:{r:['','Famous','Rare','Epic'],q:{c:'Composer',t:'Title',m:'Movement'},h:['Question','Base','Bonus','Points'],tot:'Total',how:'Every right answer: base (famous 50, rare 75, epic 100) + bonus, which starts at 50 and shrinks with time.',v:'Version'},
-it:{r:['','Famoso','Raro','Epico'],q:{c:'Compositore',t:'Titolo',m:'Movimento'},h:['Domanda','Base','Bonus','Punti'],tot:'Totale',how:'Ogni risposta giusta vale: base (famoso 50, raro 75, epico 100) + bonus, che parte da 50 e cala col tempo.',v:'Versione'},
-fr:{r:['','Célèbre','Rare','Épique'],q:{c:'Compositeur',t:'Titre',m:'Mouvement'},h:['Question','Base','Bonus','Points'],tot:'Total',how:'Chaque bonne réponse : base (célèbre 50, rare 75, épique 100) + bonus, qui part de 50 et diminue avec le temps.',v:'Version'},
-es:{r:['','Famoso','Raro','Épico'],q:{c:'Compositor',t:'Título',m:'Movimiento'},h:['Pregunta','Base','Bonus','Puntos'],tot:'Total',how:'Cada respuesta correcta: base (famoso 50, raro 75, épico 100) + bonus, que empieza en 50 y baja con el tiempo.',v:'Versión'},
-de:{r:['','Berühmt','Selten','Episch'],q:{c:'Komponist',t:'Titel',m:'Satz'},h:['Frage','Basis','Bonus','Punkte'],tot:'Gesamt',how:'Jede richtige Antwort: Basis (berühmt 50, selten 75, episch 100) + Bonus, der bei 50 beginnt und mit der Zeit sinkt.',v:'Version'}};
+const VER=5,VD='2026-12-30';
+const TB={en:{jk:["Ask Maestro Stravigor", "once per game · half base, no bonus", "In my opinion… it is one of these two!", "But this answer will be worth half its base, with no bonus.", "Answer given with Maestro Stravigor's help: half base, no bonus."],was:[n=>`It was ${n}! And do you know which piece it is?`,n=>`It was ${n}! Last one: which movement?`],lens:["Here is the magnifying glass! Drag it over the score.", "Put the glass away"],out:["Do you really want to leave?", "You will lose your progress in this game.", "Keep playing", "Leave"],r:['','Well-known','Rare','Epic'],q:{c:'Composer',t:'Title',m:'Movement'},h:['Question','Base','Bonus','Points'],tot:'Total',how:'Always 7 questions: 5 composers and 2 extras (title or movement). Base: well-known 50, rare 75, epic 100, extras 50. Bonus: starts at 50 and shrinks with time.',v:'Version'},
+it:{jk:["Chiedi a Maestro Stravigor", "una volta a partita · metà base, niente bonus", "Secondo me… è una di queste due!", "Però questa risposta varrà la metà della base, e senza bonus.", "Risposta data con l'aiuto di Maestro Stravigor: metà base, niente bonus."],was:[n=>`Era ${n}! E sai che pezzo è?`,n=>`Era ${n}! Ultima: quale movimento?`],lens:["Eccoti la lente d'ingrandimento! Trascinala sulla partitura.", "Togli la lente"],out:["Vuoi veramente uscire?", "Perdi il progresso di questa partita.", "Continuo a giocare", "Esci"],r:['','Conosciuto','Raro','Epico'],q:{c:'Compositore',t:'Titolo',m:'Movimento'},h:['Domanda','Base','Bonus','Punti'],tot:'Totale',how:'Sempre 7 domande: 5 compositori e 2 approfondimenti (titolo o movimento). Base: conosciuto 50, raro 75, epico 100, approfondimenti 50. Bonus: parte da 50 e cala col tempo.',v:'Versione'},
+fr:{jk:["Demander à Maestro Stravigor", "une fois par partie · moitié de la base, sans bonus", "À mon avis… c'est l'une de ces deux !", "Mais cette réponse vaudra la moitié de la base, sans bonus.", "Réponse donnée avec l'aide de Maestro Stravigor : moitié de la base, sans bonus."],was:[n=>`C'était ${n} ! Et tu sais quel morceau c'est ?`,n=>`C'était ${n} ! Dernière question : quel mouvement ?`],lens:["Voici la loupe ! Fais-la glisser sur la partition.", "Ranger la loupe"],out:["Tu veux vraiment sortir ?", "Tu perdras ta progression dans cette partie.", "Je continue", "Sortir"],r:['','Connu','Rare','Épique'],q:{c:'Compositeur',t:'Titre',m:'Mouvement'},h:['Question','Base','Bonus','Points'],tot:'Total',how:'Toujours 7 questions : 5 compositeurs et 2 en plus (titre ou mouvement). Base : connu 50, rare 75, épique 100, questions en plus 50. Bonus : part de 50 et diminue avec le temps.',v:'Version'},
+es:{jk:["Pregunta al Maestro Stravigor", "una vez por partida · mitad de la base, sin bonus", "En mi opinión… ¡es una de estas dos!", "Pero esta respuesta valdrá la mitad de la base, sin bonus.", "Respuesta con la ayuda del Maestro Stravigor: mitad de la base, sin bonus."],was:[n=>`¡Era ${n}! ¿Y sabes qué pieza es?`,n=>`¡Era ${n}! Última: ¿qué movimiento?`],lens:["¡Aquí tienes la lupa! Arrástrala sobre la partitura.", "Quitar la lupa"],out:["¿Seguro que quieres salir?", "Perderás el progreso de esta partida.", "Sigo jugando", "Salir"],r:['','Conocido','Raro','Épico'],q:{c:'Compositor',t:'Título',m:'Movimiento'},h:['Pregunta','Base','Bonus','Puntos'],tot:'Total',how:'Siempre 7 preguntas: 5 compositores y 2 extra (título o movimiento). Base: conocido 50, raro 75, épico 100, extra 50. Bonus: empieza en 50 y baja con el tiempo.',v:'Versión'},
+de:{jk:["Maestro Stravigor fragen", "einmal pro Spiel · halbe Basis, kein Bonus", "Meiner Meinung nach… ist es eine von diesen beiden!", "Aber diese Antwort zählt nur die halbe Basis, ohne Bonus.", "Antwort mit Hilfe von Maestro Stravigor: halbe Basis, kein Bonus."],was:[n=>`Es war ${n}! Und weißt du, welches Stück das ist?`,n=>`Es war ${n}! Letzte Frage: welcher Satz?`],lens:["Hier ist die Lupe! Zieh sie über die Noten.", "Lupe weglegen"],out:["Willst du wirklich gehen?", "Du verlierst den Fortschritt dieses Spiels.", "Weiterspielen", "Verlassen"],r:['','Bekannt','Selten','Episch'],q:{c:'Komponist',t:'Titel',m:'Satz'},h:['Frage','Basis','Bonus','Punkte'],tot:'Gesamt',how:'Immer 7 Fragen: 5 Komponisten und 2 Zusatzfragen (Titel oder Satz). Basis: bekannt 50, selten 75, episch 100, Zusatzfragen 50. Bonus: beginnt bei 50 und sinkt mit der Zeit.',v:'Version'}};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const J=(s,d)=>{try{return JSON.parse(s)||d}catch(e){return d}};
 /* lingua: quella scelta qui, altrimenti quella del browser */
@@ -262,20 +290,21 @@ const LG=['en','it','fr','es','de'],LN=['English','Italiano','Français','Españ
 const auto=()=>{for(const l of navigator.languages||[navigator.language||'']){const s=String(l).slice(0,2).toLowerCase();if(LG.includes(s))return s}return'en'};
 let L=ls.get('igor_gram_lang','');if(!LG.includes(L))L=auto();
 const $=id=>document.getElementById(id),au=new Audio(),t=()=>TX[L],li=()=>LG.indexOf(L);
-const NQ=5,BASE=[0,50,75,100],BON=50,LIM={g:20,b:40,p:30},MODES=['g','b','p'];
+const NQ=5,BASE=[0,50,75,100],BON=50,BF=50,MAX=5*50+325+2*(50+50),LIM={g:20,b:40,p:30},MODES=['g','b','p'];
 const DI=Object.fromEntries(D.map(r=>[r[0],r])),SI=Object.fromEntries(S.map(r=>[r[0],r]));
 /* ogni sorgente: {id, a: disco, s: partitura, k: opera, m: movimento, p: crediti} */
 const SRC={g:D.map(r=>({id:r[0],a:r[0],k:r[1],m:r[2],p:r[3]})),b:S.map(r=>({id:r[0],s:r[0],k:r[1],m:r[2]})),p:P.map(([a,s])=>({id:a,a,s,k:DI[a][1],m:DI[a][2],p:DI[a][3]}))};
-let mode='g',run=[],n=0,state='home',step='c',opts=[],picked=null,t0=0,raf=0,tok=0,points=0,right=0,asked=0,total=0,isRec=false,noSave=false;
+let lens=false,joker=false,help=null,mode='g',run=[],n=0,state='home',step='c',opts=[],picked=null,t0=0,raf=0,tok=0,points=0,right=0,asked=0,total=0,isRec=false,noSave=false;
 const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const r1=v=>Math.round(v*10)/10,num=(v,d=0)=>v.toLocaleString(L,{minimumFractionDigits:d,maximumFractionDigits:1});
 const cur=()=>run[n],POOL=[...new Set(Object.values(W).map(w=>w.c))],snd=()=>mode!=='b',pag=()=>mode!=='g';
-/* un giro: 3 brani famosi, 1 raro, 1 epico; cinque compositori diversi; la quinta domanda e' quella col movimento.
+/* un giro: 3 brani famosi, 1 raro, 1 epico; cinque compositori diversi (vedi wrongs); la quinta domanda e' quella col movimento.
    Dei concerti si chiede solo il compositore. */
 function build(){
  const src=SRC[mode],key='igor_gram3_seen_'+mode,seen=J(ls.get(key,''),[]),old=id=>{const i=seen.indexOf(id);return i<0?1e6:i};let o=null;
+ const deep=Math.random()<.5;/* i due approfondimenti: titolo e movimento dello stesso brano (alla quinta domanda), oppure il titolo di due brani */
  for(let z=0;z<200&&!o;z++){
-  const f=mix([1,1,1,2,3]),kinds=['m','t','c','c','c'],used=new Set(),cnt={},out=[];
+  const f=mix([1,1,1,2,3]),kinds=deep?['m','c','c','c','c']:['t','t','c','c','c'],used=new Set(),cnt={},out=[];
   for(let j=0;j<5;j++){const kind=kinds[j],by={};
    src.forEach(r=>{const w=W[r.k],x=cnt[w.c]||0;if(w.f===f[j]&&!used.has(r.k)&&!x&&(kind==='c'||!w.k)&&(kind!=='m'||(r.m&&w.m)))(by[w.c]=by[w.c]||[]).push(r)});
    const k=Object.keys(by);if(!k.length)break;
@@ -286,12 +315,18 @@ function build(){
   if(out.length===5)o=out;
  }
  ls.set(key,JSON.stringify([...o.map(q=>q.id),...seen.filter(i=>!o.some(q=>q.id===i))]));
- return[...mix(o.slice(1)),o[0]];
+ return wrongs(deep?[...mix(o.slice(1)),o[0]]:mix(o));
 }
+/* risposte sbagliate. In ogni domanda c'e' uno dei cinque compositori giusti delle altre, almeno due domande piu' in la' o piu' indietro;
+   nessun nome compare piu' di due volte in un giro, ne' in due domande di fila */
+function wrongs(R){
+ const own=R.map(q=>q.w.c),all=mix(POOL.filter(c=>!own.includes(c))).map(c=>NM[c]),ex=mix(EX),use={};let s;
+ do s=mix([0,1,2,3,4]);while(s.some((v,i)=>Math.abs(v-i)<2));
+ const take=(L,i)=>{const ok=L.filter(c=>!use[c]||(use[c].length<2&&i-use[c].at(-1)>1)).sort((a,b)=>(use[a]?1:0)-(use[b]?1:0)),c=ok[0];(use[c]=use[c]||[]).push(i);return c};
+ R.forEach((q,i)=>{q.bad=[NM[own[s[i]]],take(all,i),take(all,i),take(ex,i)]});return R}
 function options(){
  const q=cur(),w=q.w;
- /* chi e' gia' stato la risposta in questo giro non torna fra le scelte: si saprebbe che non e' lui */
- if(step==='c'){const gone=run.slice(0,n).map(x=>x.w.c);return mix([NM[w.c],...mix(POOL.filter(c=>c!==w.c&&!gone.includes(c))).slice(0,3).map(c=>NM[c]),mix(EX)[0]]).map(c=>({v:c,l:Z(c),ok:c===NM[w.c]}))}
+ if(step==='c')return mix([NM[w.c],...q.bad]).map(c=>({v:c,l:Z(c),ok:c===NM[w.c]}));
  if(step==='t'){const o=[...Object.values(W).filter(x=>x.c===w.c&&x!==w&&!x.k).map(x=>x.t),...(X[w.c]||[])];return mix([{l:w.t,ok:true},...mix(o).slice(0,4).map(l=>({l}))]).map(x=>({...x,v:x.l[0]}))}
  return w.m.map((l,i)=>({v:i,l:(Array.isArray(l)?l:Z(l)).map(s=>['I','II','III','IV','V'][i]+'. '+s),ok:i===q.m-1}));
 }
@@ -320,7 +355,7 @@ function look(near){const to=near?[0,96,400,mode==='p'?262:284]:[0,-24,400,454],
  const set=c=>{cam=c;R.setAttribute('viewBox',c.map(v=>v.toFixed(1)).join(' '))};if(matchMedia('(prefers-reduced-motion:reduce)').matches)return set(to);
  const f=now=>{if(k!==camT)return;let x=Math.min(1,(now-s)/700);const e=x*x*(3-2*x);set(from.map((v,i)=>v+(to[i]-v)*e));if(x<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 /* ---- storico: il miglior punteggio di ogni giorno, per ogni gioco ---- */
-const empty=()=>({g:{},b:{},p:{}}),HK=u=>'igor_gram3_h'+(u?'_'+u:''),day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const empty=()=>({g:{},b:{},p:{}}),HK=u=>'igor_gram5_h'+(u?'_'+u:''),day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=k=>{const d=new Date();d.setDate(d.getDate()-k);return day(d)};
 const okH=h=>{const o=empty();for(const m of MODES)for(const k in(h&&h[m])||{})if(/^\d{4}-\d\d-\d\d$/.test(k)&&h[m][k]>0)o[m][k]=r1(h[m][k]);return o};
 const join=(a,b)=>{const o=okH(a),x=okH(b);for(const m of MODES)for(const k in x[m])o[m][k]=Math.max(o[m][k]||0,x[m][k]);return o};
@@ -331,9 +366,13 @@ const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.text
 const HI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg>';
 const badge=f=>el('span',TB[L].r[f],'badge r'+f);
 const sum=q=>{const g=q.ans.filter(a=>a.ok);return g.length?`${num(g.reduce((x,a)=>x+a.b,0))} + ${TB[L].h[2].toLowerCase()} ${num(g.reduce((x,a)=>x+a.x,0),1)} = ${num(q.pt,1)}`:'0'};
-function table(){const T=TB[L],tb=el('table'),row=(p,c,tag='td')=>{const e=el('tr');c.forEach(x=>e.append(el(tag,x)));p.append(e);return e};row(tb.createTHead(),T.h,'th');
- run.forEach((q,i)=>{const bd=tb.createTBody(),e=el('tr',null,'pz'),c=el('th');c.colSpan=4;c.append(`${i+1}. `,el('b',NM[q.w.c]),' · '+q.w.t[li()]+' ',badge(q.w.f));e.append(c);bd.append(e);
-  q.ans.forEach(a=>{const z=row(bd,[(a.ok?'✓ ':'✗ ')+T.q[a.k],a.ok?num(a.b):'0',a.ok?num(a.x,1):'0',num(a.b*a.ok+a.x*a.ok,a.ok?1:0)]);if(!a.ok)z.className='ko'})});
+function arrow(){const b=el('button',null,'dn');b.setAttribute('aria-label','↓');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M4 12.5l8 8 8-8"/></svg>';b.onclick=()=>$('go').scrollIntoView({block:'center',behavior:'smooth'});return b}
+function rule(){const d=el('div',null,'rule');d.append(el('p',TB[L].how));if(state==='story')d.append(arrow());return d}
+const below=()=>{const g=$('go'),off=!g.hidden&&g.getBoundingClientRect().bottom>innerHeight-4;document.querySelectorAll('.dn').forEach(b=>b.style.display=off?'':'none')};
+addEventListener('scroll',below,{passive:true});addEventListener('resize',below);$('stage').addEventListener('transitionend',below);
+function table(){const T=TB[L],tb=el('table'),row=(p,c,tag='td')=>{const e=el('tr');c.forEach(x=>{const d=el(tag);d.append(x);e.append(d)});p.append(e);return e};row(tb.createTHead(),T.h,'th');
+ run.forEach((q,i)=>{const bd=tb.createTBody(),e=el('tr',null,'pz'),c=el('th');c.colSpan=4;const pl=el('span',null,'pill r'+q.w.f);pl.append(`${i+1}. `,el('b',NM[q.w.c]),el('br'),q.w.t[li()]+' ',el('span',`(${T.r[q.w.f].toLowerCase()})`,'nw'));c.append(pl);e.append(c);bd.append(e);
+  q.ans.forEach(a=>{const l=el('span',T.q[a.k],'mk');l.prepend(el('i',a.ok?'✓':'✗'));if(a.j){const f=el('img',null,'jf');f.src='stravigor.webp';f.alt='Maestro Stravigor';l.append(f)}const z=row(bd,[l,num(a.b*a.ok),num(a.x*a.ok,1),num(a.b*a.ok+a.x*a.ok,1)]);if(!a.ok)z.className='ko'})});
  const f=tb.createTFoot().insertRow(),g=run.flatMap(q=>q.ans).filter(a=>a.ok);[T.tot,num(g.reduce((x,a)=>x+a.b,0)),num(g.reduce((x,a)=>x+a.x,0),1),num(points,1)].forEach(x=>f.append(el('td',x)));return tb}
 function info(q){const w=q.w,b=el('small'),m=q.m&&w.m?w.m[q.m-1]:'';b.append(el('b',NM[w.c]),' · '+w.t[li()]+(m?' · '+(Array.isArray(m)?m[li()]:m):'')+(q.p?' · '+q.p:''),el('br'),badge(w.f),' '+sum(q));return b}
 function render(){
@@ -342,29 +381,30 @@ function render(){
  $('acct').textContent=acc.user?acc.name():s.in;document.body.className=(mode==='g'?'':mode)+((state==='end'||(play&&!snd()))?' bare':'')+(state==='answer'?' ans':'');
  const say=$('say');say.textContent='';let btn='';
  if(state==='home')say.append(s.hello);
- if(state==='story'){say.append(s.story[mode],el('small',TB[L].how));btn=s.go}
+ if(state==='story'){say.append(s.story[mode],rule());btn=s.go}
  if(state==='picking')say.append(s.look[mode]);
- if(state==='ask')say.append(s.ask[step]);
+ if(state==='ask'){if(lens){const g=el('img',null,'ig');g.src='igor.webp';g.alt='';say.append(g,TB[L].lens[0],el('small',s.ask[step]))}else if(help){const g=el('img',null,'ig');g.src='stravigor.webp';g.alt='';say.append(g,TB[L].jk[2],el('small',TB[L].jk[3]))}
+  else{const la=q.ans.at(-1);say.append(la&&!la.ok?TB[L].was[step==='t'?0:1](step==='t'?NM[q.w.c]:q.w.t[li()]):s.ask[step])}}
  if(state==='answer'){const all=q.ans.every(a=>a.ok);say.append(all?(q.ans.length>1?s.full:mode==='b'?s.yesb:s.yes):s.no,info(q));btn=n<NQ-1?s.next[mode]:s.see}
- if(state==='end'){const mx=run.reduce((a,q)=>a+(BASE[q.w.f]+BON)*(q.kind==='c'?1:q.kind==='t'?2:3),0),f=points/mx;say.append(el('b',s.res(num(points,1))),el('br'),s.rank[f<.2?0:f<.4?1:f<.6?2:f<.8?3:4],el('small',s.det(right,asked,Math.round(total))));if(isRec)say.append(el('small','★ '+s.rec));if(noSave)say.append(el('small',s.nos));btn=s.restart}
+ if(state==='end'){const f=points/MAX;say.append(el('b',s.res(num(points,1))),el('br'),s.rank[f<.2?0:f<.4?1:f<.6?2:f<.8?3:4],el('small',s.det(right,asked,Math.round(total))));if(isRec)say.append(el('small','★ '+s.rec));if(noSave)say.append(el('small',s.nos));btn=s.restart}
  $('go').textContent=btn;$('go').hidden=!btn;$('again').textContent=s.again;$('again').hidden=!near;
  $('modes').hidden=state!=='home';for(const m of MODES){const b=$('m'+m);b.textContent=s[m];b.append(el('small',s[m+'s']));const r=best(m);if(r)b.append(el('small','★ '+num(r)))}
  const o2=$('others');o2.textContent='';if(state==='end')MODES.filter(m=>m!==mode).forEach(m=>{const b=el('button',s.to[m]);b.onclick=()=>story(m);o2.append(b)});if(state==='end'){const b=el('button',null,'hb');b.innerHTML=HI;b.append('Home');b.onclick=home;o2.append(b)}
  $('stat').textContent=s.stats;$('stat').hidden=!acc.user||!(state==='home'||state==='end');
- $('stage').hidden=state==='end'||(play&&!snd());$('stage').classList.toggle('near',near);look(near);
- $('sheet').hidden=!(play&&pag());$('sheet').lastElementChild.textContent=s.zoom;$('zoom').firstElementChild.textContent=s.close;
+ $('stage').hidden=state==='end'||(play&&!snd());$('stage').classList.toggle('near',near);$('stage').classList.toggle('tale',state==='story');look(near);
+ $('sw').hidden=!(play&&pag());$('zb').textContent=lens?TB[L].lens[1]:s.zoom;document.body.classList.toggle('lens',lens);say.classList.toggle('tip',(lens||!!help)&&state==='ask');$('jk').hidden=!(state==='ask'&&!joker);$('jk').lastElementChild.textContent='';$('jk').lastElementChild.append(TB[L].jk[0],el('small',TB[L].jk[1]));
  $('hud').hidden=!(play||state==='picking');$('num').textContent=`${n+1}/${NQ}`;$('pts').textContent=num(points,points%1?1:0);const away=state!=='home';$('homeb').hidden=!away;$('homeb').innerHTML=HI;$('homeb').setAttribute('aria-label','Home');document.querySelector('main').classList.toggle('away',away);$('ver').hidden=away;$('ver').textContent=`${TB[L].v} ${VER} · ${new Date(VD+'T12:00').toLocaleDateString(L,{day:'numeric',month:'long',year:'numeric'})}`;
  const o=$('opts');o.textContent='';
- if(play)opts.forEach(x=>{const b=el('button',x.l[li()]);if(state==='answer'){b.disabled=true;if(x.ok){b.className='ok';b.textContent='✓ '+b.textContent}else if(x===picked){b.className='ko';b.textContent='✗ '+b.textContent}}else b.onclick=()=>answer(x);o.append(b)});
+ if(play)opts.forEach(x=>{const b=el('button',x.l[li()]);if(state==='answer'){b.disabled=true;if(x.ok){b.className='ok';b.textContent='✓ '+b.textContent}else if(x===picked){b.className='ko';b.textContent='✗ '+b.textContent}}else{if(x.glow)b.classList.add('glow');else if(help&&help.done)b.classList.add('dim');b.onclick=()=>{if(!help||help.done)answer(x)}}o.append(b);x.el=b});
  const r=$('recap');r.textContent='';
- if(state==='end')r.append(table(),el('p',TB[L].how));
- if($('dlg').open)dlg();if($('sdl').open)stats();
+ if(state==='end')r.append(table());if(run.some(q=>q.ans.some(a=>a.j))){const p=el('p'),f=el('img',null,'jl');f.src='stravigor.webp';f.alt='';p.append(f,TB[L].jk[4]);r.append(p)}if(state==='end'){const f=arrow();f.classList.add('fix');r.append(rule(),f)}
+ if($('dlg').open)dlg();if($('sdl').open)stats();below();setTimeout(below,60);
 }
 const secs=()=>t0?(performance.now()-t0)/1000:0;
 const bonus=()=>r1(BON*Math.max(0,1-secs()/LIM[mode]));
 let bv=BON;/* il bonus assegnato e' proprio quello scritto sullo schermo */
 function show(v){bv=v;$('bar').firstElementChild.style.transform=`scaleX(${v/BON})`;$('sec').textContent='Bonus '+num(v,1)}
-function tick(){cancelAnimationFrame(raf);if(state!=='ask')return;show(bonus());raf=requestAnimationFrame(tick)}
+function tick(){cancelAnimationFrame(raf);if(state!=='ask')return;if(help)return show(0);show(bonus());raf=requestAnimationFrame(tick)}
 function clock(){t0=performance.now();tick()}
 /* la puntina scende, poi parte la musica; il tempo conta da quando suona davvero */
 function play(first){const k=tok;$('stage').classList.remove('up');au.muted=false;au.currentTime=0;au.play().then(()=>{if(k!==tok)return;$('stage').classList.add('playing');if(first&&!t0)clock()}).catch(()=>{if(k!==tok)return;$('say').textContent=t().err;if(!t0)clock()})}
@@ -375,9 +415,9 @@ function story(m){tok++;stop();mode=m;state='story';leafAt();hide();render();scr
 function pick(){
  const k=++tok,q=cur(),later=(f,ms)=>setTimeout(()=>{if(k===tok)f()},ms);
  stop();state='picking';step='c';picked=null;t0=0;opts=options();q.pt=0;
- const im=$('sheet').firstElementChild,G=$('stage').classList;
+ const im=$('sv').firstElementChild,G=$('stage').classList;
  if(snd()){/* sblocca l'audio dentro il tocco (iPhone) */au.src=`d${q.a}.mp3`;au.muted=true;au.play().then(()=>{if(state==='picking'){au.pause();au.currentTime=0}}).catch(()=>{});G.add('up')}
- if(pag()){im.src=`s${q.s}.webp`;$('zoom').lastElementChild.src=im.src}
+ glass(false);help=null;$('sg').hidden=true;if(pag()){im.src=`s${q.s}.webp`;$('sv').scrollTop=0}
  const lc=leafAt(),go=[];if(snd())go.push([$('disc'),228,262]);if(pag())go.push([$('leaf'),...lc]);hide();
  const sl=$('s'+(Math.random()*22|0));$('igor').setAttribute('class','shelf');render();scrollTo(0,0);show(BON);
  later(()=>{sl.style.visibility='hidden';const x=+sl.getAttribute('x')+7,y=+sl.getAttribute('y')+25;for(const[d,cx,cy]of go){d.style.transition='none';d.style.transform=`translate(${x-cx}px,${y-cy}px)`;d.getBoundingClientRect();d.style.transition='';d.style.opacity=1}},750);
@@ -386,16 +426,17 @@ function pick(){
  later(async()=>{$('igor').setAttribute('class','');if(pag())try{await im.decode()}catch(e){}if(k!==tok)return;state='ask';render();if(snd())play(true);else clock()},snd()?2250:1900);
 }
 function answer(x){
- if(state!=='ask')return;const s=secs(),x2=x.ok?bv:0,q=cur(),b=BASE[q.w.f];total+=s;asked++;q.ans.push({ok:!!x.ok,s,k:step,b,x:x2});
+ if(state!=='ask')return;const s=secs(),J2=!!help,x2=x.ok&&!J2?bv:0,q=cur(),b=(step==='c'?BASE[q.w.f]:BF)/(J2?2:1);help=null;total+=s;asked++;q.ans.push({ok:!!x.ok,s,k:step,b,x:x2,j:J2});
  if(x.ok){right++;points=r1(points+b+x2);q.pt=r1(q.pt+b+x2)}
- const nx=x.ok&&(step==='c'&&q.kind!=='c'?'t':step==='t'&&q.kind==='m'?'m':'');
+ const nx=step==='c'&&q.kind!=='c'?'t':step==='t'&&q.kind==='m'?'m':'';/* sempre sette domande, anche dopo un errore */
  if(nx){step=nx;opts=options();render();clock();return}
  picked=x;state='answer';cancelAnimationFrame(raf);render();show(x2);$('go').scrollIntoView({block:'nearest',behavior:'smooth'});
 }
-function home(){tok++;stop();cancelAnimationFrame(raf);$('stage').classList.remove('up');$('zoom').hidden=true;$('igor').setAttribute('class','');mode='g';state='home';hide();render();scrollTo(0,0)}
-$('homeb').onclick=home;
-function begin(){run=build();n=points=right=asked=total=0;isRec=noSave=false;pick()}
-function finish(){stop();tok++;state='end';const d=day();isRec=points>0&&points>best(mode);if(points>(H[mode][d]||0)){H[mode][d]=points;keep();acc.save()}render();scrollTo(0,0)}
+function home(){tok++;stop();cancelAnimationFrame(raf);$('stage').classList.remove('up');glass(false);help=null;$('sg').hidden=true;$('igor').setAttribute('class','');mode='g';state='home';hide();render();scrollTo(0,0)}
+$('homeb').onclick=()=>{if(state==='story'||state==='end')return home();const o=TB[L].out;$('qt').textContent=o[0];$('qp').textContent=o[1];$('qn').textContent=o[2];$('qy').textContent=o[3];$('qdl').showModal()};
+$('qn').onclick=()=>$('qdl').close();$('qy').onclick=()=>{$('qdl').close();home()};
+function begin(){run=build();n=points=right=asked=total=0;isRec=noSave=joker=false;pick()}
+function finish(){stop();glass(false);tok++;state='end';const d=day();isRec=points>0&&points>best(mode);if(points>(H[mode][d]||0)){H[mode][d]=points;keep();acc.save()}render();scrollTo(0,0)}
 const keep=()=>ls.set(HK(acc.user&&acc.user.uid),JSON.stringify(H));
 for(const m of MODES)$('m'+m).onclick=()=>story(m);
 $('go').onclick=()=>{if(state==='end'||state==='story')begin();else if(n<NQ-1){n++;pick()}else finish()};
@@ -403,9 +444,39 @@ $('again').onclick=()=>play(false);
 LG.forEach((l,i)=>{const b=el('button');b.setAttribute('role','menuitemradio');b.innerHTML=flag(l);b.append(LN[i]);b.dataset.l=l;b.onclick=()=>{L=l;ls.set('igor_gram_lang',l);$('langs').hidden=true;$('lang').focus();render();if(state==='ask')tick()};$('langs').append(b)});
 $('lang').onclick=e=>{e.stopPropagation();const m=$('langs');m.hidden=!m.hidden;for(const b of m.children)b.setAttribute('aria-checked',b.dataset.l===L)};
 addEventListener('click',e=>{if(!$('langs').contains(e.target))$('langs').hidden=true});
-$('sheet').onclick=()=>{$('zoom').hidden=false;$('zoom').firstElementChild.focus()};
-$('zoom').onclick=e=>{if(e.target.tagName==='BUTTON'){$('zoom').hidden=true;$('sheet').focus()}};
-addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').hidden=$('langs').hidden=true});
+/* ---- Maestro Stravigor: una volta a partita indica due risposte, una e' quella giusta. Meta' base, niente bonus ---- */
+function maestro(){
+ if(state!=='ask'||joker)return;joker=true;const k=tok,ok=opts.find(o=>o.ok),two=mix([ok,mix(opts.filter(o=>!o.ok))[0]]).sort((a,b)=>opts.indexOf(a)-opts.indexOf(b)),me=help={done:false},G=$('sg'),slow=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(lens)glass(false);render();tick();two[1].el.scrollIntoView({block:'nearest',behavior:'smooth'});
+ const at=(ms,f)=>setTimeout(()=>{if(k===tok&&help===me)f();else if(help!==me)G.hidden=true},slow?ms:0);
+ /* la punta del muso sta a circa 88% x 92% del disegno */
+ const go=(o,up)=>{const r=o.el.getBoundingClientRect(),w=G.offsetWidth,h=G.offsetHeight;G.style.transform=`translate(${r.left+r.width*.2-w*.88}px,${r.top+r.height*.42-h*.92-(up?26:0)}px) rotate(${up?-9:4}deg)`};
+ const hit=o=>{go(o,false);o.glow=true;setTimeout(()=>{if(o.el)o.el.classList.add('glow','bump')},slow?130:0)};
+ G.hidden=false;G.style.transition='none';G.style.transform=`translate(-240px,${innerHeight*.25}px)`;G.getBoundingClientRect();G.style.transition='';
+ at(350,()=>go(two[0],true));at(1050,()=>hit(two[0]));at(1400,()=>go(two[0],true));at(1650,()=>go(two[1],true));at(2350,()=>hit(two[1]));at(2700,()=>go(two[1],true));
+ at(3000,()=>{me.done=true;render();G.style.transform=`translate(${innerWidth+240}px,${innerHeight*.1}px) rotate(-14deg)`});at(3800,()=>{G.hidden=true})}
+$('jk').onclick=maestro;
+/* ---- lente d'ingrandimento: segue il mouse, oppure si trascina col dito; vicino ai bordi fa scorrere la partitura ---- */
+const LE={x:0,y:0,g:null,t:0};
+function glass(on){if(on===lens)return;lens=on;$('lens').hidden=!on;LE.g=null;if(on){const v=$('sv').getBoundingClientRect();$('lens').style.setProperty('--d',Math.round(Math.min(270,innerWidth*.52))+'px');$('lens').firstElementChild.style.backgroundImage=`url("${$('sv').firstElementChild.src}")`;LE.x=v.width*.3;LE.y=v.height*.45;LE.t=performance.now();requestAnimationFrame(glide)}}
+function glide(now){
+ if(!lens)return;const sv=$('sv'),im=sv.firstElementChild,v=sv.getBoundingClientRect(),dt=Math.min(50,now-LE.t);LE.t=now;
+ LE.x=Math.max(0,Math.min(v.width,LE.x));LE.y=Math.max(0,Math.min(v.height,LE.y));
+ const e=v.height*.24,k=LE.y<e?(LE.y-e)/e:LE.y>v.height-e?(LE.y-v.height+e)/e:0;if(k&&LE.go){LE.f=(LE.f||0)+k*dt*.22;const s=Math.trunc(LE.f);if(s){sv.scrollTop+=s;LE.f-=s}}
+ const w=im.clientWidth,z=Math.max(2.6,Math.min(3.8,1300/w)),l=$('lens'),g=l.firstElementChild,d=g.clientWidth/2;
+ l.style.transform=`translate(${v.left+LE.x}px,${v.top+LE.y}px)`;g.style.backgroundSize=`${w*z}px ${im.clientHeight*z}px`;g.style.backgroundPosition=`${d-LE.x*z}px ${d-(LE.y+sv.scrollTop)*z}px`;
+ requestAnimationFrame(glide)}
+const at=e=>{const v=$('sv').getBoundingClientRect();return[e.clientX-v.left,e.clientY-v.top]};
+$('zb').onclick=()=>{glass(!lens);render()};
+$('sheet').onclick=()=>{if(!lens){glass(true);render()}};
+for(const n of['sheet','lens']){const o=$(n);
+ o.onpointerdown=e=>{if(!lens)return;const[x,y]=at(e);$('lens').classList.toggle('touch',e.pointerType!=='mouse');if(e.pointerType==='mouse'){LE.x=x;LE.y=y}else{/* se si tocca il foglio la lente si mette un po' sopra il dito, per non coprirla */if(n==='sheet'){LE.x=x-20;LE.y=y-70}LE.g=[x-LE.x,y-LE.y];LE.go=true}o.setPointerCapture(e.pointerId);e.preventDefault()};
+ o.onpointermove=e=>{if(!lens)return;const[x,y]=at(e);if(e.pointerType==='mouse'){$('lens').classList.remove('touch');LE.x=x;LE.y=y;LE.go=true}else if(LE.g){LE.x=x-LE.g[0];LE.y=y-LE.g[1]}};
+ o.onpointerup=o.onpointercancel=()=>{if(LE.g)LE.go=false;LE.g=null};
+ o.onpointerleave=e=>{if(e.pointerType==='mouse')LE.go=false}}
+$('sheet').addEventListener('wheel',e=>{if(lens){$('sv').scrollTop+=e.deltaY;e.preventDefault()}},{passive:false});
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('langs').hidden=true;if(lens){glass(false);render()}}
+ const a={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(lens&&a){e.preventDefault();LE.x+=a[0]*22;const v=$('sv').clientHeight,y=LE.y+a[1]*22;if(y<v*.2||y>v*.8)$('sv').scrollTop+=a[1]*22;else LE.y=y}});
 /* ---- statistiche ---- */
 let tab='g';
 function stats(){const s=t();$('st').textContent=s.stats;$('sx').textContent=s.close;$('ct').textContent=s.chart;$('serr').textContent=acc.bad?s.nos:'';
@@ -424,7 +495,7 @@ function stats(){const s=t();$('st').textContent=s.stats;$('sx').textContent=s.c
 const openStats=()=>{tab=mode;$('dlg').close();stats();$('sdl').showModal()};
 $('stat').onclick=$('lst').onclick=openStats;$('sx').onclick=()=>$('sdl').close();
 /* ---- account di Igor Time (stesso Firebase del sito: chi e' gia' entrato su igortime.com qui e' gia' riconosciuto).
-   Scrive solo in users/<uid>/gram/v3: il salvataggio dell'isola non si tocca. ---- */
+   Scrive solo in users/<uid>/gram/v5: il salvataggio dell'isola non si tocca. ---- */
 const acc={user:null,nick:'',f:null,bad:false,name(){return this.nick||this.user.displayName||(this.user.email||'').split('@')[0]||'Igor'},
  async load(){const G='https://www.gstatic.com/firebasejs/10.12.2/firebase-';const[a,b,c]=await Promise.all([import(G+'app.js'),import(G+'auth.js'),import(G+'firestore.js')]);
   const app=a.initializeApp({apiKey:"AIzaSyBcUoKJT0s_kHpydzjr5qIsxh5AXTurw-0",authDomain:"igortime-f69b3.firebaseapp.com",projectId:"igortime-f69b3",storageBucket:"igortime-f69b3.firebasestorage.app",messagingSenderId:"191774217559",appId:"1:191774217559:web:1604f911cbb70652321a12"});
@@ -436,7 +507,7 @@ const acc={user:null,nick:'',f:null,bad:false,name(){return this.nick||this.user
   else H=okH(J(ls.get(HK(),''),{}));
   refresh()},
  /* legge, unisce giorno per giorno tenendo il punteggio piu' alto, riscrive: due dispositivi non si cancellano */
- async save(){const u=this.user,f=this.f;if(!u||!f)return;try{const r=f.doc(f.db,'users',u.uid,'gram','v3'),s=await f.getDoc(r),c=s.exists()?s.data().h:{};if(this.user!==u)return;const old=JSON.stringify(okH(c));H=join(H,c);keep();if(JSON.stringify(join(c,H))!==old)await f.setDoc(r,{h:H,at:f.serverTimestamp()},{merge:true});this.bad=noSave=false}
+ async save(){const u=this.user,f=this.f;if(!u||!f)return;try{const r=f.doc(f.db,'users',u.uid,'gram','v5'),s=await f.getDoc(r),c=s.exists()?s.data().h:{};if(this.user!==u)return;const old=JSON.stringify(okH(c));H=join(H,c);keep();if(JSON.stringify(join(c,H))!==old)await f.setDoc(r,{h:H,at:f.serverTimestamp()},{merge:true});this.bad=noSave=false}
   catch(e){console.warn('gram',e&&e.code||e);this.bad=true;if(state==='end')noSave=true}refresh()}};
 /* non ridisegna la domanda sotto le dita: aggiorna solo quello che dipende dall'account */
 function refresh(){if(state==='ask'||state==='answer'||state==='picking'){$('acct').textContent=acc.user?acc.name():t().in;if($('dlg').open)dlg();if($('sdl').open)stats()}else render()}
