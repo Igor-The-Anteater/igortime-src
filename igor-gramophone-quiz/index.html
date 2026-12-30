@@ -137,6 +137,26 @@ dialog textarea{font:inherit;width:100%;min-height:110px;padding:10px;border:2px
 #shf{display:grid;grid-template-columns:1fr 1fr;gap:8px}#shf button{font-size:15px;padding:8px 4px}#shf [aria-pressed=true]{background:var(--green)}
 .sh{display:inline-flex;gap:8px;align-items:center}.sh svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #ver{font-size:13px;margin:16px 0 0;opacity:.85}
+/* telefono girato: partitura (o grammofono) grande a sinistra, domande e pulsanti a destra */
+@media (orientation:landscape) and (max-height:540px){
+.play main{min-height:100dvh;overflow:visible}
+.play .in{margin:0 0 0 58vw;width:42vw;max-width:none;padding:0 max(10px,env(safe-area-inset-right)) 0 10px}
+.play #low{background:none;padding:0 0 12px}.play #low .in{margin-top:0}
+.play header{padding-top:4px!important}.play #homeb svg{width:16px;height:16px}.play .fl{width:22px;height:15px}.play h1,.play #site{display:none}.play header{justify-content:flex-end}.play #homeb{margin-right:auto}
+.play header .sm,.play header button{padding:3px 8px;box-shadow:none;border-width:2px}
+.play #hud{margin-top:5px;font-size:14px}.play #bar{height:9px}
+.play .bubble{margin:4px 0;padding:4px 10px;font-size:14.5px;line-height:1.2;border-width:2px;border-radius:14px}.play .bubble small{font-size:12.5px;margin-top:2px}
+.play #say.tip{padding-left:54px;min-height:48px}.play #say .ig{width:42px;left:7px}
+.play #opts{gap:5px;margin-top:0}.play #opts button{font-size:14.5px;line-height:1.1;padding:4px 8px;min-height:31px;border-width:2px;border-radius:12px;box-shadow:0 2px 0 var(--ink)}
+.play #jk{margin-top:7px;padding:2px 10px 2px 6px;font-size:13.5px;line-height:1.1;border-width:2px;border-radius:12px;box-shadow:0 2px 0 var(--ink)}.play #jk img{width:32px}.play #jk small{font-size:12px}
+.play .row{margin-top:7px}.play .row button{font-size:15px;padding:6px 12px}.play #er{margin-top:8px}
+.play #sw,.play #stage{position:fixed;left:max(8px,env(safe-area-inset-left));top:8px;bottom:8px;width:calc(58vw - 12px - env(safe-area-inset-left));z-index:4}
+.play #stage,.play #stage.near{height:auto;min-height:0;transition:none;border-radius:14px}.play #stage::before{display:none}
+.play.p #stage:not(.pick){display:none}
+.play #sw{display:flex;flex-direction:column;justify-content:center}.play #sheet{margin:0;box-shadow:none;min-height:0;display:flex}
+.play #sv,.play.p #sv,.play.ans #sv,.play.p.ans #sv,.play.lens #sv,.play.p.lens #sv{max-height:calc(100dvh - 38px);width:100%}
+.play.lens #zb{position:absolute;margin:0;right:10px;bottom:10px;padding:2px 10px;z-index:13}
+}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.playing .note{opacity:1}}
 </style></head><body>
@@ -243,7 +263,7 @@ dialog textarea{font:inherit;width:100%;min-height:110px;padding:10px;border:2px
 <dialog id="sdl"><h2 id="st"></h2><div class="tabs" role="tablist" id="tabs"></div><div class="tiles" id="tiles"></div><p id="ct"></p><div id="chart"></div><p id="trend"></p><p class="err" id="serr"></p><p id="ssp"></p><div class="row"><button type="button" class="main sh" id="ssh"></button><button type="button" id="sx"></button></div></dialog>
 <dialog id="edl"><h2 id="et"></h2><p id="ep"></p><p id="ew"></p><textarea id="ex" maxlength="1000"></textarea><p class="err" id="ee" role="alert"></p><div class="row"><button type="button" class="main" id="es"></button><a class="btn" id="em" hidden></a><button type="button" id="ec"></button></div></dialog>
 <dialog id="shd"><h2 id="sht"></h2><div id="shf"><button type="button" id="sh1"></button><button type="button" id="sh2"></button></div><img id="shi" alt=""><p id="shp" role="status"></p><div class="row"><button type="button" class="main" id="shgo"></button><button type="button" id="shs"></button><button type="button" id="shx"></button></div></dialog>
-<script src="dati.js?v=7"></script>
+<script src="dati.js?v=8"></script>
 <script>
 const {W,D,S,P}=DATI;
 const Y=(n,k)=>[`Symphony No. ${n}`+(k?` “${k[0]}”`:''),`Sinfonia n. ${n}`+(k?` «${k[1]}»`:''),`Symphonie n° ${n}`+(k?` « ${k[2]} »`:''),`Sinfonía n.º ${n}`+(k?` «${k[3]}»`:''),`Sinfonie Nr. ${n}`+(k?` „${k[4]}“`:'')],Z=s=>Array(5).fill(s);
@@ -289,19 +309,19 @@ in:"Anmelden",lt:"Dein Igor-Time-Konto",lp:"Die Insel und die Plattensammlung nu
 stats:"Meine Statistik",d1:"Heute",d7:"Letzte 7 Tage",d30:"Letzter Monat",chart:"Bestes Ergebnis jedes Tages",none:"Hier hast du noch nicht gespielt. Spielen wir eine Runde?",one:"Komm morgen wieder: Mit zwei Tagen kann ich die Linie zeichnen.",up:n=>`Du wirst besser: ${n} Punkte mehr als am Anfang!`,flat:"Du bist beständig. Hör weiter zu!",down:n=>`${n} Punkte weniger als am Anfang. Das passiert mir auch!`}};
 
 /* condivisione e segnalazione errori */
-const TS={en:{sh:"Share",run:"Today's game at Igor's",prog:"My progress",sq:"Square",st:"Tall (stories)",save:"Save image",ok:(k,n)=>`${k} right answers out of ${n}`,can:"Can you do better?",three:"Play on at least 3 different days and you can share your chart.",saved:"Image saved!",egg:"Ah! This one reminds me of something… football?",
+const TS={en:{rot:"Turn your phone sideways to see the score bigger.",sh:"Share",run:"Today's game at Igor's",prog:"My progress",sq:"Square",st:"Tall (stories)",save:"Save image",ok:(k,n)=>`${k} right answers out of ${n}`,can:"Can you do better?",three:"Play on at least 3 different days and you can share your chart.",saved:"Image saved!",egg:"Ah! This one reminds me of something… football?",
 er:"Report a mistake",ep:"Have you found a mistake in an answer? Tell us what is wrong and we will check it.",eh:"What is wrong?",es:"Prepare the email",em:"Click here to send it from your mail app",ee:"OK, the email is ready!",e0:"Write a few words first.",gu:"Composers I guessed"},
-it:{sh:"Condividi",run:"La partita di oggi da Igor",prog:"I miei progressi",sq:"Quadrata",st:"Verticale (storie)",save:"Salva immagine",ok:(k,n)=>`${k} risposte giuste su ${n}`,can:"Sai fare di meglio?",three:"Gioca in almeno 3 giorni diversi e potrai condividere il tuo grafico.",saved:"Immagine salvata!",egg:"Ah! Questo mi ricorda qualcosa… di calcistico?",
+it:{rot:"Gira il telefono per vedere la partitura più grande.",sh:"Condividi",run:"La partita di oggi da Igor",prog:"I miei progressi",sq:"Quadrata",st:"Verticale (storie)",save:"Salva immagine",ok:(k,n)=>`${k} risposte giuste su ${n}`,can:"Sai fare di meglio?",three:"Gioca in almeno 3 giorni diversi e potrai condividere il tuo grafico.",saved:"Immagine salvata!",egg:"Ah! Questo mi ricorda qualcosa… di calcistico?",
 er:"Segnala un errore",ep:"Hai trovato un errore in una risposta? Dicci cosa non va e lo controlleremo.",eh:"Che cosa non va?",es:"Prepara l'email",em:"Clicca qui per inviarla dal tuo programma di posta",ee:"Ok, email pronta!",e0:"Prima scrivi due parole.",gu:"Compositori indovinati"},
-fr:{sh:"Partager",run:"La partie du jour chez Igor",prog:"Mes progrès",sq:"Carrée",st:"Verticale (stories)",save:"Enregistrer l'image",ok:(k,n)=>`${k} bonnes réponses sur ${n}`,can:"Tu peux faire mieux ?",three:"Joue au moins 3 jours différents et tu pourras partager ton graphique.",saved:"Image enregistrée !",egg:"Ah ! Ça me rappelle quelque chose… du football ?",
+fr:{rot:"Tourne ton téléphone pour voir la partition en plus grand.",sh:"Partager",run:"La partie du jour chez Igor",prog:"Mes progrès",sq:"Carrée",st:"Verticale (stories)",save:"Enregistrer l'image",ok:(k,n)=>`${k} bonnes réponses sur ${n}`,can:"Tu peux faire mieux ?",three:"Joue au moins 3 jours différents et tu pourras partager ton graphique.",saved:"Image enregistrée !",egg:"Ah ! Ça me rappelle quelque chose… du football ?",
 er:"Signaler une erreur",ep:"Tu as trouvé une erreur dans une réponse ? Dis-nous ce qui ne va pas et nous vérifierons.",eh:"Qu'est-ce qui ne va pas ?",es:"Préparer l'e-mail",em:"Clique ici pour l'envoyer depuis ta messagerie",ee:"OK, l'e-mail est prêt !",e0:"Écris d'abord quelques mots.",gu:"Compositeurs trouvés"},
-es:{sh:"Compartir",run:"La partida de hoy con Igor",prog:"Mis progresos",sq:"Cuadrada",st:"Vertical (historias)",save:"Guardar imagen",ok:(k,n)=>`${k} respuestas correctas de ${n}`,can:"¿Puedes hacerlo mejor?",three:"Juega al menos 3 días distintos y podrás compartir tu gráfico.",saved:"¡Imagen guardada!",egg:"¡Ah! Esto me recuerda algo… ¿de fútbol?",
+es:{rot:"Gira el teléfono para ver la partitura más grande.",sh:"Compartir",run:"La partida de hoy con Igor",prog:"Mis progresos",sq:"Cuadrada",st:"Vertical (historias)",save:"Guardar imagen",ok:(k,n)=>`${k} respuestas correctas de ${n}`,can:"¿Puedes hacerlo mejor?",three:"Juega al menos 3 días distintos y podrás compartir tu gráfico.",saved:"¡Imagen guardada!",egg:"¡Ah! Esto me recuerda algo… ¿de fútbol?",
 er:"Avisar de un error",ep:"¿Has encontrado un error en una respuesta? Dinos qué falla y lo comprobaremos.",eh:"¿Qué falla?",es:"Preparar el correo",em:"Haz clic aquí para enviarlo desde tu correo",ee:"¡Listo, el correo está preparado!",e0:"Escribe antes unas palabras.",gu:"Compositores acertados"},
-de:{sh:"Teilen",run:"Das heutige Spiel bei Igor",prog:"Meine Fortschritte",sq:"Quadratisch",st:"Hochformat (Stories)",save:"Bild speichern",ok:(k,n)=>`${k} von ${n} Antworten richtig`,can:"Schaffst du mehr?",three:"Spiel an mindestens 3 verschiedenen Tagen, dann kannst du deine Kurve teilen.",saved:"Bild gespeichert!",egg:"Ah! Das erinnert mich an etwas… mit Fußball?",
+de:{rot:"Dreh dein Handy quer, dann siehst du die Noten größer.",sh:"Teilen",run:"Das heutige Spiel bei Igor",prog:"Meine Fortschritte",sq:"Quadratisch",st:"Hochformat (Stories)",save:"Bild speichern",ok:(k,n)=>`${k} von ${n} Antworten richtig`,can:"Schaffst du mehr?",three:"Spiel an mindestens 3 verschiedenen Tagen, dann kannst du deine Kurve teilen.",saved:"Bild gespeichert!",egg:"Ah! Das erinnert mich an etwas… mit Fußball?",
 er:"Fehler melden",ep:"Hast du in einer Antwort einen Fehler gefunden? Sag uns, was nicht stimmt, und wir prüfen es.",eh:"Was stimmt nicht?",es:"E-Mail vorbereiten",em:"Klick hier, um sie mit deinem Mailprogramm zu senden",ee:"OK, die E-Mail ist fertig!",e0:"Schreib zuerst ein paar Worte.",gu:"Erratene Komponisten"}};
 /* altri compositori, solo come risposte sbagliate */
 const EX=['Franz Schubert','Johannes Brahms','Franz Liszt','Giuseppe Verdi','Vincenzo Bellini','Gaetano Donizetti','Luigi Cherubini','Gaspare Spontini','Étienne Méhul','Georges Bizet','Charles Gounod','Jean-Philippe Rameau','Antonio Vivaldi','Antonio Salieri','Domenico Cimarosa','François-Adrien Boieldieu','Louis Spohr','Camille Saint-Saëns'];
-const VER=7,VD='2026-12-30';
+const VER=8,VD='2026-12-30';
 const TB={en:{jk:["In doubt? Ask Maestro Igor Stravigor", "Consultations left: ", "In my opinion… it is one of these two!", "With my help this answer is worth only 10 points.", "= answer given with Maestro Igor Stravigor's help (10 points)"],was:[n=>`It was ${n}! And do you know which piece it is?`,n=>`It was ${n}! Last one: which movement?`],lens:["Here is the magnifying glass! Drag it over the score.", "Put the glass away"],out:["Do you really want to leave?", "You will lose your progress in this game.", "Keep playing", "Leave"],r:['','Well-known','Rare','Epic'],q:{c:'Composer',t:'Title',m:'Movement'},h:['Question','Base','Bonus','Points'],tot:'Total',how:"Help me with 5 pieces! A right answer is worth 50 to 100 points, plus a bonus: the faster you are, the bigger it gets!",v:'Version'},
 it:{jk:["Dubbio? Chiedi a Maestro Igor Stravigor", "Consulti rimasti: ", "Secondo me… è una di queste due!", "Con il mio aiuto questa risposta vale solo 10 punti.", "= risposta data con l'aiuto di Maestro Igor Stravigor (10 punti)"],was:[n=>`Era ${n}! E sai che pezzo è?`,n=>`Era ${n}! Ultima: quale movimento?`],lens:["Eccoti la lente d'ingrandimento! Trascinala sulla partitura.", "Togli la lente"],out:["Vuoi veramente uscire?", "Perdi il progresso di questa partita.", "Continuo a giocare", "Esci"],r:['','Conosciuto','Raro','Epico'],q:{c:'Compositore',t:'Titolo',m:'Movimento'},h:['Domanda','Base','Bonus','Punti'],tot:'Totale',how:"Aiutami con 5 brani! Ogni risposta esatta vale da 50 a 100 punti, più un bonus: prima rispondi, più è alto!",v:'Versione'},
 fr:{jk:["Un doute ? Demande à Maestro Igor Stravigor", "Consultations restantes : ", "À mon avis… c'est l'une de ces deux !", "Avec mon aide, cette réponse ne vaut que 10 points.", "= réponse donnée avec l'aide de Maestro Igor Stravigor (10 points)"],was:[n=>`C'était ${n} ! Et tu sais quel morceau c'est ?`,n=>`C'était ${n} ! Dernière question : quel mouvement ?`],lens:["Voici la loupe ! Fais-la glisser sur la partition.", "Ranger la loupe"],out:["Tu veux vraiment sortir ?", "Tu perdras ta progression dans cette partie.", "Je continue", "Sortir"],r:['','Connu','Rare','Épique'],q:{c:'Compositeur',t:'Titre',m:'Mouvement'},h:['Question','Base','Bonus','Points'],tot:'Total',how:"Aide-moi avec 5 morceaux ! Une bonne réponse vaut de 50 à 100 points, plus un bonus : plus tu es rapide, plus il est grand !",v:'Version'},
@@ -392,7 +412,7 @@ const SI2='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5
 const badge=f=>el('span',TB[L].r[f],'badge r'+f);
 const sum=q=>{const g=q.ans.filter(a=>a.ok);return g.length?`${num(g.reduce((x,a)=>x+a.b,0))} + ${TB[L].h[2].toLowerCase()} ${num(g.reduce((x,a)=>x+a.x,0),1)} = ${num(q.pt,1)}`:'0'};
 function arrow(){const b=el('button',null,'dn');b.setAttribute('aria-label','↓');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M4 12.5l8 8 8-8"/></svg>';b.onclick=()=>$('go').scrollIntoView({block:'center',behavior:'smooth'});return b}
-function rule(){const d=el('div',null,'rule');d.append(el('p',TB[L].how));if(state==='story')d.append(arrow());return d}
+function rule(){const d=el('div',null,'rule');d.append(el('p',TB[L].how));if(state==='story'){d.append(arrow());if(mode!=='g'&&matchMedia('(pointer:coarse) and (orientation:portrait)').matches)d.firstChild.append(el('br'),'📱↻ '+TS[L].rot)}return d}
 const below=()=>{const g=$('go'),off=!g.hidden&&g.getBoundingClientRect().bottom>innerHeight-4;document.querySelectorAll('.dn').forEach(b=>b.style.display=off?'':'none')};
 addEventListener('scroll',below,{passive:true});addEventListener('resize',below);$('stage').addEventListener('transitionend',below);
 function table(){const T=TB[L],tb=el('table'),row=(p,c,tag='td')=>{const e=el('tr');c.forEach(x=>{const d=el(tag);d.append(x);e.append(d)});p.append(e);return e};row(tb.createTHead(),T.h,'th');
@@ -403,7 +423,7 @@ function info(q){const w=q.w,b=el('small'),m=q.m&&w.m?w.m[q.m-1]:'';b.append(el(
 function render(){
  const s=t(),q=cur(),play=state==='ask'||state==='answer',near=play&&snd();
  document.documentElement.lang=L;document.title=s.title;$('title').textContent=s.title;$('lang').innerHTML=flag(L);$('lang').setAttribute('aria-label',LN[li()]);
- $('acct').textContent=acc.user?acc.name():s.in;document.body.className=(mode==='g'?'':mode)+((state==='end'||(play&&!snd()))?' bare':'')+(state==='answer'?' ans':'');
+ $('acct').textContent=acc.user?acc.name():s.in;document.body.className=(mode==='g'?'':mode)+((state==='end'||(play&&!snd()))?' bare':'')+(state==='answer'?' ans':'')+(play||state==='picking'?' play':'');
  const say=$('say');say.textContent='';let btn='';
  if(state==='home')say.append(s.hello);
  if(state==='story'){say.append(s.story[mode],rule());btn=s.go}
@@ -418,7 +438,7 @@ function render(){
  if(state==='end'&&points>0){const b=el('button',null,'sh');b.innerHTML=SI2;b.append(TS[L].sh);b.onclick=()=>share('run');o2.prepend(b)}
  $('er').hidden=!(state==='answer'||state==='end');$('er').textContent='';$('er').append(el('b','!'),TS[L].er);
  $('stat').textContent=s.stats;$('stat').hidden=!acc.user||!(state==='home'||state==='end');
- $('stage').hidden=state==='end'||(play&&!snd());$('stage').classList.toggle('near',near);$('stage').classList.toggle('tale',state==='story');look(near);
+ $('stage').hidden=state==='end'||(play&&!snd());$('stage').classList.toggle('near',near);$('stage').classList.toggle('pick',state==='picking');$('stage').classList.toggle('tale',state==='story');look(near);
  $('sw').hidden=!(play&&pag());$('zb').textContent=lens?TB[L].lens[1]:s.zoom;document.body.classList.toggle('lens',lens);say.classList.toggle('tip',(lens||!!help)&&state==='ask');$('jk').hidden=!(state==='ask'&&!help);$('jk').disabled=joker<1;$('jk').lastElementChild.textContent='';$('jk').lastElementChild.append(TB[L].jk[0],el('small',TB[L].jk[1]+joker));
  $('hud').hidden=!(play||state==='picking');$('num').textContent=`${n+1}/${NQ}`;$('pts').textContent=num(points,points%1?1:0);const away=state!=='home';$('homeb').hidden=!away;$('homeb').innerHTML=HI;$('homeb').setAttribute('aria-label','Home');document.querySelector('main').classList.toggle('away',away);$('ver').hidden=away;$('ver').textContent=`${TB[L].v} ${VER} · ${new Date(VD+'T12:00').toLocaleDateString(L,{day:'numeric',month:'long',year:'numeric'})}`;
  const o=$('opts');o.textContent='';
@@ -485,7 +505,7 @@ function maestro(){
 $('jk').onclick=maestro;
 /* ---- lente d'ingrandimento: segue il mouse, oppure si trascina col dito; vicino ai bordi fa scorrere la partitura ---- */
 const LE={x:0,y:0,g:null,t:0};
-function glass(on){if(on===lens)return;lens=on;$('lens').hidden=!on;LE.g=null;if(on){const v=$('sv').getBoundingClientRect();$('lens').style.setProperty('--d',Math.round(Math.min(270,innerWidth*.52))+'px');$('lens').firstElementChild.style.backgroundImage=`url("${$('sv').firstElementChild.src}")`;LE.x=v.width*.3;LE.y=v.height*.45;LE.t=performance.now();requestAnimationFrame(glide)}}
+function glass(on){if(on===lens)return;lens=on;$('lens').hidden=!on;LE.g=null;if(on){const v=$('sv').getBoundingClientRect();$('lens').style.setProperty('--d',Math.round(Math.min(270,innerWidth*.52,innerHeight*.5))+'px');$('lens').firstElementChild.style.backgroundImage=`url("${$('sv').firstElementChild.src}")`;LE.x=v.width*.3;LE.y=v.height*.45;LE.t=performance.now();requestAnimationFrame(glide)}}
 function glide(now){
  if(!lens)return;const sv=$('sv'),im=sv.firstElementChild,v=sv.getBoundingClientRect(),dt=Math.min(50,now-LE.t);LE.t=now;
  LE.x=Math.max(0,Math.min(v.width,LE.x));LE.y=Math.max(0,Math.min(v.height,LE.y));
