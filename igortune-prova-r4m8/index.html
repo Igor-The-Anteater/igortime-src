@@ -746,7 +746,7 @@ const TIMBRES=[
  {n:'organo',h:[1,.45,.08,.2,0,.1],env:'sus',att:.02},
  {n:'ottoni',h:[1,.6,.42,.3,.2,.13,.08,.05],env:'sus',att:.07}];
 let TIM=TIMBRES[0];const PW={};
-function pickTimbre(sus){const c=TIMBRES.filter(t=>t!==TIM&&(!sus||t.env==='sus'));TIM=pick(c);return TIM}
+function pickTimbre(sus){const c=TIMBRES.filter(t=>t!==TIM&&(!sus||(t.env==='sus'&&!t.minM)));TIM=pick(c);return TIM}
 function wave(T){if(!PW[T.n]){const n=T.h.length+1,re=new Float32Array(n),im=new Float32Array(n);T.h.forEach((a,i)=>im[i+1]=a);PW[T.n]=AC.createPeriodicWave(re,im)}return PW[T.n]}
 function note(m,t=0,dur=1.1,vol=.42,T=TIM){if(!AC)return;if(T.minM&&m<T.minM)T=TIMBRES[0];const t0=AC.currentTime+t,o=AC.createOscillator(),g=AC.createGain();o.setPeriodicWave(wave(T));o.frequency.value=hz(m);o.connect(g);g.connect(OUT);
  if(T.env==='pluck'){const d=Math.max(.25,Math.min(dur+.08,T.dec+.3));g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.006);g.gain.exponentialRampToValueAtTime(vol*.35,t0+d*.3);g.gain.exponentialRampToValueAtTime(.0008,t0+d);o.start(t0);o.stop(t0+d+.05);mark(t+dur*.7)}
@@ -1102,7 +1102,7 @@ const SK={
    return{kind:'choice',say:['La seconda nota…','The second note…'],play:()=>seq([a,b]),opts:[opt(up_+tt('Sale','Up'),1),opt(down_+tt('Scende','Down'),-1)],ans:dir,again:()=>seq([a,b])}}},
  slide:{cat:'ear',ic:'stairs',col:'#ffc800',n:['Becca la nota','Catch the note'],intro:['Ascolterai una nota: trascina Igor sulla scala finché suona uguale.','You’ll hear a note: drag Igor on the ladder until he sounds the same.'],
   demo:[[up_+tt(' Su = più acuto',' Up = higher'),()=>{tone(60,0,.45);tone(64,.6,.45);tone(67,1.2,.6);return 1.8}],[down_+tt(' Giù = più grave',' Down = lower'),()=>{tone(67,0,.45);tone(64,.6,.45);tone(60,1.2,.6);return 1.8}]],
-  gen(lv){const span=lv<4?12:lv<9?16:19,lo=ri(57,64),hi=lo+span,t=lo+2+Math.random()*(span-4),tgt=lv<6?Math.round(t):t,start=Math.random()<.5?lo+.5:hi-.5,tol=lv<2?70:lv<5?50:lv<9?35:25;
+  gen(lv){const span=lv<4?12:lv<9?16:19,lo=ri(57,64),hi=lo+span,t=lo+2+Math.random()*(span-4),tgt=lv<6?Math.round(t):t,start=Math.random()<.5?lo+.5:hi-.5,tol=lv<2?15:lv<6?12:10;
    return{kind:'slide',say:['Porta Igor sulla stessa nota!','Take Igor to the same note!'],sub:['Trascinalo sulla scala','Drag him on the ladder'],lo,hi,ans:tgt,start,tol,play:()=>tone(tgt,0,1.4),again:()=>tone(tgt,0,1.4)}}},
  same:{cat:'ear',ic:'eq',col:'#1cb0f6',n:['Uguali o diverse?','Same or different?'],intro:['Ascolterai due note: dovrai dire se sono uguali o diverse.','You’ll hear two notes: say whether they are the same or different.'],
   demo:[[I('eq')+tt(' Uguali',' Same'),()=>seq([64,64])],[I('neq')+tt(' Diverse',' Different'),()=>seq([64,66])]],
@@ -1988,10 +1988,10 @@ function showIntro(it){const s=SK[it.sk],st=$('stage');pickTimbre(it.sk==='slide
 function slideDemo(X){const w=el('div','sdemo',`<div class="sl"></div>`),lad=w.firstChild;for(let i=0;i<=8;i++){const r=el('div','rung');r.style.top=(100*i/8)+'%';lad.appendChild(r)}
  const h=el('canvas','sh'),me=el('canvas','sme'),ok=el('span','sok',I('check'));w.append(h,me,ok);igorCanvas(h,CAST.strav.look);igorCanvas(me,ME);X.body.appendChild(w);
  const lo=57,hi=69,T=64,y=m=>(100*(hi-m)/(hi-lo))+'%';h.style.top=y(T);me.style.top=y(58);
- return X.add(tt('Guarda l’esempio','Watch the example'),()=>{ok.classList.remove('on');me.style.transition='none';me.style.top=y(58);void me.offsetWidth;me.style.transition='top .45s ease';
-  h.classList.add('lit');tone(T,0,1);setTimeout(()=>h.classList.remove('lit'),1000);
-  const path=[[1.3,58],[1.9,61],[2.5,67],[3.1,65.5],[3.7,64]];path.forEach(([t,m])=>setTimeout(()=>{if(!w.isConnected)return;me.style.top=y(m);tone(m,0,.5)},t*1000));
-  setTimeout(()=>{if(!w.isConnected)return;h.classList.add('lit');me.classList.add('lit');tone(T,0,.9);ok.classList.add('on');setTimeout(()=>{h.classList.remove('lit');me.classList.remove('lit')},900)},4500);return 5.5})}
+ return X.add(tt('Guarda l’esempio','Watch the example'),()=>{const T0=TIM,tn=(m,d)=>note(m,0,d,.42,T0);ok.classList.remove('on');me.style.transition='none';me.style.top=y(58);void me.offsetWidth;me.style.transition='top .45s ease';
+  h.classList.add('lit');tn(T,1);setTimeout(()=>h.classList.remove('lit'),1000);
+  const path=[[1.3,58],[1.9,61],[2.5,67],[3.1,65.5],[3.7,64]];path.forEach(([t,m])=>setTimeout(()=>{if(!w.isConnected)return;me.style.top=y(m);tn(m,.5)},t*1000));
+  setTimeout(()=>{if(!w.isConnected)return;h.classList.add('lit');me.classList.add('lit');tn(T,.9);ok.classList.add('on');setTimeout(()=>{h.classList.remove('lit');me.classList.remove('lit')},900)},4500);return 5.5})}
 /* the example of singing: two Igors; the first sings a note (it lights up), the second sings it back */
 function singDemo(X,d,tk){const w=el('div','sgdemo',`<div class="sg a"><canvas></canvas><span class="bub"></span></div><div class="sg b"><canvas></canvas><span class="bub"></span></div>`);X.body.appendChild(w);
  igorCanvas(w.querySelector('.a canvas'),CAST[tk].look);igorCanvas(w.querySelector('.b canvas'),ME);
@@ -2051,6 +2051,11 @@ function keysUI(it){const ex=it.ex,st=$('stage');let sel=null;
    four buttons on the right: ⇈ ⇊ climb a semitone per second while held, ↑ ↓ one cent per tap. */
 /* the example (the note to catch, the notes to judge) is playing: only the play button counts, not Igor's own little sounds */
 const playing=()=>!!(AC&&LES&&AC.currentTime<(LES.playUntil||0));
+function slideMiss(c){const a=Math.abs(c),up=c>0,sg=(up?'+':'')+c,w=up?tt('in alto','high'):tt('in basso','low');
+ if(a<=30)return tt(`Vicino, ma non ancora: un po’ troppo ${w} (${sg} cent)`,`Close, but not yet: a bit too ${w} (${sg} cents)`);
+ if(a<=65)return tt(`Circa un quarto di tono troppo ${w} (${sg} cent)`,`About a quarter tone too ${w} (${sg} cents)`);
+ if(a<=130)return tt(`Circa un semitono troppo ${w} (${sg} cent)`,`About a semitone too ${w} (${sg} cents)`);
+ return tt(`Troppo ${w} (${sg} cent)`,`Too ${w} (${sg} cents)`)}
 function slideUI(it){const ex=it.ex,st=$('stage');const span=ex.hi-ex.lo;let m=ex.start,moved=false;
  const dive=SEAS.has(LES.theme),host=LES.host||'strav';
  const wrap=el('div','lwrap'),lad=el('div','ladder'+(dive?' dive':''),`<div class="tgt"></div><canvas class="mini"></canvas>`);
@@ -2088,7 +2093,7 @@ function slideUI(it){const ex=it.ex,st=$('stage');const span=ex.hi-ex.lo;let m=e
   const lr=lad.getBoundingClientRect(),wr=wrap.getBoundingClientRect();hc.classList.add('hop');hc.style.left=(lr.left-wr.left+lr.width*.22)+'px';hc.style.top=(lr.top-wr.top+lr.height*yOf(ex.ans)/100)+'px';
   setTimeout(()=>{tgt.style.top=yOf(ex.ans)+'%';tgt.style.display='block';lad.classList.add(ok?'ok':'no');tone(ex.ans,0,.7);tone(m,.75,.7)},450);
   const mine=m;ex.mine=()=>tone(mine,0,1.2);
-  setTimeout(()=>LES&&LES.cur===it&&answer(ok,ok?'':(c>0?tt(`un po’ troppo in alto (+${c} cent)`,`a bit too high (+${c} cents)`):tt(`un po’ troppo in basso (${c} cent)`,`a bit too low (${c} cents)`)),ok&&Math.abs(c)<=10?tt('Precisissimo: ','Spot on: ')+(c>0?'+':'')+c+' cent':null),1500)};
+  setTimeout(()=>LES&&LES.cur===it&&answer(ok,ok?'':slideMiss(c),ok?(Math.abs(c)<=5?tt('Precisissimo: ','Spot on: '):tt('Giusto: ','Right: '))+(c>0?'+':'')+c+' cent':null),1500)};
  $('lfoot').appendChild(chk);LES.check=chk;LES.locked=0}
 
 /* ---------- parachute dictation: Igor lands on the first note, you make him jump onto the next ones (one try, no Check) ---------- */
@@ -2278,7 +2283,7 @@ function answer(ok,right,praise){const it=LES.cur,ex=it.ex,sk=it.sk;if(it.fromQ&
  const cat=SK[sk].cat,pool=[LES.host].concat(CAT_HOST[cat]||[]),streak=ok&&[3,6,10,15].includes(LES.combo),who=streak?pick(Object.keys(CAST)):ok&&Math.random()<.5?pick(pool):null;
  const wh=el('div','who','<canvas></canvas>');igorCanvas(wh.firstChild,who?CAST[who].look:ME);
  wh.appendChild(el('h4','',`${T2(pick(ok?OKS:NOS))}${who?`<small>${CAST[who].n}: “${streak?T2([`${LES.combo} di fila! `,`${LES.combo} in a row! `]):''}${line(who,cat==='rhythm'?'yesR':'yes')}”</small>`:''}`));if(ok)wh.appendChild(el('span','xp',`+${it.retry?5:10} XP`));sh.appendChild(wh);
- let p=praise?`<span style="font-weight:500">${praise}</span>`:'';if(!ok&&right)p=(ex.kind==='slide'?tt('Eri ','You were ')+right:ex.kind==='sing'||ex.kind==='tempo'||ex.kind==='tap'?right:tt('Era: ','It was: ')+'<b>'+right+'</b>');if(!ok&&ex.hint)p+=`<br><span style="font-weight:500">${T2(ex.hint)}</span>`;
+ let p=praise?`<span style="font-weight:500">${praise}</span>`:'';if(!ok&&right)p=(ex.kind==='slide'||ex.kind==='sing'||ex.kind==='tempo'||ex.kind==='tap'?right:tt('Era: ','It was: ')+'<b>'+right+'</b>');if(!ok&&ex.hint)p+=`<br><span style="font-weight:500">${T2(ex.hint)}</span>`;
  if(ok&&ex.hint&&Math.random()<.4)p=`<span style="font-weight:500">${T2(ex.hint)}</span>`;
  if(p)sh.appendChild(el('p','',p));
  if(!ok&&(ex.again||ex.mine)){const row=el('div','row');if(ex.again){const b=el('button','mini-btn',I('play')+(ex.againLab?T2(ex.againLab):tt('Riascolta','Listen again')));b.onclick=()=>ex.again();row.appendChild(b)}
