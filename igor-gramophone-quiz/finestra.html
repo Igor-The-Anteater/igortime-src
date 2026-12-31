@@ -37,6 +37,7 @@
   const nk=o.SKY.nk||0,lu=1.06+nk*(.6-.42*Math.min(1,o.SKY.cover||0));document.documentElement.style.filter='brightness('+lu.toFixed(2)+')';
   /* si schiarisce il paesaggio, non i personaggi: loro tengono i colori giusti */window.__chiaro=1/lu;window.__fin2=()=>{for(const q of o.igObjs.values())if(q.mat)q.mat.color.setScalar(.96/lu);passa(o)}}
  /* chi passa sotto la finestra: gli Igorlet dell'isola (sui mezzi di terra che si possiedono), i maestri della scuola, Carla se il bar e' aperto */
+ window.__posx=()=>P?P.g.position.clone().project(window.__o.camera).x:null;
  window.__pk=()=>P&&Math.abs((window.__o.T-P.t0)*P.sp-P.len)<.5?P.k:'';let P=null,next=4,last='';const CV={};
  function figura(o,k,done){if(CV[k])return done(CV[k]);const c=document.createElement('canvas'),x=c.getContext('2d'),im=new Image();
   im.onload=()=>{const C=/^[a-z]+$/.test(k);if(C){c.height=420;c.width=Math.round(420*im.width/im.height);x.drawImage(im,0,0,c.width,420)}
@@ -58,7 +59,7 @@
    else figura(o,k,q=>{const h=k==='carla'?2.7:k==='sofia'||k==='dingo'?1.75:1.6;go(q.t,h*q.r,h)});return}
   const s=(t-P.t0)*P.sp-P.len,q=P.dir*s;P.g.position.set(P.c[0]+P.u[0]*q,.02,P.c[1]+P.u[1]*q);P.g.visible=true;P.pl.material.color.setScalar(window.__chiaro||1);
   P.pl.quaternion.copy(o.camera.quaternion);const r=new T.Euler().setFromQuaternion(o.camera.quaternion,'YXZ');P.pl.rotation.set(r.x*.4,r.y,0);
-  /* i disegni guardano a destra (Carla e Sofia a sinistra) */const scr=P.dir*(P.u[0]*Math.cos(r.y)-P.u[1]*Math.sin(r.y))>0?1:-1,face=/carla|sofia|dingo/.test(P.k)?-1:1;P.pl.scale.x=scr*face;
+  /* i disegni guardano a destra (Carla e Dingo a sinistra) */const scr=P.dir*(P.u[0]*Math.cos(r.y)-P.u[1]*Math.sin(r.y))>0?1:-1,face=/carla|dingo/.test(P.k)?-1:1;P.pl.scale.x=scr*face;
   if(!P.veh)P.pl.position.y=Math.abs(Math.sin((t-P.t0)*(P.big?3.2:6)))*(P.big?.07:.1);
   if(P.V){P.V.g.rotation.y=Math.atan2(-P.u[1]*P.dir,P.u[0]*P.dir);for(const w of P.V.spin)w.o.rotation[w.ax]+=o.dt*w.v}
   if(s>P.len){o.world.remove(P.g);P=null;next=t+5+Math.random()*9}}
