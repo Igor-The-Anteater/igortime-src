@@ -34,7 +34,8 @@
  /* si guarda dal piano di sopra della casa; lo sguardo va piano dal ponte del lago alla scuola di musica e torna */
  function finestra(o){const c=window.__cam,still=matchMedia('(prefers-reduced-motion:reduce)').matches,a=c?c.a:still?.55:.62+.42*Math.sin(o.T*.075),p=c&&c.p||[-1,5.6,-1.5];
   o.igor.visible=false;o.CURV.value=.004;o.camera.fov=50;o.camera.updateProjectionMatrix();o.camera.position.set(...p);o.look=a;o.camera.lookAt(p[0]-Math.sin(a)*14,-2.4,p[2]+Math.cos(a)*14);
-  document.documentElement.style.filter='brightness('+(1.12+.75*(o.SKY.nk||0)).toFixed(2)+')';window.__fin2=()=>passa(o)}
+  const nk=o.SKY.nk||0,lu=1.06+nk*(.6-.42*Math.min(1,o.SKY.cover||0));document.documentElement.style.filter='brightness('+lu.toFixed(2)+')';
+  /* si schiarisce il paesaggio, non i personaggi: loro tengono i colori giusti */window.__chiaro=1/lu;window.__fin2=()=>{for(const q of o.igObjs.values())if(q.mat)q.mat.color.setScalar(.96/lu);passa(o)}}
  /* chi passa sotto la finestra: gli Igorlet dell'isola (sui mezzi di terra che si possiedono), i maestri della scuola, Carla se il bar e' aperto */
  window.__pk=()=>P&&Math.abs((window.__o.T-P.t0)*P.sp-P.len)<.5?P.k:'';let P=null,next=4,last='';const CV={};
  function figura(o,k,done){if(CV[k])return done(CV[k]);const c=document.createElement('canvas'),x=c.getContext('2d'),im=new Image();
@@ -55,7 +56,7 @@
      P.len=k==='carla'?6.4:5.6;if(!window.__v)g.scale.multiplyScalar(1.35);o.world.add(g)};
    if(/^[iv]\d/.test(k)){const g=igs.find(x=>x.id===+k.slice(1)),v=k[0]==='v'?cars[Math.floor(Math.random()*cars.length)]:null;const f=v?1:1.6;go(o.igTex(g,''),o.IGW*f,o.IGH2*f,v)}
    else figura(o,k,q=>{const h=k==='carla'?2.7:k==='sofia'||k==='dingo'?1.75:1.6;go(q.t,h*q.r,h)});return}
-  const s=(t-P.t0)*P.sp-P.len,q=P.dir*s;P.g.position.set(P.c[0]+P.u[0]*q,.02,P.c[1]+P.u[1]*q);P.g.visible=true;
+  const s=(t-P.t0)*P.sp-P.len,q=P.dir*s;P.g.position.set(P.c[0]+P.u[0]*q,.02,P.c[1]+P.u[1]*q);P.g.visible=true;P.pl.material.color.setScalar(window.__chiaro||1);
   P.pl.quaternion.copy(o.camera.quaternion);const r=new T.Euler().setFromQuaternion(o.camera.quaternion,'YXZ');P.pl.rotation.set(r.x*.4,r.y,0);
   /* i disegni guardano a destra (Carla e Sofia a sinistra) */const scr=P.dir*(P.u[0]*Math.cos(r.y)-P.u[1]*Math.sin(r.y))>0?1:-1,face=/carla|sofia|dingo/.test(P.k)?-1:1;P.pl.scale.x=scr*face;
   if(!P.veh)P.pl.position.y=Math.abs(Math.sin((t-P.t0)*(P.big?3.2:6)))*(P.big?.07:.1);
