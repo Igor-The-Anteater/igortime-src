@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Igor Tune: prove del cantato a tempo</title>
+<meta name="claude:search" content="Laboratorio di Igor Tune con 60 melodie da cantare a tempo di metronomo. Si canta al microfono, si legge il voto dell'app, si dice se ha giudicato bene o male, si lascia un commento a voce. Salva un registro di ogni prova e lo confronta con un secondo giudizio più elastico. Fondo verde mare, spartito bianco.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#0e5a57;--deep:#0a4442;--card:#fffdf6;--ink:#1d1636;--gold:#ffcf4a;--txt:#f3fffb;--soft:#bfe6dd;--ok:#3f8a12;--mid:#a86f00;--no:#c43d24}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);color-scheme:light;font:17px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,5vw,42px);line-height:1.05;font-weight:700}h2{font-size:22px;line-height:1.2;font-weight:600}
+button,select,textarea{font:inherit;color:var(--ink)}button{cursor:pointer;border:0;border-radius:14px;min-height:46px;padding:9px 18px;background:#e3f4ee;font-weight:600}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.main{background:var(--gold)}button:disabled{opacity:.5;cursor:default}[hidden]{display:none!important}
+.w{max-width:1100px;margin:0 auto;padding:0 18px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.small{font-size:15px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>header{background:var(--deep);padding:18px 0}header .row{flex-wrap:nowrap}header img{width:74px;height:auto;flex:none}
+.set{padding-block:16px 6px}.set label{display:flex;align-items:center;gap:8px;min-height:44px}.set select{min-height:44px;border:0;border-radius:12px;padding:6px 12px;background:#fff}.set input{width:22px;height:22px;accent-color:var(--gold)}</style>
+<header><div class="w row"><img src="igor.webp" alt="Igor"><div><h1>Prove del cantato a tempo</h1><p class="small">Canta, guarda il voto, di’ se Igor ha giudicato bene. Così si corregge l’orecchio di Igor Tune.</p></div></div></header>
+<div class="w set row">
+<label>Chi canta <select id="who"><option>Fabio</option><option>Alessandro</option><option>Altra persona</option></select></label>
+<label>Ascolto con <select id="ear"><option value="cuffie">cuffie con filo</option><option value="bluetooth">cuffie Bluetooth</option><option value="casse">casse o altoparlante</option></select></label>
+<label><input type="checkbox" id="keep" checked> Salva anche la voce</label>
+</div>
+<p class="w small" id="note">Di ogni prova si salvano altezza cantata, voti, commento e, se la casella è attiva, la registrazione. <span id="dove">Le legge chi ha accesso a questa pagina, Claude compreso.</span></p>
+<style>.lay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;padding-block:18px 26px;align-items:start}@media(max-width:860px){.lay{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);color:var(--ink);border-radius:20px;padding:18px}.card .small{color:#5d5674}#score{display:block;width:100%;margin-top:8px}
+#pitch{display:block;width:100%;height:150px;background:#102f3b;border-radius:14px;margin-top:10px}#info{min-height:28px;text-align:center;font-weight:600;font-size:19px;margin-top:6px}
+#act{justify-content:center;margin-top:8px}#res{border-top:2px solid #ece6d6;margin-top:16px;padding-top:14px}.vote{font-size:30px;font-weight:700}
+.pick button{background:#efe9da}.pick button[aria-pressed=true]{background:var(--ink);color:#fff}#ns{gap:8px;margin-top:8px}#ns button{padding:6px 12px;min-height:44px;background:#fff;border:2px solid currentColor}
+#ns .g{color:var(--ok)}#ns .m{color:var(--mid)}#ns .r{color:var(--no)}#ns button[aria-pressed=true]{background:var(--gold);color:var(--ink);border-style:dashed}
+textarea{width:100%;min-height:84px;border:2px solid #d9d2bf;border-radius:12px;padding:10px;margin-top:6px;background:#fff}.st{margin-top:16px;font-weight:600}</style>
+<div class="w lay"><main class="card"><h2 id="ttl"></h2><p class="small" id="sub"></p><canvas id="score"></canvas><canvas id="pitch"></canvas><div id="info" role="status"></div>
+<div class="row" id="act"><button class="main" id="mic">Attiva il microfono</button><button class="main" id="go" hidden>Accordo e via</button><button id="stop" hidden>Ferma</button></div>
+<section id="res" hidden><p><span class="vote" id="vote"></span> <span id="vtxt"></span></p>
+<p class="st">Igor ha giudicato bene?</p><div class="row pick" id="pick" style="margin-top:6px"><button data-v="bene" aria-pressed="false">Sì, ha ragione</button><button data-v="era_giusto" aria-pressed="false">No, avevo cantato bene</button><button data-v="era_sbagliato" aria-pressed="false">No, avevo sbagliato</button></div>
+<p class="st">Note giudicate male</p><p class="small">Tocca solo quelle col colore sbagliato. Verde: giusta, ocra: quasi, rosso: sbagliata.</p><div class="row" id="ns"></div>
+<p class="st"><label for="com">Commento</label></p><textarea id="com" placeholder="Per esempio: la prima parte l’ho sbagliata, poi tutto giusto"></textarea>
+<div class="row" style="margin-top:10px"><button id="dic" hidden>Detta il commento</button><button id="again">Riascoltati</button><button id="redo">Ricanta senza salvare</button><button class="main" id="save" disabled>Salva e vai avanti</button></div></section></main>
+<style>aside h2{margin-bottom:4px}.grp{margin-top:12px}.grp p{font-size:15px;color:var(--soft)}.nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:5px}
+.nums button{padding:0;min-height:44px;background:#1c716c;color:var(--txt)}.nums .cur{outline:3px solid var(--gold)}.nums .yes{background:#cfeec0;color:#1f4f06}.nums .bad{background:#ffd3c8;color:#7c1c0a}
+@media(max-width:860px){.nums{grid-template-columns:repeat(8,minmax(0,1fr))}}</style>
+<aside><h2>60 melodie</h2><p class="small">Verde: Igor ha giudicato bene. Rosa: ha giudicato male.</p><div id="list"></div></aside></div>
+<style>.sum{background:var(--deep);padding:24px 0 34px}.fig{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;margin-top:12px}.fig b{display:block;font-size:34px;line-height:1.1}</style>
+<section class="sum"><div class="w"><h2>Cosa dicono le prove</h2><div class="fig"><div><b id="f1">0</b>prove salvate</div><div><b id="f2">–</b>volte in cui il voto attuale è d’accordo con voi</div><div><b id="f3">–</b>volte in cui lo è il giudizio elastico</div><div><b id="f4">–</b>ritardo medio fra metronomo e voce</div></div>
+<p class="small" style="margin-top:14px" id="dbs">Collegamento all’archivio…</p><div class="row" style="margin-top:10px"><button class="main" id="down" hidden>Scarica il registro</button><button id="copy">Copia il registro di questa sessione</button></div></div></section>
+<script src="core.js"></script><script src="giudizio.js"></script>
+<script>
+{
+/* ---- le 60 melodie: sempre le stesse per tutti (caso con seme fisso) ---- */
+const GR=[['Due battute',2,'M',()=>60],['Quattro battute',4,'M',l=>l<3?60:66],['Quattro in minore',4,'m',()=>60],['Otto battute',8,'X',l=>l<3?60:72]];
+const rnd=Math.random,EX=[];let sd=20261231;Math.random=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+GR.forEach(([g,bars,mode,bpm],k)=>{for(let i=0;i<15;i++){const lv=Math.floor(i/3),md=mode==='X'?(i%2?'h':'M'):mode==='m'&&lv>=3?'h':mode,e=tempoEx(bars,md,bpm(lv),lv,KEYS[['C','G','F','D','Bb'][i%5]]);EX.push({n:k*15+i+1,g,bars,ex:e})}});
+Math.random=rnd;
+
+const LS={get(k){try{return localStorage.getItem('igt_canto_'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('igt_canto_'+k,v)}catch(e){}}};
+let cur=Math.min(59,Math.max(0,(+LS.get('cur')||0))),run=null,last=null,runs={},session=[],db=null,dic=null,listening=false;
+const who=$('who'),ear=$('ear'),keep=$('keep');
+if(LS.get('who'))who.value=LS.get('who');if(LS.get('ear'))ear.value=LS.get('ear');if(LS.get('keep')==='0')keep.checked=false;
+who.onchange=()=>{LS.set('who',who.value);list();sums()};ear.onchange=()=>LS.set('ear',ear.value);keep.onchange=()=>LS.set('keep',keep.checked?1:0);
+const mine=n=>Object.values(runs).filter(r=>r.n===n&&r.chi===who.value).sort((a,b)=>b.ts-a.ts)[0];
+
+function list(){const L=$('list');L.replaceChildren();GR.forEach((g,k)=>{const d=el('div','grp');const p=el('p');p.textContent=g[0];const b=el('div','nums');
+  for(let i=0;i<15;i++){const x=k*15+i,r=mine(x+1),bt=el('button',(x===cur?'cur ':'')+(r?(r.umano==='bene'?'yes':'bad'):''));bt.textContent=x+1;bt.setAttribute('aria-label','Melodia '+(x+1));bt.onclick=()=>{if(run)return;show(x)};b.append(bt)}d.append(p,b);L.append(d)})}
+function paint(q,c){const s=EX[cur].ex.score,cv=$('score'),lay=scoreRows(s,Math.min(cv.clientWidth,560));cv.style.height=(lay.rows*92+12)+'px';drawScore(cv,Object.assign({},s,q?{cur:c==null?-1:c,done:c==null?q.length:c,q}:{cur:c==null?-1:c,done:0}))}
+function show(i){cur=i;LS.set('cur',i);last=null;const E=EX[i];$('ttl').textContent=`Melodia ${E.n}: ${keyName(E.ex.score.key)}`;$('sub').textContent=`${E.bars} battute, ${E.ex.bpm} al minuto. Senti l’accordo e la tonica, quattro colpi, poi canti.`;
+  $('res').hidden=true;$('info').textContent=MIC?'':'Prima serve il microfono.';paint();clearP();list()}
+function clearP(){const c=$('pitch').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,$('pitch').width,$('pitch').height)}
+
+$('mic').onclick=async()=>{const b=$('mic');b.disabled=true;$('info').textContent='Chiedo il microfono…';const ok=await micOn();b.disabled=false;
+  if(ok){b.hidden=true;$('go').hidden=false;$('info').textContent='Microfono acceso.'}else $('info').textContent='Il microfono non è partito. Se la pagina si è appena ricaricata, premi di nuovo. Se non basta, controlla il permesso del microfono nel browser, oppure apri la pagina in Chrome.'};
+
+function start(){audio();const E=EX[cur],ex=E.ex,spb=60/ex.bpm;let b=0;const win=ex.score.notes.map(n=>{const w={s:b*spb,e:(b+n.d)*spb,m:n.m};b+=n.d;return w}),total=b*spb;
+  $('res').hidden=true;$('go').hidden=true;$('stop').hidden=false;paint();const pre=ex.pre()||2.4,t0=AC.currentTime+pre+.4,beats=Math.ceil(total/spb);
+  for(let k=0;k<4+beats;k++)blip(k%4===0?1568:1175,(t0-AC.currentTime)+k*spb,.05,k<4?.05:.022,'square');
+  run={E,ex,spb,win,total,cnt:t0,t0:t0+4*spb,f:[],idx:-2,oct:null,rec:null,ch:[]};
+  try{if(window.MediaRecorder){const mt=['audio/webm;codecs=opus','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported(t));const r=new MediaRecorder(MIC,Object.assign({audioBitsPerSecond:24000},mt?{mimeType:mt}:{}));const me=run;r.ondataavailable=e=>{if(e.data.size)me.ch.push(e.data)};r.onstart=()=>{me.recT=AC.currentTime-me.t0};run.rec=r;r.start()}}catch(e){run.rec=null}
+  requestAnimationFrame(tick)}
+function tick(){const g=run;if(!g)return;requestAnimationFrame(tick);const now=AC.currentTime,t=now-g.t0;
+  if(now<g.cnt){$('info').textContent='Ascolta l’accordo…';return}
+  if(t<0){$('info').textContent=String(Math.min(4,Math.floor((now-g.cnt)/g.spb)+1));if(t>-.4){const d=detect();g.f.push({t,m:d.m,r:d.rms})}return}
+  if(t>g.total+.35){finish();return}
+  const d=detect();g.f.push({t,m:d.m,r:d.rms});const i=g.win.findIndex(w=>t>=w.s&&t<w.e);if(i!==g.idx&&i>-1){g.idx=i;paint(g.win.map(()=>1),i);}
+  const w=g.win[i<0?g.win.length-1:i];let e=null;if(d.m!=null){e=d.m-w.m;e-=12*Math.round(e/12)}
+  $('info').textContent=e==null?'Canta!':Math.abs(e)<TOL?'Così!':e>0?'Più giù ↓':'Più su ↑';trace(g)}
+/* linea della voce su tutta la melodia, con le note attese come fasce */
+function trace(g,off=0){const cv=$('pitch'),W=cv.clientWidth,H=cv.clientHeight,dp=Math.min(devicePixelRatio||1,2);if(cv.width!==Math.round(W*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp)}const c=cv.getContext('2d');c.setTransform(dp,0,0,dp,0,0);c.clearRect(0,0,W,H);
+  const ms=g.win.map(w=>w.m),lo=Math.min(...ms)-3,hi=Math.max(...ms)+3,X=t=>8+(W-16)*t/g.total,Y=m=>H-8-(H-16)*(m-lo)/(hi-lo);
+  for(const w of g.win){c.fillStyle='rgba(255,207,74,.42)';c.fillRect(X(w.s)+1,Y(w.m+TOL),X(w.e)-X(w.s)-2,Y(w.m-TOL)-Y(w.m+TOL))}
+  c.fillStyle='#7ff0e2';for(const f of g.f){if(f.m==null||f.t<0)continue;const w=g.win.find(w=>f.t>=w.s&&f.t<w.e)||g.win[g.win.length-1];let m=f.m-12*Math.round((f.m-w.m)/12);if(m<lo||m>hi)continue;c.beginPath();c.arc(X(Math.min(g.total,f.t)),Y(m),2,0,7);c.fill()}}
+function endRec(g){return new Promise(r=>{if(!g.rec||g.rec.state==='inactive')return r(null);let done=0;const fin=()=>{if(done++)return;r(g.ch.length?new Blob(g.ch,{type:g.rec.mimeType}):null)};g.rec.onstop=fin;setTimeout(fin,1500);g.rec.stop()})}
+$('stop').onclick=async()=>{const g=run;run=null;await endRec(g);const a=AC;AC=null;await a.close().catch(()=>{});micOff();$('stop').hidden=true;$('mic').hidden=false;$('go').hidden=true;show(cur);$('info').textContent='Fermato. Riaccendi il microfono per ripartire.'};
+async function finish(){const g=run;run=null;$('stop').hidden=true;$('go').hidden=false;const F=g.f.filter(x=>x.t>=0);g.A=giudizioAttuale(F,g.win);g.B=giudizioElastico(g.f,g.win,g.spb);last=g;g.umano=null;g.male=new Set();
+  paint(g.A.q);trace(g);$('info').textContent='';$('vote').textContent=g.A.v+'/10';$('vtxt').textContent=g.A.ok?'Igor dice: passata.':'Igor dice: da rifare. Serve almeno 7.';
+  $('pick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));$('pick').querySelector('[data-v=era_giusto]').hidden=g.A.ok;$('pick').querySelector('[data-v=era_sbagliato]').hidden=!g.A.ok;$('com').value='';$('save').disabled=true;$('save').textContent='Salva e vai avanti';
+  const N=$('ns');N.replaceChildren();g.ex.score.notes.forEach((n,i)=>{const q=g.A.q[i],b=el('button',q>=.75?'g':q>=.4?'m':'r');b.textContent=nameK(n.m,g.ex.score.key);b.setAttribute('aria-pressed','false');b.onclick=()=>{const on=!g.male.has(i);on?g.male.add(i):g.male.delete(i);b.setAttribute('aria-pressed',on)};N.append(b)});
+  $('res').hidden=false;$('again').disabled=true;g.blob=await endRec(g);$('again').disabled=!g.blob}
+$('go').onclick=start;$('redo').onclick=()=>{show(cur);start()};
+$('pick').onclick=e=>{const b=e.target.closest('button');if(!b||!last)return;last.umano=b.dataset.v;$('pick').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('save').disabled=false};
+let AU=null;$('again').onclick=()=>{if(!last||!last.blob)return;if(AU)AU.pause();AU=new Audio(URL.createObjectURL(last.blob));AU.play().catch(()=>{$('info').textContent='Non riesco a riprodurre la registrazione.'})};
+const b64=bl=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.onerror=j;f.readAsDataURL(bl)});
+$('save').onclick=async()=>{const g=last;if(!g||!g.umano)return;$('save').disabled=true;$('save').textContent='Salvo…';if(listening&&dic){try{await dic.stop()}catch(e){}}
+  const tr=MIC&&MIC.getAudioTracks()[0],st=tr&&tr.getSettings?tr.getSettings():{},id='p'+Date.now().toString(36)+Math.floor(rnd()*1e4).toString(36);
+  const doc={v:1,ts:Date.now(),chi:who.value,ascolto:ear.value,n:g.E.n,gruppo:g.E.g,battute:g.E.bars,bpm:g.ex.bpm,tono:g.ex.score.key.id,note:g.ex.score.notes.map(n=>[n.m,n.d]),
+   attuale:g.A,elastico:g.B,umano:g.umano,note_male:[...g.male],commento:$('com').value.trim(),
+   t:g.f.map(f=>Math.round(f.t*1000)),m:g.f.map(f=>f.m==null?-1:Math.round(f.m*100)),rms:g.f.map(f=>Math.round(f.r*1e4)),
+   tecnica:{hz:AC.sampleRate,base:AC.baseLatency||null,uscita:AC.outputLatency||null,ingresso:st.latency||null,eco:st.echoCancellation??null,rumore:st.noiseSuppression??null,guadagno:st.autoGainControl??null,browser:navigator.userAgent.slice(0,200)},voce:false,voce_da:g.recT==null?null:Math.round(g.recT*1000)};
+  session.push(doc);let msg='';
+  if(db){try{if(keep.checked&&g.blob){const s=await b64(g.blob);if(s.length<240000){await db.doc('voci/'+id).set({tipo:g.blob.type,b64:s});doc.voce=true}}await db.doc('prove/'+id).set(doc)}catch(e){msg='Non salvata nell’archivio ('+(e.code||'errore')+'). Usa «Copia il registro» in fondo.'}}else msg='Archivio non disponibile: usa «Copia il registro» in fondo.';
+  runs[id]=doc;sums();const txt=msg||`Salvata. Il giudizio elastico avrebbe dato ${g.B.v}/10${g.B.ritardo==null?'':', voce spostata di '+g.B.ritardo+' ms'}.`;
+  if(msg){$('save').textContent='Salva e vai avanti';list();$('info').textContent=txt;if(!db)show((cur+1)%60),$('info').textContent=txt}else{show((cur+1)%60);$('info').textContent=txt}};
+
+function sums(){const R=Object.values(runs),n=R.length;$('f1').textContent=n;if(!n){for(const k of['f2','f3','f4'])$(k).textContent='–';return}
+  /* la verità è quella detta da chi ha cantato: l'esercizio andava passato oppure no */
+  const giusto=r=>r.umano==='era_giusto'?true:r.umano==='era_sbagliato'?false:!!(r.attuale&&r.attuale.ok),pc=k=>Math.round(100*R.filter(r=>r[k]&&!!r[k].ok===giusto(r)).length/n)+'%';
+  $('f2').textContent=Math.round(100*R.filter(r=>r.umano==='bene').length/n)+'%';$('f3').textContent=pc('elastico');const d=R.map(r=>r.elastico&&r.elastico.ritardo).filter(x=>typeof x==='number');$('f4').textContent=d.length?Math.round(d.reduce((a,b)=>a+b,0)/d.length)+' ms':'–'}
+$('copy').onclick=async()=>{if(!session.length){$('copy').textContent='Ancora nessuna prova in questa sessione';return}try{await navigator.clipboard.writeText(JSON.stringify(session));$('copy').textContent='Copiato: incollalo a Claude'}catch(e){$('copy').textContent='Il browser non permette la copia'}};
+
+/* ---- su igortime.com: le prove restano in questo browser e si scaricano in un file ---- */
+const LOC=()=>new Promise((ok,no)=>{const q=indexedDB.open('igt_canto',1);q.onupgradeneeded=()=>{q.result.createObjectStore('prove');q.result.createObjectStore('voci')};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+async function locale(){const D=await LOC();const req=x=>new Promise((ok,no)=>{x.onsuccess=()=>ok(x.result);x.onerror=()=>no(x.error)});
+  const tutti=async n=>{const st=D.transaction(n).objectStore(n),[k,v]=await Promise.all([req(st.getAllKeys()),req(st.getAll())]);return Object.fromEntries(k.map((x,i)=>[x,v[i]]))};
+  runs=await tutti('prove');db={doc:path=>({set:d=>{const[n,id]=path.split('/');return new Promise((ok,no)=>{const t=D.transaction(n,'readwrite');t.objectStore(n).put(d,id);t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error||{})})}})};
+  $('copy').hidden=true;$('down').hidden=false;$('dove').textContent='Restano in questo browser finché non scarichi il registro e lo mandi tu.';
+  $('dbs').textContent='Le prove restano su questo dispositivo, in questo browser. Alla fine scarica il registro e mandalo a Fabio, che lo passa a Claude.';
+  $('down').onclick=async()=>{const prove=await tutti('prove'),voci=await tutti('voci'),n=Object.keys(prove).length;if(!n){$('down').textContent='Ancora nessuna prova da scaricare';return}
+    const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,creato:Date.now(),prove,voci})],{type:'application/json'}));a.download='prove-cantato-'+who.value.toLowerCase().replace(/ /g,'-')+'.json';document.body.append(a);a.click();a.remove();$('down').textContent='Scaricato: '+n+(n===1?' prova':' prove')};
+  sums();if(!run)list()}
+function dettaturaBrowser(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return;const b=$('dic');b.hidden=false;let rec=null;
+  dic={stop:()=>new Promise(ok=>{if(!rec)return ok();const x=setTimeout(ok,1500);rec.addEventListener('end',()=>{clearTimeout(x);ok()});rec.stop()})};
+  b.onclick=()=>{if(listening){rec.stop();return}const base=$('com').value.trim();rec=new R();rec.lang='it-IT';rec.continuous=true;rec.interimResults=true;
+    rec.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript+' ';$('com').value=(base+' '+t).trim()};
+    rec.onend=()=>{listening=false;b.textContent='Detta il commento'};rec.onerror=()=>{$('com').focus()};
+    try{rec.start();listening=true;b.textContent='Ho finito di dettare'}catch(e){}}}
+
+show(cur);sums();document.fonts&&document.fonts.ready.then(()=>{if(!run&&!last)paint()});let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth===rw)return;rw=innerWidth;if(last){paint(last.A.q);trace(last)}else if(!run)paint()});
+(async()=>{const C=window.claude;if(!C||!C.use){dettaturaBrowser();await locale().catch(()=>{$('dbs').textContent='Questo browser non permette di salvare (forse è una finestra anonima): usa «Copia il registro».'});return}
+  C.use('dictation').then(d=>{if(!d)return;dic=d;const b=$('dic');b.hidden=false;let base='';
+    d.onPartial(({text})=>{if(listening)$('com').value=(base+' '+text).trim()});d.onFinal(({text})=>{base=(base+' '+text).trim();$('com').value=base});
+    d.onState(({state})=>{listening=state==='listening';b.textContent=listening?'Ho finito di dettare':'Detta il commento'});
+    b.onclick=()=>{if(listening){d.stop();return}base=$('com').value.trim();d.start().catch(()=>{$('com').focus()})}}).catch(()=>{});
+  let ok=false;setTimeout(()=>{if(!ok)$('dbs').textContent='L’archivio non risponde ancora. Le prove restano copiabili con il pulsante qui sotto.'},10000);
+  db=await C.use('db').catch(()=>null);if(!db){ok=true;$('dbs').textContent='Archivio non disponibile: serve l’accesso a claude.ai con un account invitato come editor.';return}
+  db.collection('prove').orderBy('ts','desc').limit(500).onSnapshot(s=>{ok=true;runs={};s.docs.forEach(d=>runs[d.id]=d.data());$('dbs').textContent='Le prove salvate restano qui, anche da un altro computer.';sums();if(!run)list()},()=>{ok=true;$('dbs').textContent='Archivio non raggiungibile adesso.'})})();
+}
+</script></body></html>
