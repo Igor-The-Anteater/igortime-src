@@ -1,0 +1,24 @@
+/* ============================================================
+   EXTRA 92C — MULTIPLAYER: nella stanza sceglie chiunque dei due, non solo chi l'ha creata
+   ============================================================ */
+const PK92={ix:{}};
+{const H=svHTML;svHTML=function(root){if(!root||root.id!=='rm90'||!inRm90())return H.apply(this,arguments);const h0=GS90.h,h=H.apply(this,arguments);if(h===h0&&PK92.h)return PK92.h;
+ const keys=[...root.querySelectorAll('[data-g9]')].map(b=>b.dataset.g9),D=document.createElement('div');D.innerHTML=h;const all=[...D.querySelectorAll('*')];PK92.ix={};[...D.querySelectorAll('.rg button')].forEach((b,i)=>{b.classList.add('sv1');PK92.ix[all.indexOf(b)]=keys[i]});return PK92.h=D.innerHTML}}
+{const N=netMsg;netMsg=function(m){if(m&&m.k==='tap'&&NWK.host&&!NWK.on&&inRm90()&&state==='menu'&&MN.scr==='home'){const r=svRoot();if(r&&r.id==='rm90'){const k=PK92.ix[m.i|0],b=k&&!$('netOv').classList.contains('on')&&r.querySelector(`[data-g9="${k}"]`);if(b){RM90.msg='';b.click()}return}}return N.apply(this,arguments)}}
+/* --- un pannello per volta: creare, entrare o gestire, senza ripetere tutto --- */
+document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('#rmC90,#rmE90,#rmG90,#rmX90,#coVx,[data-ro9],[data-rj9]');if(!q)return;if(q.id==='rmX90'||q.id==='coVx'){PK92.out=performance.now();return}PK92.md=q.id==='rmC90'?'new':q.id==='rmG90'||q.dataset.ro9?'man':'join';RM90.msg=''},true);
+{const P=netPanel;netPanel=function(){const r=P.apply(this,arguments);try{const C=$('netC');if(!C||!$('netOv').classList.contains('on'))return r;const h=C.querySelector('h3'),tt=s=>{if(h&&h.firstChild)h.firstChild.textContent=s},hide=e=>{if(e)e.style.display='none'};
+  if(!coConn()&&!C.querySelector('.code')&&PK92.md&&$('netN')){const J=C.querySelector('.join'),br=C.querySelector('[data-br]'),L=$('rmL');hide(C.querySelector('.muted2'));hide(C.querySelector('hr'));const Ll=()=>{hide(L);const p=L&&L.previousElementSibling;if(p&&p.tagName==='LABEL')hide(p)};const fr=[];for(let e=J&&J.nextElementSibling;e&&e.id!=='netS';e=e.nextElementSibling)fr.push(e);
+   const cod=()=>{hide(C.querySelector('label[for=netJ]'));hide(J)},col=()=>{if(br){hide(br.parentNode);hide(br.parentNode.previousElementSibling)}hide($('brT'));hide($('rmN'))};
+   if(PK92.md==='new'){tt(L2('Crea stanza','Create a room'));cod();Ll();fr.forEach(hide);if($('rmN'))$('rmN').textContent=L2('Crea','Create')}
+   else if(PK92.md==='join'){tt(L2('Entra in una stanza','Join a room'));col();Ll();fr.forEach(hide)}
+   else{tt(L2('Le tue stanze','Your rooms'));col();cod()}
+   $('netN').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=PK92.md==='new'?$('rmN'):PK92.md==='join'?$('netE'):null;if(b)b.click()}})}
+  /* uno contro l'altro: anche l'ospite fa partire la partita, o torna nella stanza */
+  if(coConn()&&!NWK.host&&!NWK.on&&!$('netGo92')){tt(L2('Uno contro l’altro','Against each other'));const x=$('netX'),s=$('netS');const p=[...C.querySelectorAll('p')].find(p=>/Collegato|Connected/.test(p.textContent));hide(p);const g=document.createElement('button');g.className='go';g.id='netGo92';g.textContent=L2('Gioca','Play');g.onclick=()=>{au();netSlow({k:'go92'})};s.before(g);
+   const k=document.createElement('button');k.className='chip';k.id='netRm92';k.textContent=L2('Torna alla stanza','Back to the room');k.style.marginRight='8px';k.onclick=()=>{au();netSlow({k:'rm92'})};x.before(k);x.textContent=L2('Esci dalla stanza','Leave the room');x.onclick=()=>{au();PK92.out=performance.now();$('netOv').classList.remove('on');netClose();NWK.wait=NWK.busy=false;RM90.on=true;if(state==='menu')renderHome()}}
+ }catch(err){console.warn(err)}return r}}
+{const N=netMsg;netMsg=function(m){if(m&&NWK.host&&!NWK.on&&(m.k==='go92'||m.k==='rm92')){const on=$('netOv').classList.contains('on');if(on&&state==='menu'&&coConn()&&!NWK.arm){if(m.k==='go92'){const b=$('netGoB');if(b)b.click()}else if(inRm90())$('netX').click()}return}return N.apply(this,arguments)}}
+/* chi esce torna alla pagina Multiplayer; chi resta anche, con scritto cos'è successo */
+netLost=function(s){const was=NWK.on,mine=performance.now()-(PK92.out||-9e9)<2500;netOff();netClose();NWK.arm=false;NWK.wait=NWK.busy=false;try{coView(null)}catch(_){}if(was&&state!=='menu')toMenu();$('netOv').classList.remove('on');NMSG=['',0];RM90.on=true;RM90.msg=mine?'':s||L2('Collegamento chiuso','Connection closed');if(state==='menu'){if(MN.scr!=='home')backHome();renderHome()}else toMenu()};
+{const O=rmOut90;rmOut90=function(D){const r=O.apply(this,arguments);if(RM90.msg)D.insertAdjacentHTML('afterbegin',`<div class="ln" role="status" style="background:#0b1d45ee;border:2px solid #ffd84a"><span>${netEsc(RM90.msg)}</span><button id="rmK92">${L2('Ho capito','Got it')}</button></div>`);const k=$('rmK92');if(k)k.onclick=()=>{au();RM90.msg='';renderHome()};return r}}

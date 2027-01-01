@@ -1,0 +1,74 @@
+/* ============================================================
+   EXTRA 92B — TUTORIAL: si vede tutto quello che serve, e "Giusto" vuol dire che è andata bene davvero
+   Giusto = gesto e risultato. Quasi = gesto giusto ma palla fuori (vale lo stesso). Riprova = gesto sbagliato o palla lontanissima.
+   ============================================================ */
+TS86[0][0]='Basi';TS86[0][1]='Basics';
+const T92=id=>TUT.find(l=>l.id===id);
+/* si comincia correndo: lo scatto passa davanti a tutto */
+{const i=TUT.findIndex(l=>l.id==='sca'),s=TUT.splice(i,1)[0];s.s=0;TUT.unshift(s)}
+T92('pas').d=()=>[`Gira ${ar86()} verso un compagno e ${pass86()}.`,`Turn ${ar86()} to a teammate and ${pass86()}.`];
+/* passaggio alto: adesso in mezzo ci sono davvero gli avversari da scavalcare */
+Object.assign(T92('lan'),{d:()=>[`Gli avversari chiudono il passaggio: ${pass86()} e subito dopo tira ${ar86()} indietro. La palla passa sopra.`,`Opponents block the pass: ${pass86()} and right after pull ${ar86()} back. The ball goes over them.`],
+ set(){const me=u89(0,0),m=u89(0,1);M.pl=[me,m];setP(me,FL-50,FW/2-7);setP(m,FL-25,FW/2+5);const u=norm(m.x-me.x,m.y-me.y);me.fx=u.x;me.fy=u.y;[-2.1,0,2.1].forEach((s,i)=>{const o=u89(1,i);setP(o,me.x+u.x*12-u.y*s,me.y+u.y*12+u.x*s);o.fx=-u.x;o.fy=-u.y;M.pl.push(o)});return me}});
+{const n=T92('lan').no;T92('lan').no=e=>{const b=M.ball;return b.owner&&b.owner.team===1?L2(`L’hanno presa loro: era rasoterra. Appena parte, tira ${ar86()} indietro.`,`They got it: it was on the ground. As it leaves, pull ${ar86()} back.`):n(e)}}
+/* cross: il compagno ci va davvero */
+Object.assign(T92('cro'),{d:()=>[`Sei sulla fascia: premi ${K86('lob')}. La palla cade nel cerchio azzurro, dove c’è il compagno.`,`You are on the wing: press ${K86('lob')}. The ball drops in the blue circle, where your teammate is.`],a:{me:[17,-22],m:[[11,0],[19,7]]}});
+Object.assign(T92('cor'),{d:()=>[`Il compagno libero è nel cerchio giallo. Crossa con ${K86('lob')} e, mentre la palla vola, muovi ${ar86()} per farla cadere lì.`,`The free teammate is in the yellow circle. Cross with ${K86('lob')} and, while the ball flies, move ${ar86()} so it drops there.`],a:{me:[17,22],m:[[10,-5.5]]},tg:()=>[M.pl[1].h89?M.pl[1].h89[0]:M.pl[1].x,M.pl[1].h89?M.pl[1].h89[1]:M.pl[1].y]});
+/* cucchiaio: il portiere è fuori dai pali, se no non serve */
+Object.assign(T92('cuc'),{d:()=>[`Il portiere è uscito: tocca appena ${K86('kick')} e tira subito ${ar86()} indietro. La palla gli passa sopra.`,`The keeper has come out: just tap ${K86('kick')} and pull ${ar86()} back at once. The ball goes over him.`],a:{me:[18,0],gk:7.5}});
+T92('vol').a={me:[17,2],m:[[22,-17]],serve:2.1};T92('tes').a={me:[9,1],m:[[16,-20]],serve:3.2};
+/* la punizione contro di noi adesso la tirano davvero */
+Object.assign(T92('bar'),{d:()=>[`La punizione è loro. Metti il giocatore col segno giallo sulla linea tratteggiata, fra la palla e la porta: ${isMv()}. Poi tirano.`,`It is their free kick. Put the player with the yellow mark on the dashed line, between the ball and the goal: ${isMv()}. Then they shoot.`],yes:()=>L2('Giusto, tiro coperto! In partita, se non fai niente, la barriera si mette da sola.','Right, shot blocked! In a match, if you do nothing, the wall sets itself.')});
+Object.assign(T92('pre'),{d:()=>[`La palla è loro: tieni premuto ${K86('pass')}. Il tuo giocatore ci va da solo e prova a rubarla.`,`They have the ball: hold ${K86('pass')}. Your player goes there by himself and tries to win it.`],yes:()=>L2('Giusto, palla rubata!','Right, you won the ball!')});
+Object.assign(T92('sci'),{d:()=>[`Corri verso di lui. Quando il cerchio diventa verde premi ${K86('kick')}: scivoli e gliela togli. Da dietro è fallo.`,`Run at him. When the circle turns green press ${K86('kick')}: you slide and take it. From behind it is a foul.`],yes:()=>L2('Giusto, palla presa! Se sbagli, in partita resti a terra un attimo.','Right, you got the ball! If you miss, in a match you stay down for a moment.')});
+Object.assign(T92('usc'),{d:()=>[`Un avversario arriva da solo: tieni premuto ${K86('thru')} e il tuo portiere gli va incontro per prendere la palla.`,`An opponent is through on goal: hold ${K86('thru')} and your keeper comes out to get the ball.`],yes:()=>L2('Giusto, l’ha fermato! Lascia il tasto e il portiere torna in porta.','Right, he stopped him! Release the key and the keeper goes back.')});
+/* lezioni di difesa: conta com’è finita. Restituisce [bene?, frase] */
+const J92={
+ pre(){const b=M.ball;if(P81.prs[0])A86.p92=1;if(b.owner&&b.owner.team===0)return A86.p92?[1,T92('pre').yes()]:[0,L2(`L’hai presa senza pressare: tieni premuto ${K86('pass')}.`,`You got it without pressing: hold ${K86('pass')}.`)]},
+ sci(dt){const b=M.ball,me=LAB.me89||M.pl[0];if(me.state==='slide')A86.s92=1;{/* l'avversario porta palla piano e dritto: qui si impara il gesto, non a rincorrerlo */const o=u89(1,0);if(b.owner===o&&o.h89){const X=A86.o92==null?A86.o92=o.h89[0]:(A86.o92-=1.3*dt);o.x=X;o.y=o.h89[1];o.vx=-1.3;o.vy=0;o.fx=-1;o.fy=0;b.x=X-1;b.y=o.y;b.vx=b.vy=0}}if(!A86.s92){if(b.owner===me)return[0,L2(`Gliel’hai presa senza scivolare: avvicinati e premi ${K86('kick')}.`,`You got it without sliding: get close and press ${K86('kick')}.`)];return}if(!b.owner||b.owner.team===0)return[1,T92('sci').yes()];A86.s9t=(A86.s9t||0)+dt;if(A86.s9t>1)return[0,L2('Troppo lontano, o non eri girato verso la palla: avvicinati di più.','Too far, or not facing the ball: get closer.')]},
+ usc(){const b=M.ball,k=own89(),o=u89(1,0);if(P81.rush[0]&&k.x>2.6)A86.r92=1;const w=()=>L2(`Troppo tardi: tieni premuto ${K86('thru')} appena parti.`,`Too late: hold ${K86('thru')} as soon as you start.`);if(b.x<-.15)return[0,w()];if(b.owner===k||b.kickBy===k||b.last===k)return A86.r92?[1,T92('usc').yes()]:[0,L2(`L’ha presa restando in porta. Adesso fallo uscire: tieni ${K86('thru')}.`,`He got it staying in goal. Now bring him out: hold ${K86('thru')}.`)];if(!b.owner&&b.y<-.2||b.y>FW+.2)return A86.r92?[1,T92('usc').yes()]:[0,w()]},
+ bar(dt){const b=M.ball,o=u89(1,0);if(A86.k92==null){A86.w92=(T92('bar').w92()&&!P81.held[0]?(A86.w92||0)+dt:0);if(A86.w92>.7){const q=M.pl.filter(p=>!p.team&&!p.gk).sort((x,y)=>lat92(x)-lat92(y))[0],u=norm(q.x-b.x,q.y-b.y);A86.q92=q;A86.k92=0;release(o);Object.assign(b,{vx:u.x*19,vy:u.y*19,vz:1.2,z:.1,at:0,curl:0,passTo:null,kickBy:o,last:o,kt:tNow});b.dir=u;o.cd=2;SFX.kick(.8)}return}A86.k92+=dt;if(A86.k92>.9||b.owner&&b.owner.team===0)return[1,T92('bar').yes()]}};
+const lat92=p=>{const b=M.ball,u=norm(-b.x,FW/2-b.y);return Math.abs((p.x-b.x)*u.y-(p.y-b.y)*u.x)};
+T92('bar').w92=()=>M.pl.some(p=>{if(p.team||p.gk)return false;const b=M.ball,d=hyp(p.x-b.x,p.y-b.y),u=norm(-b.x,FW/2-b.y),t=(p.x-b.x)*u.x+(p.y-b.y)*u.y;return t>3&&t<hyp(b.x,b.y-FW/2)-2&&lat92(p)<2.2});
+T92('sci').a={me:[55,0],o:[[43,0]]};
+{const P=T92('bar').set;T92('bar').set=function(){const r=P.apply(this,arguments);setP(r,12.5,FW/2-9);setP(u89(0,1),9,FW/2-16);M.C[0]=r;labBall(u89(1,0));return r}}for(const k in J92)T92(k).w=()=>0;
+{const U=upd3;upd3=function(dt){const r=U.apply(this,arguments);try{if(tuts()&&!LAB.rd89&&A86&&!A86.done&&!(LAB.fade>0)){const T=TUT[LAB.ti],b=M.ball,J=J92[T.id];if(J){const v=J(dt);if(v){LAB.q92=0;tuJ(!!v[0],v[1])}}
+  /* il compagno attacca il cross, non lo guarda passare */if(T.s===2&&A86.e&&isX(A86.e)&&!b.owner&&!b.passTo&&T.id!=='tes'){const L=landing(),m=nearestTo(M.pl.filter(p=>p.team===0&&!p.gk&&p!==LAB.me89),L.x,L.y);if(m&&hyp(m.x-L.x,m.y-L.y)<9)b.passTo=m}
+  if(A86.e&&!b.owner){if(A86.e.up&&b.z<.3)A86.e.dn=1;if(b.z>.8)A86.e.up=1;if(b.z>.25&&!A86.e.dn){const L=landing();A86.e.lp=[L.x,L.y]}}}}catch(err){console.warn(err)}return r}}
+/* --- voto: 2 bene, 1 quasi, 0 da rifare --- */
+const onT92=e=>e.res==='goal'||e.res==='save'||e.offG!=null&&e.off<=1.04&&e.z<=GH3;
+const sh92=e=>onT92(e)?2:e.offG!=null&&e.off<=2.3?1:0;
+const far92=()=>L2('Gesto giusto, ma la palla è finita lontano dalla porta.','Right move, but the ball ended far from the goal.');
+for(const id of['tir','ang','alz','gir','lon','vol','tes'])T92(id).g92=sh92;
+T92('cuc').g92=e=>e.res==='goal'?2:1;
+T92('cor').g92=e=>{const g=T92('cor').tg(),d=e.lp?hyp(e.lp[0]-g[0],e.lp[1]-g[1]):9;return d<4.2||M.ball.owner===M.pl[1]?2:1};
+T92('cor').yes=()=>LAB.q92?L2('L’hai spostata: ora falla cadere più vicina al cerchio giallo.','You moved it: now drop it closer to the yellow circle.'):L2('Giusto, proprio lì!','Right, just there!');
+T92('pun').ok=e=>isS(e)&&(e.back>.02||e.side>.06);
+T92('pun').g92=sh92;
+T92('pun').no=e=>isS(e)?L2(`Dritta contro la barriera. Appena parte, tira ${ar86()} indietro o di lato.`,`Straight into the wall. As it leaves, pull ${ar86()} back or sideways.`):wrong86(e);
+T92('pun').yes=e=>e.res==='goal'?L2('Gol su punizione!','Free-kick goal!'):e.res==='save'?L2('Barriera superata! Il portiere l’ha presa: mira più vicino al palo.','Over the wall! The keeper got it: aim closer to the post.'):L2('Barriera superata! Cambia un po’ la forza e la prossima entra.','Past the wall! Change the power a little and the next one goes in.');
+{const y=T92('tes').yes;T92('tes').yes=e=>LAB.q92?L2('Tempo giusto, ma fuori: con la freccia indirizzala verso la porta.','Good timing, but wide: use the arrow to steer it at the goal.'):y(e)}
+{const y=T92('vol').yes;T92('vol').yes=e=>LAB.q92?L2('Tempo giusto, ma fuori: usa la freccia per mirare.','Good timing, but wide: use the arrow to aim.'):y(e)}
+tuEnd=function(res){if(!A86||A86.done||!A86.e)return;const T=TUT[LAB.ti],b=M.ball,L=LAB.last||{},e=A86.e;e.res=res;if(b.cz!=null&&res&&res!=='save')e.z=b.cz;e.off=e.offG!=null?e.offG:Math.abs(b.y-FW/2)/(GM1-FW/2);e.bend=Math.abs(wrapA(((L.end==null?L.out:L.end)-L.out)/57.3)*57.3)||0;
+ const ok=T.ok(e),q=ok?T.g92?T.g92(e):2:0;LAB.q92=q===1;if(ok&&!q){LAB.q92=0;const blk=T.id==='pun'&&e.offG==null;tuJ(false,blk?L2('L’ha fermata la barriera: alzala un po’ di più, o falla girare più larga.','The wall stopped it: lift it a bit more, or bend it wider.'):far92());return}tuJ(!!ok,ok?T.yes(e):T.no(e))};
+/* nei cross si aspetta di vedere chi la prende */
+{const S=tutServe;tutServe=function(dt){const T=TUT[LAB.ti],e=A86&&A86.e;if(T&&e&&!A86.done&&A86.t>=0&&isX(e)&&!M.ball.owner&&A86.t+dt>1.3&&!A86.x92){A86.x92=(A86.y92=(A86.y92||0)+dt)>1.1;return}return S.apply(this,arguments)}}
+{const B=bigText;bigText=function(s,c){if(tuts()&&LAB.say89&&LAB.q92)return B.call(this,L2('QUASI!','ALMOST!'),'#ffb14a');return B.apply(this,arguments)}}
+{const J=tuJ;tuJ=function(ok){const T=TUT[LAB.ti],r=J.apply(this,arguments);const a=LAB.tm;LAB.tm=T.once?a.replace(/ (Ancora una volta|Once more)\./,''):a;if(LAB.tm!==a)tutCard();LAB.q92=0;return r}}
+/* chi calcia parte già girato dalla parte giusta */
+{const P=T92('pun').set;T92('pun').set=function(){const me=P.apply(this,arguments),u=norm(FL-me.x,FW/2-me.y);me.fx=u.x;me.fy=u.y;return me}}
+{const S=tutScene;tutScene=function(){const r=S.apply(this,arguments);const T=TUT[LAB.ti],me=LAB.me89;if((T.id==='lan'||T.id==='pun')&&me){LAB.aa=Math.atan2(me.fy,me.fx);M.ball.x=me.x+me.fx;M.ball.y=me.y+me.fy}return r}}
+/* una lezione nuova comincia pulita: via la scritta grande di prima */
+{const S=labScene;labScene=function(){const r=S.apply(this,arguments);if(LAB.on&&LC.ex==='tut'){big.t=9;fr92()}return r}}
+/* --- inquadratura: giocatori, palla e porta sempre dentro, e mai sotto il riquadro --- */
+function fr92(){LAB.f92=null;try{const T=TUT[LAB.ti],P=M.pl.map(p=>[p.x,p.y]);P.push([M.ball.x,M.ball.y]);if(T.s===1||T.s===2||T.id==='pun'||T.id==='pos'||T.ind)P.push([FL+1,FW/2-4.5],[FL+1,FW/2+4.5]);if(T.id==='bar'||T.id==='usc')P.push([-1,FW/2-4.5],[-1,FW/2+4.5]);if(T.id==='sca')P.push([M.pl[0].x+22,M.pl[0].y]);if(T.id==='fil')P.push([FL-18,FW/2-10]);LAB.f92=P;const mx=P.reduce((s,q)=>s+q[0],0)/P.length;document.body.classList.toggle('rt92',mx<FL*.42)}catch(err){console.warn(err)}}
+{const Y=layout3;layout3=function(dt){const r=Y.apply(this,arguments);if(!tuts()||!LAB.f92||!M.pl||!M.ball)return r;const cd=$('tutC').getBoundingClientRect(),b=M.ball;let x0=74,x1=W-(isTouch&&!V.port?(Math.min(W,H)<480?140:120):16),y0=54,y1=H-(isTouch?(V.port?170:30):34);if(cd.width){if(cd.width<W*.55){if(cd.left<W/2)x0=cd.right+14;else x1=Math.min(W-16,cd.left-14)}else y0=Math.max(y0,cd.bottom+10)}
+ const P=LAB.f92.concat(b.x>-2&&b.x<FL+2&&b.y>-2&&b.y<FW+2?[[b.x,b.y]]:[]),c=M.C[0];if(c)P.push([c.x,c.y]);let a0=1e9,a1=-1e9,c0=1e9,c1=-1e9;for(const[x,y]of P){a0=Math.min(a0,x);a1=Math.max(a1,x);c0=Math.min(c0,y);c1=Math.max(c1,y)}a0-=3;a1+=V.port?4.5:3;c0-=3.2;c1+=2.6;
+ const fw=Math.max(60,x1-x0),fh=Math.max(60,y1-y0),k=clamp(V.port?Math.min(fw/(c1-c0),fh/(a1-a0)):Math.min(fw/(a1-a0),fh/(c1-c0)),Math.min(W,H)/90,V.k*1.12),n=!LAB.c92||LAB.c92.P!==LAB.f92,s=n?1:Math.min(1,(dt||0)*2.6);
+ if(n)LAB.c92={P:LAB.f92,k,x:0,y:0};const Z=LAB.c92;Z.k+=(k-Z.k)*s;V.k=Z.k;const ox=((x0+x1)/2-V.cx)/V.k,oy=((y0+y1)/2-V.cy)/V.k;let gx=(a0+a1)/2,gy=(c0+c1)/2;if(V.port){gx+=oy;gy-=ox}else{gx-=ox;gy-=oy}Z.x=n?gx:Z.x+(gx-Z.x)*s;Z.y=n?gy:Z.y+(gy-Z.y)*s;M.cam.x=Z.x;M.cam.y=Z.y;V.hx=(V.port?H:W)/2/V.k;V.hy=(V.port?W:H)/2/V.k;return r}}
+document.head.insertAdjacentHTML('beforeend','<style>body.lab.rt92 #tutC.on.on{left:auto;right:12px}@media(max-height:480px) and (orientation:landscape){body.lab.rt92 #tutC.on.on{top:56px;max-height:44vh}}@media(orientation:portrait) and (max-width:760px){body.lab.rt92 #tutC.on.on{left:8px;right:8px}}</style>');
+/* il cerchio dove far cadere il cross */
+{const H3=hud3;hud3=function(){const r=H3.apply(this,arguments);try{const T=TUT[LAB.ti];if(tuts()&&T.id==='sci'&&!LAB.rd89&&A86&&!A86.done&&!A86.s92){const b=M.ball,w=ws(b.x,b.y),me=LAB.me89,on=me&&hyp(me.x-b.x,me.y-b.y)<5.2;g.save();g.strokeStyle=on?'#91E51C':'#ffd84a';g.lineWidth=on?6:4;g.beginPath();g.ellipse(w.x,w.y,V.k*2,V.k*1.4,0,0,TAU);g.stroke();g.restore()}if(tuts()&&T.id==='bar'&&!LAB.rd89&&A86&&!A86.done&&A86.k92==null){const a=ws(M.ball.x,M.ball.y),b=ws(0,FW/2);g.save();g.strokeStyle='#ffd84a';g.lineWidth=4;g.setLineDash([12,9]);g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();g.restore()}if(tuts()&&!LAB.rd89&&T.tg&&!(A86&&A86.done)){const q=T.tg(),w=ws(q[0],q[1]);g.save();g.strokeStyle='#ffd84a';g.lineWidth=4;g.setLineDash([10,7]);g.beginPath();g.ellipse(w.x,w.y,V.k*2.6,V.k*(V.port?2.6:1.9),0,0,TAU);g.stroke();g.restore()}}catch(_){}return r}}
+/* nelle lezioni la mappina non serve e copre i giocatori; la scritta grande sta nello spazio libero, non sul riquadro */
+{const D=drawBig;drawBig=function(){if(!tuts()||big.t>1.6)return D.apply(this,arguments);const q=$('tutC').getBoundingClientRect(),side=q.width&&q.width<W*.55,x=side?q.left<W/2?(q.right+W)/2:q.left/2:W/2;g.save();g.translate(x-W/2*.66,H*(side?.1:.2));g.scale(.66,.66);D.apply(this,arguments);g.restore()}}
+{const M0=minimap;minimap=function(){if(tuts())return;return M0.apply(this,arguments)}}

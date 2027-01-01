@@ -6074,7 +6074,7 @@ const AN={e:{l:0,r:0,u:0,d:0},last:0};
   C.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{DEV.on=b.dataset.dev==='1';try{localStorage.setItem('igs_dev',DEV.on?'1':'0')}catch(_){}if(!DEV.on){DEV.gk=4;DEV.shot=2;DEV.analog=true;DEV.noGK=false}cfgRender()})}}catch(_){}return r}}
 
 /* EXTRA 49 (13 dic): numero di versione in alto a sinistra nelle schermate iniziali */
-const APPVER='91';
+const APPVER='92';
 (()=>{const d=document.createElement('div');d.id='appVer';d.textContent='Igor Football Club · v'+APPVER;d.style.cssText='position:fixed;left:8px;top:6px;z-index:9999;font:700 11px Inter,sans-serif;color:#91E51C;background:rgba(7,22,50,.7);padding:3px 8px;border-radius:8px;pointer-events:none;display:none';
  const add=()=>{document.body.appendChild(d);(function tick(){d.style.display=MENUST.includes(state)?'block':'none';requestAnimationFrame(tick)})()};document.body?add():addEventListener('load',add)})();
 
@@ -10998,7 +10998,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 const rmSig90=()=>[RM90.on,inRm90(),NWK.names[1],RM.cur&&RM.cur.n,inRm90()?rmStat(RM.cur):rmList().length+'|'+ROOMS.length,RM90.msg,LANG].join('~');
 /* ---- fuori: a destra Crea stanza, a sinistra le stanze che hai già ---- */
 function rmOut90(D){const L=rmList().slice(0,5),F=ROOMS.slice(0,3);
- D.innerHTML=`<div class="two"><div class="bx"><h4>${L2('Le tue stanze','Your rooms')}</h4>${L.length?L.map(x=>`<div class="ln"><span>${netEsc(x.n)}<small>${x.f?L2('con ','with ')+netEsc(x.f)+' · ':''}${netEsc(rmStat(x))}</small></span><button data-ro9="${x.id}">${L2('Apri','Open')}</button></div>`).join(''):`<p style="margin:0 0 12px;font:600 15px/1.45 Inter,sans-serif;color:#cfe0ff">${L2('Ancora nessuna. In una stanza trovi sempre lo stesso amico, con le vostre partite salvate.','None yet. In a room you always find the same friend, with your saved matches.')}</p>`}${rmList().length>5?`<div class="ln"><span><small>${L2('Le altre stanze sono in Gestisci','More rooms in Manage')}</small></span></div>`:''}
+ D.innerHTML=`<div class="two"><div class="bx"><h4>${L2('Le tue stanze','Your rooms')}</h4>${L.length?L.map(x=>`<div class="ln"><span>${netEsc(x.n)}<small>${x.f?L2('con ','with ')+netEsc(x.f)+' · ':''}${netEsc(rmStat(x))}</small></span><button data-ro9="${x.id}">${L2('Apri','Open')}</button></div>`).join(''):F.length?'':`<p style="margin:0 0 12px;font:600 15px/1.45 Inter,sans-serif;color:#cfe0ff">${L2('Ancora nessuna. In una stanza trovi sempre lo stesso amico, con le vostre partite salvate.','None yet. In a room you always find the same friend, with your saved matches.')}</p>`}${rmList().length>5?`<div class="ln"><span><small>${L2('Le altre stanze sono in Gestisci','More rooms in Manage')}</small></span></div>`:''}
   ${F.map((x,i)=>`<div class="ln"><span>${netEsc(x.r||L2('Stanza di ','Room of ')+(x.n||x.c))}<small>${L2('creata da ','made by ')}${netEsc(x.n||x.c)}</small></span><button data-rj9="${i}">${L2('Entra','Join')}</button></div>`).join('')}</div>
   <div><button class="new" id="rmC90">${L2('Crea stanza','Create a room')}<small>${L2('Mandi il codice a un amico e giocate insieme','Send the code to a friend and play together')}</small></button>
   <div class="bx" style="margin-top:12px"><h4>${L2('Hai un codice?','Got a code?')}</h4><div class="jn"><input id="rmJ90" maxlength="5" autocomplete="off" autocapitalize="characters" aria-label="${L2('Codice della stanza','Room code')}"><button id="rmE90">${L2('Entra','Join')}</button></div>
@@ -11009,7 +11009,7 @@ function rmOut90(D){const L=rmList().slice(0,5),F=ROOMS.slice(0,3);
  D.querySelectorAll('[data-ro9]').forEach(b=>b.onclick=()=>{au();netOpen();if(nmAsk())rmOpen(b.dataset.ro9)});D.querySelectorAll('[data-rj9]').forEach(b=>b.onclick=()=>{au();jn(ROOMS[+b.dataset.rj9].c)})}
 /* ---- dentro ---- */
 function rmIn90(D,G,gs){D.className='in';const N=netEsc(NWK.names[gs?0:1]||L2('il tuo amico','your friend')),c=(k,m,l)=>`<button data-g9="${k}"><canvas width="230" height="200" data-cp="${m}"></canvas><b>${l}</b></button>`,cd=Object.fromEntries(MODES.map(m=>[m.id,t(m.t)]));
- D.innerHTML=`<div class="bar"><div><b>${L2('Sei dentro: ','You are in: ')}${netEsc(RM.cur.n)}</b><span>${L2(`Con te c’è ${N}. Codice `,`${N} is here with you. Code `)}${netEsc(RM.cur.c)}${gs?L2(`. Sceglie ${N}`,`. ${N} chooses`):''}</span></div>${gs?'':`<button id="rmX90">${L2('Esci dalla stanza','Leave the room')}</button>`}</div>
+ D.innerHTML=`<div class="bar"><div><b>${L2('Sei dentro: ','You are in: ')}${netEsc(RM.cur.n)}</b><span>${L2(`Con te c’è ${N}. Codice `,`${N} is here with you. Code `)}${netEsc(RM.cur.c)}${L2('. Potete scegliere tutti e due','. Either of you can choose')}</span></div>${gs?'':`<button id="rmX90">${L2('Esci dalla stanza','Leave the room')}</button>`}</div>
  ${RM90.msg?`<div class="ln" role="status"><span>${netEsc(RM90.msg)}</span></div>`:''}
  <div class="grp"><h4>${L2(`Insieme a ${N}, contro il computer`,`Together with ${N}, against the computer`)}</h4><div class="rg">${c('ex','ex',cd.ex)}${c('car','car',cd.car)}${c('cup','cup',cd.cup)}${c('tr','tr',cd.tr)}${c('pk','pk',cd.pk)}</div></div>
  <div class="vsr"><div class="grp"><h4>${L2(`Contro ${N}`,`Against ${N}`)}</h4><div class="rg">${c('vex','ex',cd.ex)}${c('vpk','pk',cd.pk)}</div></div><div class="grp sv"><h4>${L2('Salvato in questa stanza','Saved in this room')}</h4>${netEsc(rmStat(RM.cur)).split(' · ').map(s=>`<div>${s}</div>`).join('')}</div></div>`;
@@ -11126,6 +11126,112 @@ function intro90(){const I=M.intro,a=clamp((I.dur-I.t)*3,0,1),tips=I.story&&I.ti
  const S=clamp(Math.min(pw,ph)*(NP===11?.135:.2),20,64);for(const p of M.pl){const s=p.team,L=M.pl.filter(q=>q.team===s),own=s?FL:0,d=Math.abs(p.x-own),mx=Math.max(1,...L.map(q=>Math.abs(q.x-own))),u=p.gk?.035:.1+.35*clamp(d/mx,0,1),w=.5+(p.y-FW/2)/FW*.94;const x=v?px+pw*w:px+pw*(s?1-u:u),y=v?top+ph*(s?u:1-u):top+ph*w,in_=clamp((I.t-.15-(p.i||0)*.05)*4,0,1);if(!in_)continue;g.globalAlpha=a*in_;g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(x,y+S*.4,S*.4,S*.12,0,0,TAU);g.fill();if(p.ch&&!p.ch.spr)try{paintChar(p.ch,0,0)}catch(_){}drawHead(p.ch,x,y-(1-in_)*18,S,v?1:s?-1:1,0);if(S>26||NP<11){const f=clamp(S*.27,10,14);g.font=`700 ${f}px Inter,sans-serif`;g.textBaseline='top';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#071632cc';const n=String(p.ch.name).split(' ').pop().slice(0,12);g.strokeText(n,x,y+S*.44);g.fillStyle='#fff';g.fillText(n,x,y+S*.44)}}
  g.globalAlpha=a*.75;g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#fff';g.font='600 13px Inter,sans-serif';g.fillText(isTouch?L2('tocca per saltare','tap to skip'):t('tapSkip'),half,H-14);g.restore()}
 const fm90=()=>M.v3?INDOOR?L2('3 contro 3 al coperto, senza portiere','3 vs 3 indoors, no keepers'):L2('3 contro 3 all’aperto, senza portiere','3 vs 3 outdoors, no keepers'):NP===11?L2('11 contro 11','11 vs 11'):INDOOR?L2('5 contro 5 al coperto','5 vs 5 indoors'):L2('5 contro 5 all’aperto','5 vs 5 outdoors');
+/* ============================================================
+   EXTRA 92A — PARTITA: una palla fuori si conta una volta sola
+   ============================================================ */
+/* mentre si aspetta di battere, la palla è ancora oltre la linea: non va contata di nuovo (era il rinvio da battere due volte nel 3 contro 3 all'aperto) */
+{const B=ballOutDelayed;ballOutDelayed=function(){if(M.rsWait)return;return B.apply(this,arguments)}}
+{const R=restart;restart=function(kind,team){const r=R.apply(this,arguments);if(!M.rsWait){M.outT=null;if(M.gk92&&M.sp){M.sp.gk92=1}M.gk92=0}else if(kind==='gkick')M.gk92=1;return r}}
+/* rinvio dal fondo nel 3 contro 3: mai all'indietro, verso la propria porta */
+{const S=spRotate;spRotate=function(p,dt){const r=S.apply(this,arguments),s=M.sp;if(s&&s.p===p&&s.gk92){const a0=p.team?Math.PI:0,a=a0+clamp(wrapA(Math.atan2(p.fy,p.fx)-a0),-1.3,1.3);p.fx=Math.cos(a);p.fy=Math.sin(a)}return r}}
+/* ============================================================
+   EXTRA 92B — TUTORIAL: si vede tutto quello che serve, e "Giusto" vuol dire che è andata bene davvero
+   Giusto = gesto e risultato. Quasi = gesto giusto ma palla fuori (vale lo stesso). Riprova = gesto sbagliato o palla lontanissima.
+   ============================================================ */
+TS86[0][0]='Basi';TS86[0][1]='Basics';
+const T92=id=>TUT.find(l=>l.id===id);
+/* si comincia correndo: lo scatto passa davanti a tutto */
+{const i=TUT.findIndex(l=>l.id==='sca'),s=TUT.splice(i,1)[0];s.s=0;TUT.unshift(s)}
+T92('pas').d=()=>[`Gira ${ar86()} verso un compagno e ${pass86()}.`,`Turn ${ar86()} to a teammate and ${pass86()}.`];
+/* passaggio alto: adesso in mezzo ci sono davvero gli avversari da scavalcare */
+Object.assign(T92('lan'),{d:()=>[`Gli avversari chiudono il passaggio: ${pass86()} e subito dopo tira ${ar86()} indietro. La palla passa sopra.`,`Opponents block the pass: ${pass86()} and right after pull ${ar86()} back. The ball goes over them.`],
+ set(){const me=u89(0,0),m=u89(0,1);M.pl=[me,m];setP(me,FL-50,FW/2-7);setP(m,FL-25,FW/2+5);const u=norm(m.x-me.x,m.y-me.y);me.fx=u.x;me.fy=u.y;[-2.1,0,2.1].forEach((s,i)=>{const o=u89(1,i);setP(o,me.x+u.x*12-u.y*s,me.y+u.y*12+u.x*s);o.fx=-u.x;o.fy=-u.y;M.pl.push(o)});return me}});
+{const n=T92('lan').no;T92('lan').no=e=>{const b=M.ball;return b.owner&&b.owner.team===1?L2(`L’hanno presa loro: era rasoterra. Appena parte, tira ${ar86()} indietro.`,`They got it: it was on the ground. As it leaves, pull ${ar86()} back.`):n(e)}}
+/* cross: il compagno ci va davvero */
+Object.assign(T92('cro'),{d:()=>[`Sei sulla fascia: premi ${K86('lob')}. La palla cade nel cerchio azzurro, dove c’è il compagno.`,`You are on the wing: press ${K86('lob')}. The ball drops in the blue circle, where your teammate is.`],a:{me:[17,-22],m:[[11,0],[19,7]]}});
+Object.assign(T92('cor'),{d:()=>[`Il compagno libero è nel cerchio giallo. Crossa con ${K86('lob')} e, mentre la palla vola, muovi ${ar86()} per farla cadere lì.`,`The free teammate is in the yellow circle. Cross with ${K86('lob')} and, while the ball flies, move ${ar86()} so it drops there.`],a:{me:[17,22],m:[[10,-5.5]]},tg:()=>[M.pl[1].h89?M.pl[1].h89[0]:M.pl[1].x,M.pl[1].h89?M.pl[1].h89[1]:M.pl[1].y]});
+/* cucchiaio: il portiere è fuori dai pali, se no non serve */
+Object.assign(T92('cuc'),{d:()=>[`Il portiere è uscito: tocca appena ${K86('kick')} e tira subito ${ar86()} indietro. La palla gli passa sopra.`,`The keeper has come out: just tap ${K86('kick')} and pull ${ar86()} back at once. The ball goes over him.`],a:{me:[18,0],gk:7.5}});
+T92('vol').a={me:[17,2],m:[[22,-17]],serve:2.1};T92('tes').a={me:[9,1],m:[[16,-20]],serve:3.2};
+/* la punizione contro di noi adesso la tirano davvero */
+Object.assign(T92('bar'),{d:()=>[`La punizione è loro. Metti il giocatore col segno giallo sulla linea tratteggiata, fra la palla e la porta: ${isMv()}. Poi tirano.`,`It is their free kick. Put the player with the yellow mark on the dashed line, between the ball and the goal: ${isMv()}. Then they shoot.`],yes:()=>L2('Giusto, tiro coperto! In partita, se non fai niente, la barriera si mette da sola.','Right, shot blocked! In a match, if you do nothing, the wall sets itself.')});
+Object.assign(T92('pre'),{d:()=>[`La palla è loro: tieni premuto ${K86('pass')}. Il tuo giocatore ci va da solo e prova a rubarla.`,`They have the ball: hold ${K86('pass')}. Your player goes there by himself and tries to win it.`],yes:()=>L2('Giusto, palla rubata!','Right, you won the ball!')});
+Object.assign(T92('sci'),{d:()=>[`Corri verso di lui. Quando il cerchio diventa verde premi ${K86('kick')}: scivoli e gliela togli. Da dietro è fallo.`,`Run at him. When the circle turns green press ${K86('kick')}: you slide and take it. From behind it is a foul.`],yes:()=>L2('Giusto, palla presa! Se sbagli, in partita resti a terra un attimo.','Right, you got the ball! If you miss, in a match you stay down for a moment.')});
+Object.assign(T92('usc'),{d:()=>[`Un avversario arriva da solo: tieni premuto ${K86('thru')} e il tuo portiere gli va incontro per prendere la palla.`,`An opponent is through on goal: hold ${K86('thru')} and your keeper comes out to get the ball.`],yes:()=>L2('Giusto, l’ha fermato! Lascia il tasto e il portiere torna in porta.','Right, he stopped him! Release the key and the keeper goes back.')});
+/* lezioni di difesa: conta com’è finita. Restituisce [bene?, frase] */
+const J92={
+ pre(){const b=M.ball;if(P81.prs[0])A86.p92=1;if(b.owner&&b.owner.team===0)return A86.p92?[1,T92('pre').yes()]:[0,L2(`L’hai presa senza pressare: tieni premuto ${K86('pass')}.`,`You got it without pressing: hold ${K86('pass')}.`)]},
+ sci(dt){const b=M.ball,me=LAB.me89||M.pl[0];if(me.state==='slide')A86.s92=1;{/* l'avversario porta palla piano e dritto: qui si impara il gesto, non a rincorrerlo */const o=u89(1,0);if(b.owner===o&&o.h89){const X=A86.o92==null?A86.o92=o.h89[0]:(A86.o92-=1.3*dt);o.x=X;o.y=o.h89[1];o.vx=-1.3;o.vy=0;o.fx=-1;o.fy=0;b.x=X-1;b.y=o.y;b.vx=b.vy=0}}if(!A86.s92){if(b.owner===me)return[0,L2(`Gliel’hai presa senza scivolare: avvicinati e premi ${K86('kick')}.`,`You got it without sliding: get close and press ${K86('kick')}.`)];return}if(!b.owner||b.owner.team===0)return[1,T92('sci').yes()];A86.s9t=(A86.s9t||0)+dt;if(A86.s9t>1)return[0,L2('Troppo lontano, o non eri girato verso la palla: avvicinati di più.','Too far, or not facing the ball: get closer.')]},
+ usc(){const b=M.ball,k=own89(),o=u89(1,0);if(P81.rush[0]&&k.x>2.6)A86.r92=1;const w=()=>L2(`Troppo tardi: tieni premuto ${K86('thru')} appena parti.`,`Too late: hold ${K86('thru')} as soon as you start.`);if(b.x<-.15)return[0,w()];if(b.owner===k||b.kickBy===k||b.last===k)return A86.r92?[1,T92('usc').yes()]:[0,L2(`L’ha presa restando in porta. Adesso fallo uscire: tieni ${K86('thru')}.`,`He got it staying in goal. Now bring him out: hold ${K86('thru')}.`)];if(!b.owner&&b.y<-.2||b.y>FW+.2)return A86.r92?[1,T92('usc').yes()]:[0,w()]},
+ bar(dt){const b=M.ball,o=u89(1,0);if(A86.k92==null){A86.w92=(T92('bar').w92()&&!P81.held[0]?(A86.w92||0)+dt:0);if(A86.w92>.7){const q=M.pl.filter(p=>!p.team&&!p.gk).sort((x,y)=>lat92(x)-lat92(y))[0],u=norm(q.x-b.x,q.y-b.y);A86.q92=q;A86.k92=0;release(o);Object.assign(b,{vx:u.x*19,vy:u.y*19,vz:1.2,z:.1,at:0,curl:0,passTo:null,kickBy:o,last:o,kt:tNow});b.dir=u;o.cd=2;SFX.kick(.8)}return}A86.k92+=dt;if(A86.k92>.9||b.owner&&b.owner.team===0)return[1,T92('bar').yes()]}};
+const lat92=p=>{const b=M.ball,u=norm(-b.x,FW/2-b.y);return Math.abs((p.x-b.x)*u.y-(p.y-b.y)*u.x)};
+T92('bar').w92=()=>M.pl.some(p=>{if(p.team||p.gk)return false;const b=M.ball,d=hyp(p.x-b.x,p.y-b.y),u=norm(-b.x,FW/2-b.y),t=(p.x-b.x)*u.x+(p.y-b.y)*u.y;return t>3&&t<hyp(b.x,b.y-FW/2)-2&&lat92(p)<2.2});
+T92('sci').a={me:[55,0],o:[[43,0]]};
+{const P=T92('bar').set;T92('bar').set=function(){const r=P.apply(this,arguments);setP(r,12.5,FW/2-9);setP(u89(0,1),9,FW/2-16);M.C[0]=r;labBall(u89(1,0));return r}}for(const k in J92)T92(k).w=()=>0;
+{const U=upd3;upd3=function(dt){const r=U.apply(this,arguments);try{if(tuts()&&!LAB.rd89&&A86&&!A86.done&&!(LAB.fade>0)){const T=TUT[LAB.ti],b=M.ball,J=J92[T.id];if(J){const v=J(dt);if(v){LAB.q92=0;tuJ(!!v[0],v[1])}}
+  /* il compagno attacca il cross, non lo guarda passare */if(T.s===2&&A86.e&&isX(A86.e)&&!b.owner&&!b.passTo&&T.id!=='tes'){const L=landing(),m=nearestTo(M.pl.filter(p=>p.team===0&&!p.gk&&p!==LAB.me89),L.x,L.y);if(m&&hyp(m.x-L.x,m.y-L.y)<9)b.passTo=m}
+  if(A86.e&&!b.owner){if(A86.e.up&&b.z<.3)A86.e.dn=1;if(b.z>.8)A86.e.up=1;if(b.z>.25&&!A86.e.dn){const L=landing();A86.e.lp=[L.x,L.y]}}}}catch(err){console.warn(err)}return r}}
+/* --- voto: 2 bene, 1 quasi, 0 da rifare --- */
+const onT92=e=>e.res==='goal'||e.res==='save'||e.offG!=null&&e.off<=1.04&&e.z<=GH3;
+const sh92=e=>onT92(e)?2:e.offG!=null&&e.off<=2.3?1:0;
+const far92=()=>L2('Gesto giusto, ma la palla è finita lontano dalla porta.','Right move, but the ball ended far from the goal.');
+for(const id of['tir','ang','alz','gir','lon','vol','tes'])T92(id).g92=sh92;
+T92('cuc').g92=e=>e.res==='goal'?2:1;
+T92('cor').g92=e=>{const g=T92('cor').tg(),d=e.lp?hyp(e.lp[0]-g[0],e.lp[1]-g[1]):9;return d<4.2||M.ball.owner===M.pl[1]?2:1};
+T92('cor').yes=()=>LAB.q92?L2('L’hai spostata: ora falla cadere più vicina al cerchio giallo.','You moved it: now drop it closer to the yellow circle.'):L2('Giusto, proprio lì!','Right, just there!');
+T92('pun').ok=e=>isS(e)&&(e.back>.02||e.side>.06);
+T92('pun').g92=sh92;
+T92('pun').no=e=>isS(e)?L2(`Dritta contro la barriera. Appena parte, tira ${ar86()} indietro o di lato.`,`Straight into the wall. As it leaves, pull ${ar86()} back or sideways.`):wrong86(e);
+T92('pun').yes=e=>e.res==='goal'?L2('Gol su punizione!','Free-kick goal!'):e.res==='save'?L2('Barriera superata! Il portiere l’ha presa: mira più vicino al palo.','Over the wall! The keeper got it: aim closer to the post.'):L2('Barriera superata! Cambia un po’ la forza e la prossima entra.','Past the wall! Change the power a little and the next one goes in.');
+{const y=T92('tes').yes;T92('tes').yes=e=>LAB.q92?L2('Tempo giusto, ma fuori: con la freccia indirizzala verso la porta.','Good timing, but wide: use the arrow to steer it at the goal.'):y(e)}
+{const y=T92('vol').yes;T92('vol').yes=e=>LAB.q92?L2('Tempo giusto, ma fuori: usa la freccia per mirare.','Good timing, but wide: use the arrow to aim.'):y(e)}
+tuEnd=function(res){if(!A86||A86.done||!A86.e)return;const T=TUT[LAB.ti],b=M.ball,L=LAB.last||{},e=A86.e;e.res=res;if(b.cz!=null&&res&&res!=='save')e.z=b.cz;e.off=e.offG!=null?e.offG:Math.abs(b.y-FW/2)/(GM1-FW/2);e.bend=Math.abs(wrapA(((L.end==null?L.out:L.end)-L.out)/57.3)*57.3)||0;
+ const ok=T.ok(e),q=ok?T.g92?T.g92(e):2:0;LAB.q92=q===1;if(ok&&!q){LAB.q92=0;const blk=T.id==='pun'&&e.offG==null;tuJ(false,blk?L2('L’ha fermata la barriera: alzala un po’ di più, o falla girare più larga.','The wall stopped it: lift it a bit more, or bend it wider.'):far92());return}tuJ(!!ok,ok?T.yes(e):T.no(e))};
+/* nei cross si aspetta di vedere chi la prende */
+{const S=tutServe;tutServe=function(dt){const T=TUT[LAB.ti],e=A86&&A86.e;if(T&&e&&!A86.done&&A86.t>=0&&isX(e)&&!M.ball.owner&&A86.t+dt>1.3&&!A86.x92){A86.x92=(A86.y92=(A86.y92||0)+dt)>1.1;return}return S.apply(this,arguments)}}
+{const B=bigText;bigText=function(s,c){if(tuts()&&LAB.say89&&LAB.q92)return B.call(this,L2('QUASI!','ALMOST!'),'#ffb14a');return B.apply(this,arguments)}}
+{const J=tuJ;tuJ=function(ok){const T=TUT[LAB.ti],r=J.apply(this,arguments);const a=LAB.tm;LAB.tm=T.once?a.replace(/ (Ancora una volta|Once more)\./,''):a;if(LAB.tm!==a)tutCard();LAB.q92=0;return r}}
+/* chi calcia parte già girato dalla parte giusta */
+{const P=T92('pun').set;T92('pun').set=function(){const me=P.apply(this,arguments),u=norm(FL-me.x,FW/2-me.y);me.fx=u.x;me.fy=u.y;return me}}
+{const S=tutScene;tutScene=function(){const r=S.apply(this,arguments);const T=TUT[LAB.ti],me=LAB.me89;if((T.id==='lan'||T.id==='pun')&&me){LAB.aa=Math.atan2(me.fy,me.fx);M.ball.x=me.x+me.fx;M.ball.y=me.y+me.fy}return r}}
+/* una lezione nuova comincia pulita: via la scritta grande di prima */
+{const S=labScene;labScene=function(){const r=S.apply(this,arguments);if(LAB.on&&LC.ex==='tut'){big.t=9;fr92()}return r}}
+/* --- inquadratura: giocatori, palla e porta sempre dentro, e mai sotto il riquadro --- */
+function fr92(){LAB.f92=null;try{const T=TUT[LAB.ti],P=M.pl.map(p=>[p.x,p.y]);P.push([M.ball.x,M.ball.y]);if(T.s===1||T.s===2||T.id==='pun'||T.id==='pos'||T.ind)P.push([FL+1,FW/2-4.5],[FL+1,FW/2+4.5]);if(T.id==='bar'||T.id==='usc')P.push([-1,FW/2-4.5],[-1,FW/2+4.5]);if(T.id==='sca')P.push([M.pl[0].x+22,M.pl[0].y]);if(T.id==='fil')P.push([FL-18,FW/2-10]);LAB.f92=P;const mx=P.reduce((s,q)=>s+q[0],0)/P.length;document.body.classList.toggle('rt92',mx<FL*.42)}catch(err){console.warn(err)}}
+{const Y=layout3;layout3=function(dt){const r=Y.apply(this,arguments);if(!tuts()||!LAB.f92||!M.pl||!M.ball)return r;const cd=$('tutC').getBoundingClientRect(),b=M.ball;let x0=74,x1=W-(isTouch&&!V.port?(Math.min(W,H)<480?140:120):16),y0=54,y1=H-(isTouch?(V.port?170:30):34);if(cd.width){if(cd.width<W*.55){if(cd.left<W/2)x0=cd.right+14;else x1=Math.min(W-16,cd.left-14)}else y0=Math.max(y0,cd.bottom+10)}
+ const P=LAB.f92.concat(b.x>-2&&b.x<FL+2&&b.y>-2&&b.y<FW+2?[[b.x,b.y]]:[]),c=M.C[0];if(c)P.push([c.x,c.y]);let a0=1e9,a1=-1e9,c0=1e9,c1=-1e9;for(const[x,y]of P){a0=Math.min(a0,x);a1=Math.max(a1,x);c0=Math.min(c0,y);c1=Math.max(c1,y)}a0-=3;a1+=V.port?4.5:3;c0-=3.2;c1+=2.6;
+ const fw=Math.max(60,x1-x0),fh=Math.max(60,y1-y0),k=clamp(V.port?Math.min(fw/(c1-c0),fh/(a1-a0)):Math.min(fw/(a1-a0),fh/(c1-c0)),Math.min(W,H)/90,V.k*1.12),n=!LAB.c92||LAB.c92.P!==LAB.f92,s=n?1:Math.min(1,(dt||0)*2.6);
+ if(n)LAB.c92={P:LAB.f92,k,x:0,y:0};const Z=LAB.c92;Z.k+=(k-Z.k)*s;V.k=Z.k;const ox=((x0+x1)/2-V.cx)/V.k,oy=((y0+y1)/2-V.cy)/V.k;let gx=(a0+a1)/2,gy=(c0+c1)/2;if(V.port){gx+=oy;gy-=ox}else{gx-=ox;gy-=oy}Z.x=n?gx:Z.x+(gx-Z.x)*s;Z.y=n?gy:Z.y+(gy-Z.y)*s;M.cam.x=Z.x;M.cam.y=Z.y;V.hx=(V.port?H:W)/2/V.k;V.hy=(V.port?W:H)/2/V.k;return r}}
+document.head.insertAdjacentHTML('beforeend','<style>body.lab.rt92 #tutC.on.on{left:auto;right:12px}@media(max-height:480px) and (orientation:landscape){body.lab.rt92 #tutC.on.on{top:56px;max-height:44vh}}@media(orientation:portrait) and (max-width:760px){body.lab.rt92 #tutC.on.on{left:8px;right:8px}}</style>');
+/* il cerchio dove far cadere il cross */
+{const H3=hud3;hud3=function(){const r=H3.apply(this,arguments);try{const T=TUT[LAB.ti];if(tuts()&&T.id==='sci'&&!LAB.rd89&&A86&&!A86.done&&!A86.s92){const b=M.ball,w=ws(b.x,b.y),me=LAB.me89,on=me&&hyp(me.x-b.x,me.y-b.y)<5.2;g.save();g.strokeStyle=on?'#91E51C':'#ffd84a';g.lineWidth=on?6:4;g.beginPath();g.ellipse(w.x,w.y,V.k*2,V.k*1.4,0,0,TAU);g.stroke();g.restore()}if(tuts()&&T.id==='bar'&&!LAB.rd89&&A86&&!A86.done&&A86.k92==null){const a=ws(M.ball.x,M.ball.y),b=ws(0,FW/2);g.save();g.strokeStyle='#ffd84a';g.lineWidth=4;g.setLineDash([12,9]);g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();g.restore()}if(tuts()&&!LAB.rd89&&T.tg&&!(A86&&A86.done)){const q=T.tg(),w=ws(q[0],q[1]);g.save();g.strokeStyle='#ffd84a';g.lineWidth=4;g.setLineDash([10,7]);g.beginPath();g.ellipse(w.x,w.y,V.k*2.6,V.k*(V.port?2.6:1.9),0,0,TAU);g.stroke();g.restore()}}catch(_){}return r}}
+/* nelle lezioni la mappina non serve e copre i giocatori; la scritta grande sta nello spazio libero, non sul riquadro */
+{const D=drawBig;drawBig=function(){if(!tuts()||big.t>1.6)return D.apply(this,arguments);const q=$('tutC').getBoundingClientRect(),side=q.width&&q.width<W*.55,x=side?q.left<W/2?(q.right+W)/2:q.left/2:W/2;g.save();g.translate(x-W/2*.66,H*(side?.1:.2));g.scale(.66,.66);D.apply(this,arguments);g.restore()}}
+{const M0=minimap;minimap=function(){if(tuts())return;return M0.apply(this,arguments)}}
+/* ============================================================
+   EXTRA 92C — MULTIPLAYER: nella stanza sceglie chiunque dei due, non solo chi l'ha creata
+   ============================================================ */
+const PK92={ix:{}};
+{const H=svHTML;svHTML=function(root){if(!root||root.id!=='rm90'||!inRm90())return H.apply(this,arguments);const h0=GS90.h,h=H.apply(this,arguments);if(h===h0&&PK92.h)return PK92.h;
+ const keys=[...root.querySelectorAll('[data-g9]')].map(b=>b.dataset.g9),D=document.createElement('div');D.innerHTML=h;const all=[...D.querySelectorAll('*')];PK92.ix={};[...D.querySelectorAll('.rg button')].forEach((b,i)=>{b.classList.add('sv1');PK92.ix[all.indexOf(b)]=keys[i]});return PK92.h=D.innerHTML}}
+{const N=netMsg;netMsg=function(m){if(m&&m.k==='tap'&&NWK.host&&!NWK.on&&inRm90()&&state==='menu'&&MN.scr==='home'){const r=svRoot();if(r&&r.id==='rm90'){const k=PK92.ix[m.i|0],b=k&&!$('netOv').classList.contains('on')&&r.querySelector(`[data-g9="${k}"]`);if(b){RM90.msg='';b.click()}return}}return N.apply(this,arguments)}}
+/* --- un pannello per volta: creare, entrare o gestire, senza ripetere tutto --- */
+document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('#rmC90,#rmE90,#rmG90,#rmX90,#coVx,[data-ro9],[data-rj9]');if(!q)return;if(q.id==='rmX90'||q.id==='coVx'){PK92.out=performance.now();return}PK92.md=q.id==='rmC90'?'new':q.id==='rmG90'||q.dataset.ro9?'man':'join';RM90.msg=''},true);
+{const P=netPanel;netPanel=function(){const r=P.apply(this,arguments);try{const C=$('netC');if(!C||!$('netOv').classList.contains('on'))return r;const h=C.querySelector('h3'),tt=s=>{if(h&&h.firstChild)h.firstChild.textContent=s},hide=e=>{if(e)e.style.display='none'};
+  if(!coConn()&&!C.querySelector('.code')&&PK92.md&&$('netN')){const J=C.querySelector('.join'),br=C.querySelector('[data-br]'),L=$('rmL');hide(C.querySelector('.muted2'));hide(C.querySelector('hr'));const Ll=()=>{hide(L);const p=L&&L.previousElementSibling;if(p&&p.tagName==='LABEL')hide(p)};const fr=[];for(let e=J&&J.nextElementSibling;e&&e.id!=='netS';e=e.nextElementSibling)fr.push(e);
+   const cod=()=>{hide(C.querySelector('label[for=netJ]'));hide(J)},col=()=>{if(br){hide(br.parentNode);hide(br.parentNode.previousElementSibling)}hide($('brT'));hide($('rmN'))};
+   if(PK92.md==='new'){tt(L2('Crea stanza','Create a room'));cod();Ll();fr.forEach(hide);if($('rmN'))$('rmN').textContent=L2('Crea','Create')}
+   else if(PK92.md==='join'){tt(L2('Entra in una stanza','Join a room'));col();Ll();fr.forEach(hide)}
+   else{tt(L2('Le tue stanze','Your rooms'));col();cod()}
+   $('netN').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=PK92.md==='new'?$('rmN'):PK92.md==='join'?$('netE'):null;if(b)b.click()}})}
+  /* uno contro l'altro: anche l'ospite fa partire la partita, o torna nella stanza */
+  if(coConn()&&!NWK.host&&!NWK.on&&!$('netGo92')){tt(L2('Uno contro l’altro','Against each other'));const x=$('netX'),s=$('netS');const p=[...C.querySelectorAll('p')].find(p=>/Collegato|Connected/.test(p.textContent));hide(p);const g=document.createElement('button');g.className='go';g.id='netGo92';g.textContent=L2('Gioca','Play');g.onclick=()=>{au();netSlow({k:'go92'})};s.before(g);
+   const k=document.createElement('button');k.className='chip';k.id='netRm92';k.textContent=L2('Torna alla stanza','Back to the room');k.style.marginRight='8px';k.onclick=()=>{au();netSlow({k:'rm92'})};x.before(k);x.textContent=L2('Esci dalla stanza','Leave the room');x.onclick=()=>{au();PK92.out=performance.now();$('netOv').classList.remove('on');netClose();NWK.wait=NWK.busy=false;RM90.on=true;if(state==='menu')renderHome()}}
+ }catch(err){console.warn(err)}return r}}
+{const N=netMsg;netMsg=function(m){if(m&&NWK.host&&!NWK.on&&(m.k==='go92'||m.k==='rm92')){const on=$('netOv').classList.contains('on');if(on&&state==='menu'&&coConn()&&!NWK.arm){if(m.k==='go92'){const b=$('netGoB');if(b)b.click()}else if(inRm90())$('netX').click()}return}return N.apply(this,arguments)}}
+/* chi esce torna alla pagina Multiplayer; chi resta anche, con scritto cos'è successo */
+netLost=function(s){const was=NWK.on,mine=performance.now()-(PK92.out||-9e9)<2500;netOff();netClose();NWK.arm=false;NWK.wait=NWK.busy=false;try{coView(null)}catch(_){}if(was&&state!=='menu')toMenu();$('netOv').classList.remove('on');NMSG=['',0];RM90.on=true;RM90.msg=mine?'':s||L2('Collegamento chiuso','Connection closed');if(state==='menu'){if(MN.scr!=='home')backHome();renderHome()}else toMenu()};
+{const O=rmOut90;rmOut90=function(D){const r=O.apply(this,arguments);if(RM90.msg)D.insertAdjacentHTML('afterbegin',`<div class="ln" role="status" style="background:#0b1d45ee;border:2px solid #ffd84a"><span>${netEsc(RM90.msg)}</span><button id="rmK92">${L2('Ho capito','Got it')}</button></div>`);const k=$('rmK92');if(k)k.onclick=()=>{au();RM90.msg='';renderHome()};return r}}
 /* <<<V87 *//* <<<V77 */
 if(FINAL)appApply();renderHome();
 /* ---------------- ciclo ---------------- */
