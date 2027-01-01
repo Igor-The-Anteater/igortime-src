@@ -279,8 +279,8 @@ const setView=v=>{try{localStorage.setItem('igortime_view',v)}catch(e){}};
 let ONB=(()=>{try{return JSON.parse(sessionStorage.getItem('igortime_onb'))}catch(e){return null}})(),DRESS_ONB=false;
 const setOnb=o=>{ONB=o;try{if(o)sessionStorage.setItem('igortime_onb',JSON.stringify(o));else sessionStorage.removeItem('igortime_onb')}catch(e){}};
 function applyPending(){let p=null;try{p=JSON.parse(localStorage.getItem(PEND))}catch(e){}if(!p)return 0;  /* stats (21 Nov 2026): the games leave their events in p.st */  if(Array.isArray(p.st)&&p.st.length&&window.IgorStats){S.stats=IgorStats.fold(S.stats,p.st);window._stNew=1}
- const g0=dimin(Object.keys(p.scores||{})[0]||'',Math.max(0,(p.seeds|0)+(p.ants|0)));S.seeds=(S.seeds|0)+g0;S.scores=S.scores||{};for(const[g,o]of Object.entries(p.scores||{})){S.scores[g]=S.scores[g]||{};for(const[l,v]of Object.entries(o))if(!(S.scores[g][l]>=v))S.scores[g][l]=v}
- window._fromGame=Object.keys(p.scores||{})[0]||'';window._pendLast={g:g0,scores:p.scores||{},st:Array.isArray(p.st)?p.st:null};try{localStorage.removeItem(PEND)}catch(e){}return g0}
+ const g0=dimin(Object.keys(p.scores||{})[0]||'',Math.max(0,(p.seeds|0)+(p.ants|0)));S.seeds=(S.seeds|0)+g0;/* p.tofu (1 Jan 2027): whole ants, not seeds, from Igor's record library */const a0=Math.max(0,p.tofu|0);S.tofu=(S.tofu|0)+a0;S.scores=S.scores||{};for(const[g,o]of Object.entries(p.scores||{})){S.scores[g]=S.scores[g]||{};for(const[l,v]of Object.entries(o))if(!(S.scores[g][l]>=v))S.scores[g][l]=v}
+ window._fromGame=Object.keys(p.scores||{})[0]||'';window._pendLast={g:g0,a:a0,scores:p.scores||{},st:Array.isArray(p.st)?p.st:null};try{localStorage.removeItem(PEND)}catch(e){}return g0+a0/SEEDR}
 const gotAnts=VISIT?0:applyPending();if(gotAnts||window._stNew){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 /* never lose an island: farm.total (everything ever collected) only grows, so between two versions of an island the one with more is the
    most up to date. The game always keeps that one, by itself; the other one is kept as a backup (users/<uid>/bk in the cloud + igortime_v1_lost here) */
@@ -290,14 +290,15 @@ function igBack(o,why){if(!o)return;try{localStorage.setItem('igortime_v1_lost',
  try{if(window.IgorCloud&&IgorCloud.backup)IgorCloud.backup(o,why)}catch(e){}}
 window.IgorSave={get:()=>VISIT&&_HOME?_HOME:S,back:igBack,touch:()=>save(),visiting:!!VISIT,set:v=>{S=v;save();refresh()},
  load:(d,uid)=>{if(VISIT){visitHomeIn(d,uid);return}const L0=S,P0=window._pendLast;window._pendLast=null;
-  if(uid&&L0.uid===uid&&(L0.at||0)>(d.at||0)&&L0.base===d.at){ensureFarm();const g=applyPending();save();if(window.IgorUI)IgorUI.refresh();if(g&&window.IgorUI)IgorUI.toast(tt(`+${g*SEEDR} tofu ants from your games`,`+${g*SEEDR} formiche di tofu dai giochi`));return}
+  if(uid&&L0.uid===uid&&(L0.at||0)>(d.at||0)&&L0.base===d.at){ensureFarm();const g=applyPending();save();if(window.IgorUI)IgorUI.refresh();if(g&&window.IgorUI)IgorUI.toast(tt(`+${Math.round(g*SEEDR)} tofu ants from your games`,`+${Math.round(g*SEEDR)} formiche di tofu dai giochi`));return}
   const mine0=L0&&(!L0.uid||L0.uid===uid)&&!window._wiped,rst=d.rst&&d.rst!==L0.rst;
   /* this device is ahead of the cloud: keep it (it goes online on top of the cloud version), the cloud one becomes a backup */
-  if(mine0&&!rst&&igProg(L0)>0&&igProg(L0)>igProg(d)){igBack(igCopy(d),'cloud-replaced');ensureFarm();if(window.IgorStats)S.stats=IgorStats.merge(S.stats,d.stats);if(uid)S.uid=uid;S.base=d.at||0;S.at=Date.now();const g=applyPending();save();if(window.IgorUI)IgorUI.refresh();if(g&&window.IgorUI)IgorUI.toast(tt(`+${g*SEEDR} tofu ants from your games`,`+${g*SEEDR} formiche di tofu dai giochi`));return}
+  if(mine0&&!rst&&igProg(L0)>0&&igProg(L0)>igProg(d)){igBack(igCopy(d),'cloud-replaced');ensureFarm();if(window.IgorStats)S.stats=IgorStats.merge(S.stats,d.stats);if(uid)S.uid=uid;S.base=d.at||0;S.at=Date.now();const g=applyPending();save();if(window.IgorUI)IgorUI.refresh();if(g&&window.IgorUI)IgorUI.toast(tt(`+${Math.round(g*SEEDR)} tofu ants from your games`,`+${Math.round(g*SEEDR)} formiche di tofu dai giochi`));return}
   if(mine0&&igProg(L0)>0&&(rst||(L0.at&&L0.at!==d.at&&L0.at!==L0.base)))igBack(igCopy(L0),rst?'restored-over':'unsynced');
   const seen=S.seen;S={...fresh(),...d,seen:Math.max(seen||0,d.seen||0)};if(window.IgorStats){let cs=S.stats;if(P0&&P0.st)cs=IgorStats.fold(cs,P0.st);S.stats=mine0?IgorStats.merge(L0.stats,cs):cs}if(uid)S.uid=uid;if(d.at)S.base=d.at;if(d.seeds===undefined)S.seeds=Math.max(1,S.seeds|0);if(!Array.isArray(S.plots)||!S.plots.length)S.plots=fresh().plots;ensureFarm();let g=applyPending();
   if(P0&&P0.g>0){S.seeds=(S.seeds|0)+P0.g;g+=P0.g;S.scores=S.scores||{};for(const[gm,o]of Object.entries(P0.scores)){S.scores[gm]=S.scores[gm]||{};for(const[l,v]of Object.entries(o))if(!(S.scores[gm][l]>=v))S.scores[gm][l]=v}}
-  save();if(window.IgorUI)IgorUI.refresh();if(g&&window.IgorUI)IgorUI.toast(tt(`+${g*SEEDR} tofu ants from your games`,`+${g*SEEDR} formiche di tofu dai giochi`))},
+  if(P0&&P0.a>0){S.tofu=(S.tofu|0)+P0.a;g+=P0.a/SEEDR}
+  save();if(window.IgorUI)IgorUI.refresh();if(g&&window.IgorUI)IgorUI.toast(tt(`+${Math.round(g*SEEDR)} tofu ants from your games`,`+${Math.round(g*SEEDR)} formiche di tofu dai giochi`))},
  /* another device (or tab) saved a newer island: take it as it is, without saving (no ping-pong) */
  adopt:(d,uid,force)=>{if(VISIT){visitHomeIn(d,uid);return}const rst=d.rst&&d.rst!==S.rst;
   /* the other device is behind this one: keep this island and put it online on top of theirs */
@@ -747,7 +748,7 @@ ensureFarm();
 function saveLocal(){if(window._wiped||VISIT||window.__igFrozen)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const costTxt=c=>{const v=antsOf(c);return`${v} ${tt(v===1?'tofu ant':'tofu ants',v===1?'formica di tofu':'formiche di tofu')}`};
 const antsOf=c=>Object.entries(c||{}).reduce((a,[k,v])=>a+(k==='s'?(v|0)*SEEDR:(v|0)),0);
-function seedSweep(){let ins=false;try{ins=!!INSPECT}catch(e){}if(VISIT||ins||!S.farm)return;const n=S.seeds|0;if(n>0){const F=FM();F.ants.t+=n*SEEDR;F.total=(F.total|0)+n*SEEDR;S.seeds=0;try{fmDirty=true}catch(e){}}else if(S.seeds<0)S.seeds=0}
+function seedSweep(){let ins=false;try{ins=!!INSPECT}catch(e){}if(VISIT||ins||!S.farm)return;const n=S.seeds|0;if(n>0){const F=FM();F.ants.t+=n*SEEDR;F.total=(F.total|0)+n*SEEDR;S.seeds=0;try{fmDirty=true}catch(e){}}else if(S.seeds<0)S.seeds=0;const a=S.tofu|0;if(a>0){const F=FM();F.ants.t+=a;F.total=(F.total|0)+a;S.tofu=0;try{fmDirty=true}catch(e){}}}
 const canPay=c=>{seedSweep();return FM().ants.t>=antsOf(c)};
 function pay(c){if(!canPay(c))return false;FM().ants.t-=antsOf(c);return true}
 function refund(c){if(!c)return;FM().ants.t+=antsOf(c)}
@@ -8530,7 +8531,7 @@ try{seedSweep()}catch(e){}
 hudFarm=function(){const el=$('antN');if(el){const s=String(pocket());if(el.textContent!==s)el.textContent=s}};
 {const st=document.createElement('style');st.textContent='#seeds{display:none!important}';document.head.appendChild(st)}
 /* coming back from a game: the party is in tofu ants now */
-seedParty=function(n){const a=n*SEEDR;snd('seeds',Math.min(n,8));const g=GNAME[window._fromGame||''],from=g?' '+N(g):'';
+seedParty=function(n){const a=Math.round(n*SEEDR);snd('seeds',Math.min(n,8));const g=GNAME[window._fromGame||''],from=g?' '+N(g):'';
  toast(T2(`+${a} tofu ants${from}!`,`+${a} formiche di tofu${from}!`));bubbleQ.length=0;bubbleT=0;say(T2(`Yum! +${a} tofu ants.`,`Gnam! +${a} formiche di tofu.`),3.4);
  const tgt=$('ants')||$('antN');if(!tgt)return;const to=tgt.getBoundingClientRect(),k=Math.min(14,n+3);
  for(let j=0;j<k;j++){const el=document.createElement('div');el.className='seedFly';el.textContent='🧊';const x0=innerWidth/2+(Math.random()-.5)*160,y0=innerHeight*.55+(Math.random()-.5)*80;el.style.transform=`translate(${x0}px,${y0}px) scale(1.4)`;document.body.appendChild(el);
