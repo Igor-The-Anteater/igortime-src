@@ -336,6 +336,7 @@ html.mton #stage,html.mton iframe{display:none}
 .vin span{animation:gira 2.6s linear infinite reverse}.dischi .sotto .vin span{animation:none}@media (prefers-reduced-motion:reduce){.vin span{animation:none}}
 .gt [aria-selected=true]::before{content:none!important}#chart polyline{stroke:var(--c)}#chart circle{fill:var(--c)}#tiles>div{padding:6px 2px 7px}
 header:has(#homeb:not([hidden])) h1 small{display:none}
+.vuoto{display:inline-block;width:1em;height:1em;border:2px solid #fffc;border-radius:4px;vertical-align:-.12em;margin:0 .12em}
 </style></head><body>
 <main>
 <header class="in"><button id="homeb" hidden></button><h1 id="title"></h1><a id="site" href="https://igortime.com/" target="_blank" rel="noopener">igortime.com</a><button class="sm" id="acct"></button><button id="lang" aria-haspopup="true"></button><div id="langs" role="menu" hidden></div></header>
@@ -1182,10 +1183,12 @@ const MT={C:'m',T(){return MG[this.C].X[L]},TA:matchMedia('(hover:hover) and (po
  salva(f){ls.set(MG[this.C].ls,JSON.stringify({d:this.g,p:this.punti,f:f?1:0}))},
  /* chiude i conti della sfida del giorno, anche se si e' usciti a meta' */
  fine0(){for(const C in MG){const n=MG[C].ls,r=J(ls.get(n,''),{});if(!r.d||r.f)continue;r.f=1;ls.set(n,JSON.stringify(r));if(r.p>0){H[C][r.d]=Math.max(H[C][r.d]||0,r.p);keep();CL.punti(C,r.p);if(acc.user)acc.save()}}},
- fine(){if(this.on||this.tempo<=0){const q=this.q;if(q&&!this.log.some(l=>l.q===q)){this.log.push({q,no:1});this.seg+='🟥'}}this.k++;this.ferma();if(this.d){this.salva();this.fine0()}TF.dai(this.d?this.punti:0);
-  const T=this.T(),D=$('mtd'),m=el('div',null,'mtm');D.textContent='';m.append(el('h2',T.t),el('p',num(this.punti),'pt'),el('p',(this.giusti?T.e1:T.e0)),el('p',this.seg,'mtq'));
+ /* il brano interrotto dal tempo non e' un errore: quadratino vuoto */
+ quadri(){const p=el('p',null,'mtq');for(const c of this.seg)p.append(c==='⬜'?el('span',null,'vuoto'):c);return p},
+ fine(){if(this.on||this.tempo<=0){const q=this.q;if(q&&!this.log.some(l=>l.q===q)){this.log.push({q,no:1});this.seg+='⬜'}}this.k++;this.ferma();if(this.d){this.salva();this.fine0()}TF.dai(this.d?this.punti:0);
+  const T=this.T(),D=$('mtd'),m=el('div',null,'mtm');D.textContent='';m.append(el('h2',T.t),el('p',num(this.punti),'pt'),el('p',(this.giusti?T.e1:T.e0)),this.quadri());
   const tf=this.d&&TF.card(),r=el('div');if(tf)m.append(tf);r.append(this.b(T.sh,()=>this.condividi(),'gr'),this.b(T.x,()=>this.chiudi()));m.append(r);
-  const u=el('ul',null,'mtl');for(const l of this.log){const i=el('li');i.append((l.no?'🟥 ':l.er?'🟨 ':'🟩 '),el('b',NM[l.q.w.c]),' · '+l.q.w.t[li()],el('small',DI[l.q.a][3]),...fonti(l.q.a,l.q.s));u.append(i)}m.append(u);D.append(this.testa(),m);D.scrollTop=0},
+  const u=el('ul',null,'mtl');for(const l of this.log){const i=el('li');i.append(l.no?el('span',null,'vuoto'):l.er?'🟨':'🟩',' ',el('b',NM[l.q.w.c]),' · '+l.q.w.t[li()],el('small',DI[l.q.a][3]),...fonti(l.q.a,l.q.s));u.append(i)}m.append(u);D.append(this.testa(),m);D.scrollTop=0},
  async condividi(){const T=this.T(),x=`Igor: Drop the Needle · ${T.t}${this.d?' '+new Date(this.g+'T12:00').toLocaleDateString(L):''}\n${this.seg}\n${T.g(this.giusti)}, ${T.pt(num(this.punti))}\nhttps://igortime.com/igor-gramophone-quiz/`;
   try{if(navigator.share)return await navigator.share({text:x})}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(x);const a=el('p',T.cp);a.setAttribute('role','status');$('mtd').querySelector('.mtm').insertBefore(a,$('mtd').querySelector('.mtl'));setTimeout(()=>a.remove(),3500)}catch(e){}},
  home(){for(const C in MG){const b=$(MG[C].b),T=MG[C].X[L],s=el('span',T.t),p=this.fatto(C);b.textContent='';b.className='gio '+(p===null?'brilla':'fatta');s.append(el('small',p===null?T.s:'★ '+num(p)));b.append(s)}}};
