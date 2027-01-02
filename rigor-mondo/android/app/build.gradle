@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+// La chiave di firma NON sta nel repository: si passa con le variabili IFC_KEYSTORE, IFC_STORE_PASS, IFC_KEY_ALIAS, IFC_KEY_PASS.
+def ks = System.getenv('IFC_KEYSTORE')
+android {
+    namespace 'com.igortime.footballclub'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.igortime.footballclub'   // dopo la prima pubblicazione non si può più cambiare
+        minSdk 26
+        targetSdk 36
+        versionCode 94
+        versionName '0.94'
+    }
+    signingConfigs { if (ks) { rel { storeFile file(ks); storePassword System.getenv('IFC_STORE_PASS'); keyAlias System.getenv('IFC_KEY_ALIAS'); keyPassword System.getenv('IFC_KEY_PASS') } } }
+    buildTypes {
+        debug { applicationIdSuffix '.prova'; versionNameSuffix '-prova' }
+        release { minifyEnabled false; if (ks) signingConfig signingConfigs.rel }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    androidResources { noCompress 'mp3', 'flac', 'webp' }
+    lint { abortOnError true; checkReleaseBuilds true; disable 'GradleDependency', 'AndroidGradlePluginVersion', 'OldTargetApi' }
+}
