@@ -2867,7 +2867,7 @@ function pkReticles(){if(state!=='pk2'&&state!=='pkWait')return;
    const gr=g.createLinearGradient(bx,0,bx+bw,0);gr.addColorStop(0,'#9be38a');gr.addColorStop(.55,'#ffd84a');gr.addColorStop(1,'#ff6b5a');g.fillStyle=gr;rr(bx,by,Math.max(14,bw*PK.p),14,7);g.fill();g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.5;rr(bx,by,bw,14,7);g.stroke()}}
  if(PK.hk&&!PK.result){const a=PK.ka,p=proj(a.x,a.y,GOAL_Z-.1),r=Math.max(12,.34*p.s);g.save();g.globalAlpha=PK.dived?.45:.95;g.strokeStyle='#7fe3ef';g.lineWidth=3;g.beginPath();g.arc(p.x,p.y,r,0,TAU);g.stroke();
   glove(p.x,p.y,r*.55,0,PK.lv.glc);g.restore()}}
-function hudPK(){if(!PK.S)return;const o=PK.S,fs=Math.round(clamp(Math.min(W,H)*.036,13,18)),x=FINAL?92:14,y=16;g.save();g.font=`800 ${fs}px Inter,Inter,"Trebuchet MS",sans-serif`;g.textBaseline='middle';
+function hudPK(){if(!PK.S)return;const o=PK.S,fs=Math.round(clamp(Math.min(W,H)*.036,13,18)),x=(FINAL?92:14)+SA94().l,y=16+SA94().t;g.save();g.font=`800 ${fs}px Inter,Inter,"Trebuchet MS",sans-serif`;g.textBaseline='middle';
  const n=Math.max(PK.n,PK.sc[0].length,PK.sc[1].length),w=fs*(9+n*1.4);g.fillStyle='rgba(10,14,40,.7)';rr(x-6,y-6,w,fs*(o.single?2.2:3.4)+(o.title?fs*1.3:0),12);g.fill();let yy=y+fs*.6;
  if(o.title){g.textAlign='left';g.fillStyle='#ffe08a';g.fillText(o.title,x+2,yy);yy+=fs*1.3}
  const rows=o.single?[PK.turn]:[0,1];for(const i of rows){const T=o.teams[i];g.fillStyle=T.col||'#fff';g.beginPath();g.arc(x+6,yy,fs*.35,0,TAU);g.fill();g.fillStyle='#fff';g.textAlign='left';g.fillText(T.name.slice(0,12),x+16,yy);
@@ -4045,7 +4045,7 @@ function mkRefCh(){if(refCh||!imgOK)return;refCh=mkTeamChar({name:'Stravigor',av
 /* ---------- 6. tabellone in alto a sinistra con le sigle ---------- */
 function teamCode(name){const w=String(name||'').toUpperCase().replace(/[^A-ZÀ-Ü ]/g,'').split(' ').filter(x=>x&&!['FC','REAL','CITY','UNITED','SPORTING','ATHLETIC','DYNAMO','RACING','TOWN','ROVERS','ALBION','WANDERERS'].includes(x));const s=(w[0]||String(name||'XXX').toUpperCase()).replace(/[^A-Z]/g,'');
  return (s[0]||'X')+(s.slice(1).replace(/[AEIOU]/g,'')+s.slice(1)+'XX').slice(0,2)}
-function hud3(){const fs=Math.round(clamp(Math.min(W,H)*.04,14,22)),x0=FINAL?82:12,y0=(W<560?54:10);g.save();
+function hud3(){const fs=Math.round(clamp(Math.min(W,H)*.04,14,22)),x0=(FINAL?82:12)+SA94().l,y0=(W<560?54:10)+SA94().t;g.save();
  if(TRAIN){g.font=`800 ${fs}px Inter,sans-serif`;g.textBaseline='middle';const s=t('train')+' · '+M.tgoals;const w=g.measureText(s).width+24;g.fillStyle='rgba(7,22,50,.82)';rr(x0,y0,w,fs*1.8,8);g.fill();g.fillStyle='#F5F7FA';g.fillText(s,x0+12,y0+fs*.9);g.restore();return}
  M.code=M.code||[0,1].map(i=>teamCode(M.tn&&M.tn[i]));const cw=fs*2.9,sw=fs*1.6,h=fs*1.9,W1=cw*2+sw*2+fs*.8;
  // cartellini: rossi (squadra in meno) e arancioni (sospensioni)
@@ -6658,7 +6658,7 @@ const fkMine=()=>state==='3v3'&&M&&!M.paused&&!M.intro&&M.sp&&M.sp.kind==='free'
 // la telecamera segue chi esulta
 {const L3=layout3;layout3=function(dt){const C=M&&M.celeb,b=M&&M.ball;if(!C||!M.celebWait||M.cwT<1.3)return L3.apply(this,arguments);M.ball=Object.assign({},b,{x:C.p.x,y:C.p.y,z:0,vx:0,vy:0,vz:0,owner:null});try{return L3.apply(this,arguments)}finally{M.ball=b}}}
 function softText(s,y){const fs=Math.round(clamp(Math.min(W,H)*.026,12,17));g.save();g.font=`700 ${fs}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='rgba(255,255,255,.88)';const w=[],mx=W-30;let c='';for(const x of s.split(' ')){const n=c?c+' '+x:x;if(g.measureText(n).width>mx&&c){w.push(c);c=x}else c=n}w.push(c);g.lineJoin='round';g.lineWidth=4;g.strokeStyle='rgba(7,22,50,.85)';w.forEach((l,i)=>{g.strokeText(l,W/2,y+i*fs*1.3);g.fillText(l,W/2,y+i*fs*1.3)});g.restore()}
-{const H3=hud3;hud3=function(){H3.apply(this,arguments);try{if(state!=='3v3'||M.paused||M.intro)return;const y=H>W*1.05?136:84;
+{const H3=hud3;hud3=function(){H3.apply(this,arguments);try{if(state!=='3v3'||M.paused||M.intro)return;const y=(H>W*1.05?136:84)+SA94().t;
   if(M.celebWait&&M.cwT>.7)softText(kn88('kick')+L2(' per riprendere',' to resume'),y);
   else if(fkMine()){if(M.fkX||fkH88())softText(M.fkX?L2('Cross a ','Cross to ')+M.fkX.q.ch.name+L2(': premi il tasto del cross',': press the cross button')+lobKey():(inputMode()==='pad'?L2('L1 tenuto + levetta: sposta un compagno. ○ crossa verso di lui','Hold L1 + stick: move a teammate. ○ crosses to him'):inputMode()==='touch'?L2('Tocca un compagno o usa «Sposta», poi il cross','Tap a teammate or use “Move”, then cross'):L2('Clicca un compagno (o tieni '+keyName((CFG.keys.switch||[])[0]||'')+' e le frecce), poi il cross','Click a teammate (or hold '+keyName((CFG.keys.switch||[])[0]||'')+' with the arrows), then cross')+lobKey()),y);
    if(M.fkX){const q=ws(M.fkX.q.x,M.fkX.q.y);g.save();g.strokeStyle='#91E51C';g.lineWidth=3;g.beginPath();g.ellipse(q.x,q.y+V.k*.5,V.k*1.4,V.k*.6,0,0,TAU);g.stroke();g.fillStyle='#91E51C';const yy=q.y-V.k*2.1-Math.abs(Math.sin(tNow*5))*4;g.beginPath();g.moveTo(q.x-8,yy);g.lineTo(q.x+8,yy);g.lineTo(q.x,yy+11);g.fill();g.restore()}}}catch(_){}}}
@@ -11720,6 +11720,11 @@ if(window.IgorAndroid){const A=window.IgorAndroid;document.body.classList.add('a
  const C=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download&&/^(blob|data):/.test(this.href)){const n=this.download;fetch(this.href).then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>A.save(n,b.type.split(';')[0]||'application/octet-stream',String(f.result).split(',')[1]||'');f.readAsDataURL(b)}).catch(err=>console.warn(err));return}return C.apply(this,arguments)};
  /* Google non permette il suo accesso dentro le pagine delle app: resta quello con email */
  document.head.insertAdjacentHTML('beforeend','<style>body.app94 #pfG,body.app94 #pfG+*:not(label):not(input){display:none!important}</style>')}
+/* bordi sicuri (tacca, fotocamera): i pulsanti si spostavano, il tabellone disegnato no, e finivano uno sull'altro */
+document.body.insertAdjacentHTML('beforeend','<i id="sa94" style="position:fixed;visibility:hidden;pointer-events:none;width:0;height:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></i>');
+function SA94(){const n=performance.now();if(!SA94.v||n-SA94.n>1000||SA94.w!==W){const c=getComputedStyle($('sa94')),f=k=>parseFloat(c[k])||0;SA94.v={t:f('paddingTop'),r:f('paddingRight'),b:f('paddingBottom'),l:f('paddingLeft')};SA94.n=n;SA94.w=W}return SA94.v}
+{const R=radarBox;radarBox=function(){const o=R.apply(this,arguments),a=SA94();if(o.tall){o.x0-=a.r;o.y0+=a.t}else{o.y0-=Math.min(a.b,24);if(V.port&&!isTouch){o.x0+=a.l;o.tacX+=a.l}}return o}}
+{const D=drawWind;drawWind=function(){const a=SA94(),tall=H>W*1.05;g.save();g.translate(isTouch?(tall?-a.r:a.l):-a.r,isTouch?a.t:-a.b);try{return D.apply(this,arguments)}finally{g.restore()}}}
 requestAnimationFrame(frame);
 </script>
 <script type="module">/* Igor Football Club · account di Igor Time (stesso progetto Firebase dell'isola e di Igor Tune).
