@@ -52,3 +52,19 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: prova-android, path: rigor-mondo/android/prova }
+
+  # Mette schermate e registri della prova in un ramo a parte, cosi si leggono senza scaricare allegati
+  esiti:
+    needs: pacchetto
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: prova-android, path: prova }
+      - name: Ramo android-esiti-prova
+        env: { T: '${{ github.token }}' }
+        run: |
+          cd prova; git init -q -b android-esiti-prova; git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Esiti della prova Android ${{ github.sha }}"
+          git push -qf "https://x-access-token:$T@github.com/${{ github.repository }}.git" android-esiti-prova
