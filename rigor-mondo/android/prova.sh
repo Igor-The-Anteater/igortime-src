@@ -3,7 +3,7 @@
 set -x
 A="$ANDROID_HOME/platform-tools/adb"; P=com.igortime.footballclub.prova; O=prova; mkdir -p $O
 "$ANDROID_HOME/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > $O/emu.txt 2>&1 &
-$A wait-for-device; until [ "$($A shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 3; done
+$A wait-for-device; $A version; until [ "$($A shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 3; done
 sleep 15; $A shell settings put global airplane_mode_on 0; $A shell svc wifi disable; $A shell svc data disable
 $A install -r uscita/igor-football-club-v94-prova.apk; $A logcat -c
 pic() { $A exec-out screencap -p > "$O/$1.png"; }
